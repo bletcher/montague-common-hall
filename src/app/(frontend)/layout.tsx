@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Red_Hat_Display, Roboto } from 'next/font/google'
+import localFont from 'next/font/local'
 import React from 'react'
 
 import { Footer } from '@/components/Footer'
@@ -11,8 +11,20 @@ import './styles.css'
 // Content comes from the admin panel, so every page renders fresh and edits show up immediately.
 export const dynamic = 'force-dynamic'
 
-const display = Red_Hat_Display({ subsets: ['latin'], weight: ['500', '700', '900'], variable: '--font-display' })
-const body = Roboto({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-body' })
+// The fonts are stored in the repo (Latin variable fonts from Google Fonts, SIL Open Font License;
+// see ./fonts) rather than fetched from Google at build time, which made builds fail now and then.
+const display = localFont({
+  src: './fonts/red-hat-display-latin.woff2',
+  weight: '500 900',
+  variable: '--font-display-file',
+  display: 'swap',
+})
+const body = localFont({
+  src: './fonts/roboto-latin.woff2',
+  weight: '400 700',
+  variable: '--font-body-file',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://montaguecommonhall.org'),
@@ -22,7 +34,11 @@ export const metadata: Metadata = {
   },
   description:
     'A historic 1834 meetinghouse on the common in Montague Center, Massachusetts — a volunteer-run community center and performing arts space for dances, concerts, classes, celebrations, and meetings.',
-  openGraph: { siteName: 'Montague Common Hall', type: 'website', images: ['/images/hall-front.jpg'] },
+  openGraph: {
+    siteName: 'Montague Common Hall',
+    type: 'website',
+    images: ['/images/hall-front.jpg'],
+  },
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -846,10 +846,6 @@ a:hover {
   margin: 0 0 24px;
 }
 
-.donate-form {
-  margin-top: 32px;
-}
-
 /* ---------- Footer ---------- */
 .site-footer {
   background: var(--sage);
@@ -916,18 +912,53 @@ a:hover {
   }
 }
 
-.donate-cta {
-  text-align: center;
-  padding: 28px 20px;
+/* ---------- Donate: the two ways to give ---------- */
+.give-options {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 32px;
+  padding: 20px;
   background: var(--blush-light);
   border-radius: var(--radius);
 }
-.donate-cta .small {
+@media (min-width: 700px) {
+  .give-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.give-option {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: 20px 24px 24px;
+}
+.give-option h2 {
+  font-size: var(--step-2);
+  margin: 0 0 0.5em;
+}
+.give-option p {
+  margin: 0 0 0.8em;
+}
+/* Pushes the button to the bottom so both boxes' buttons line up. */
+.give-action {
+  margin-top: auto;
+  padding-top: 8px;
+  text-align: center;
+}
+.give-action .small {
   margin: 10px 0 0;
 }
-.button-large {
+.give-button {
+  display: block;
+  width: 100%;
+  text-align: center;
   font-size: var(--step-1);
-  padding: 14px 36px;
+  padding: 12px 20px;
+}
+.give-after {
+  margin-top: 32px;
 }
 
 /* ---------- Touch targets ----------

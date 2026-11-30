@@ -726,18 +726,38 @@ export interface SiteSetting {
    * From Google Calendar → Settings → this calendar → "Integrate calendar" → Calendar ID. The calendar must be set to public.
    */
   googleCalendarId?: string | null;
+  oneTime?: {
+    heading?: string | null;
+    text?: string | null;
+    note?: string | null;
+    buttonLabel?: string | null;
+    /**
+     * The campaign’s public page, e.g. https://givebutter.com/montaguecommonhall. The button opens it if there is no widget ID, and it is also shown as a backup link.
+     */
+    link?: string | null;
+    /**
+     * Optional. Makes the button open Givebutter’s checkout in a pop-up on this page. In the campaign: Sharing > Widgets > Button; copy the id="…" value from its code. Set the button’s colour and wording in Givebutter.
+     */
+    widgetId?: string | null;
+  };
+  monthly?: {
+    heading?: string | null;
+    text?: string | null;
+    note?: string | null;
+    buttonLabel?: string | null;
+    /**
+     * The campaign’s public page, e.g. https://givebutter.com/montaguecommonhall. The button opens it if there is no widget ID, and it is also shown as a backup link.
+     */
+    link?: string | null;
+    /**
+     * Optional. Makes the button open Givebutter’s checkout in a pop-up on this page. In the campaign: Sharing > Widgets > Button; copy the id="…" value from its code. Set the button’s colour and wording in Givebutter.
+     */
+    widgetId?: string | null;
+  };
   /**
-   * Where the Donate button goes, e.g. the Givebutter campaign link once it is published, or a PayPal donate link. Leave blank to show only the mail-a-check instructions.
-   */
-  donateUrl?: string | null;
-  /**
-   * Optional. Fill in both Givebutter fields to show the donation form on the page itself instead of the button. Find it in Givebutter under Settings > Developers > Widgets: it is the part after "acct=" in the install code.
+   * Needed for the Givebutter pop-up buttons. In Givebutter: Settings > Developers > Widgets; it is the part after "acct=" in the install code.
    */
   givebutterAccountId?: string | null;
-  /**
-   * The short code Givebutter shows next to the campaign name in its dashboard (usually six letters and numbers). The campaign must be published.
-   */
-  givebutterCampaignCode?: string | null;
   announcementOn?: boolean | null;
   announcementText?: string | null;
   announcementLink?: string | null;
@@ -837,9 +857,27 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   facebookUrl?: T;
   mapUrl?: T;
   googleCalendarId?: T;
-  donateUrl?: T;
+  oneTime?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        note?: T;
+        buttonLabel?: T;
+        link?: T;
+        widgetId?: T;
+      };
+  monthly?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        note?: T;
+        buttonLabel?: T;
+        link?: T;
+        widgetId?: T;
+      };
   givebutterAccountId?: T;
-  givebutterCampaignCode?: T;
   announcementOn?: T;
   announcementText?: T;
   announcementLink?: T;

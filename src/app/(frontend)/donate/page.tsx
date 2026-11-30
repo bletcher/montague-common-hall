@@ -32,7 +32,10 @@ export default async function DonatePage() {
       <PageIntro
         page={page}
         fallbackTitle="Donate"
-        fallbackImage={{ src: '/images/donation-box.jpg', alt: 'The yellow donation box at the hall, stenciled "Donate here"' }}
+        fallbackImage={{
+          src: '/images/donation-box.jpg',
+          alt: 'The yellow donation box at the hall, stenciled "Donate here"',
+        }}
       >
         {goal > 0 && (
           <div className="progress" aria-label={`${money(raised)} raised of ${money(goal)} goal`}>
@@ -55,12 +58,18 @@ export default async function DonatePage() {
               strategy="afterInteractive"
             />
             {createElement('givebutter-giving-form', {
+              // No Givebutter goal bar: the campaign bar above (from the Home settings) already shows
+              // progress, and it includes gifts made outside Givebutter.
               campaign: settings.givebutterCampaignCode,
-              'show-goal-bar': 'true',
             })}
             <p className="small">
               Accepts cards, PayPal, Venmo, Apple Pay, and bank transfer. Trouble with the form?{' '}
-              <a href={`https://givebutter.com/${encodeURIComponent(settings.givebutterCampaignCode!)}`}>
+              <a
+                href={
+                  settings.donateUrl ||
+                  `https://givebutter.com/${encodeURIComponent(settings.givebutterCampaignCode!)}`
+                }
+              >
                 Give on Givebutter directly
               </a>
               .
@@ -75,7 +84,8 @@ export default async function DonatePage() {
           </div>
         ) : (
           <p className="notice">
-            Online giving is being set up. In the meantime, please mail a check to {settings.mailingAddress}, or write to{' '}
+            Online giving is being set up. In the meantime, please mail a check to{' '}
+            {settings.mailingAddress}, or write to{' '}
             <a href={`mailto:${settings.email}`}>{settings.email}</a>.
           </p>
         )}

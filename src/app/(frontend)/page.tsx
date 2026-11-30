@@ -1,10 +1,9 @@
 import Link from 'next/link'
 
+import { CampaignProgress } from '@/components/CampaignProgress'
 import { MediaImage } from '@/components/Media'
 import { formatShortDay, formatTimeRange, getEvents } from '@/lib/calendar'
 import { getClient, getSettings } from '@/lib/payload'
-
-const money = (n: number) => `$${n.toLocaleString('en-US')}`
 
 export default async function HomePage() {
   const payload = await getClient()
@@ -24,10 +23,6 @@ export default async function HomePage() {
   const in6Weeks = new Date(now.getTime() + 42 * 24 * 3600 * 1000)
   const { events, status: calendarStatus } = await getEvents(settings.googleCalendarId, now, in6Weeks)
   const upcoming = events.filter((e) => e.end >= now).slice(0, 6)
-
-  const goal = home.campaignGoal ?? 0
-  const raised = Math.min(home.campaignRaised ?? 0, goal)
-  const pct = goal > 0 ? Math.round((raised / goal) * 100) : 0
 
   return (
     <>
@@ -64,16 +59,7 @@ export default async function HomePage() {
               <p className="eyebrow">Fundraising campaign</p>
               <h2>{home.campaignHeading}</h2>
               {home.campaignText && <p>{home.campaignText}</p>}
-              {goal > 0 && (
-                <div className="progress" aria-label={`${money(raised)} raised of ${money(goal)} goal`}>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${pct}%` }} />
-                  </div>
-                  <p className="progress-label">
-                    <strong>{money(raised)}</strong> raised of {money(goal)}
-                  </p>
-                </div>
-              )}
+              <CampaignProgress raised={home.campaignRaised ?? 0} goal={home.campaignGoal ?? 0} />
               {home.campaignProjects && home.campaignProjects.length > 0 && (
                 <ul className="tick-list">
                   {home.campaignProjects.map((p) => (

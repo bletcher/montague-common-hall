@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import { createElement } from 'react'
 
+import { CampaignProgress } from '@/components/CampaignProgress'
 import { PageIntro } from '@/components/PageIntro'
 import { RichText } from '@/components/RichText'
 import { getPage, pageMetadata } from '@/lib/pages'
@@ -14,8 +15,6 @@ export const generateMetadata = (): Promise<Metadata> =>
     description:
       'Support the Montague Common Hall with a one-time gift or a monthly sustaining membership. All gifts are tax-deductible.',
   })
-
-const money = (n: number) => `$${n.toLocaleString('en-US')}`
 
 type Option = NonNullable<SiteSetting['oneTime']>
 
@@ -69,8 +68,6 @@ export default async function DonatePage() {
     payload.findGlobal({ slug: 'home', depth: 0 }),
   ])
   const goal = home.campaignOn ? (home.campaignGoal ?? 0) : 0
-  const raised = Math.min(home.campaignRaised ?? 0, goal)
-  const pct = goal > 0 ? Math.round((raised / goal) * 100) : 0
 
   const oneTime = settings.oneTime ?? {}
   const monthly = settings.monthly ?? {}
@@ -90,17 +87,11 @@ export default async function DonatePage() {
           alt: 'The yellow donation box at the hall, stenciled "Donate here"',
         }}
       >
-        {goal > 0 && (
-          <div className="progress" aria-label={`${money(raised)} raised of ${money(goal)} goal`}>
-            <p className="eyebrow">{home.campaignHeading || 'Fundraising campaign'}</p>
-            <div className="progress-track">
-              <div className="progress-fill" style={{ width: `${pct}%` }} />
-            </div>
-            <p className="progress-label">
-              <strong>{money(raised)}</strong> raised of {money(goal)}
-            </p>
-          </div>
-        )}
+        <CampaignProgress
+          raised={home.campaignRaised ?? 0}
+          goal={goal}
+          heading={home.campaignHeading || 'Fundraising campaign'}
+        />
       </PageIntro>
 
       <div className="container">

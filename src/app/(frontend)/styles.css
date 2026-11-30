@@ -439,6 +439,11 @@ a:hover {
   margin-top: 6px;
   font-variant-numeric: tabular-nums;
 }
+.progress-left {
+  margin-left: 0.6em;
+  font-weight: 700;
+  color: var(--terra-text);
+}
 
 .tick-list {
   list-style: none;
@@ -697,6 +702,11 @@ a:hover {
   font-size: var(--step--1);
   color: var(--ink-soft);
   margin: 0;
+}
+.form-done-extra {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
 }
 .form-done {
   background: #fff;

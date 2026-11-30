@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useActionState } from 'react'
 
 import { submitMessage, submitRentalInquiry, subscribe, type FormState } from '@/app/(frontend)/actions'
@@ -27,6 +28,11 @@ export function RentalInquiryForm({ siteKey, email }: { siteKey: string; email: 
         <p>
           A board member will reply by email, usually within a few days. The hall is run entirely by volunteers, so
           if you have not heard back in a week, please write to <a href={`mailto:${email}`}>{email}</a>.
+        </p>
+        <p className="form-done-extra">
+          <strong>Renting often?</strong> Sustaining members giving $10 or more a month receive four free rental
+          hours a year after their first year, and help keep the hall open.{' '}
+          <Link href="/donate">Become a sustaining member</Link>
         </p>
       </div>
     )
@@ -185,7 +191,8 @@ export function SubscribeForm({ siteKey }: { siteKey: string }) {
   if (state.status === 'sent') {
     return (
       <p className="subscribe-done" role="status">
-        You&apos;re on the list. Thank you!
+        You&apos;re on the list. Thank you! Want to do more?{' '}
+        <Link href="/donate">Support the hall</Link>
       </p>
     )
   }

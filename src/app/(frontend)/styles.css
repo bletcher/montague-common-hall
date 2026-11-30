@@ -19,8 +19,9 @@
   --paper: #ffffff;
   --rule: #ddd6d1;
 
-  --font-display: 'Red Hat Display', system-ui, sans-serif;
-  --font-body: 'Roboto', system-ui, sans-serif;
+  /* --font-*-file come from next/font in layout.tsx (the font files stored in ./fonts). */
+  --font-display: var(--font-display-file), 'Red Hat Display', system-ui, sans-serif;
+  --font-body: var(--font-body-file), 'Roboto', system-ui, sans-serif;
 
   --step--1: 0.875rem;
   --step-0: 1.0625rem;

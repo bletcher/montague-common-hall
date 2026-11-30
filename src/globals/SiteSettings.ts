@@ -1,6 +1,44 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
 import { anyone, isAdmin } from '../access'
+
+const httpsOnly = (value: unknown) =>
+  !value || /^https:\/\/\S+$/.test(String(value)) || 'Use a full link starting with https://'
+
+/** One of the two giving boxes on the Donate page. */
+const donateOption = (
+  name: string,
+  d: { label: string; heading: string; text: string; note: string; buttonLabel: string },
+): Field => ({
+  name,
+  label: d.label,
+  type: 'group',
+  fields: [
+    { name: 'heading', type: 'text', defaultValue: d.heading },
+    { name: 'text', type: 'textarea', defaultValue: d.text },
+    { name: 'note', label: 'Small print', type: 'textarea', defaultValue: d.note },
+    { name: 'buttonLabel', type: 'text', defaultValue: d.buttonLabel },
+    {
+      name: 'link',
+      label: 'Givebutter campaign link',
+      type: 'text',
+      validate: httpsOnly,
+      admin: {
+        description:
+          'The campaign’s public page, e.g. https://givebutter.com/montaguecommonhall. The button opens it if there is no widget ID, and it is also shown as a backup link.',
+      },
+    },
+    {
+      name: 'widgetId',
+      label: 'Givebutter button widget ID',
+      type: 'text',
+      admin: {
+        description:
+          'Optional. Makes the button open Givebutter’s checkout in a pop-up on this page. In the campaign: Sharing > Widgets > Button; copy the id="…" value from its code. Set the button’s colour and wording in Givebutter.',
+      },
+    },
+  ],
+})
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -14,9 +52,25 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Contact details',
           fields: [
-            { name: 'streetAddress', type: 'text', required: true, defaultValue: '34 Main Street, Montague Center, MA 01351' },
-            { name: 'mailingAddress', type: 'text', required: true, defaultValue: 'PO Box 223, Montague, MA 01351' },
-            { name: 'email', label: 'Public email address', type: 'email', required: true, defaultValue: 'info@montaguecommonhall.org' },
+            {
+              name: 'streetAddress',
+              type: 'text',
+              required: true,
+              defaultValue: '34 Main Street, Montague Center, MA 01351',
+            },
+            {
+              name: 'mailingAddress',
+              type: 'text',
+              required: true,
+              defaultValue: 'PO Box 223, Montague, MA 01351',
+            },
+            {
+              name: 'email',
+              label: 'Public email address',
+              type: 'email',
+              required: true,
+              defaultValue: 'info@montaguecommonhall.org',
+            },
             {
               name: 'notificationEmail',
               label: 'Send website form submissions to',
@@ -24,8 +78,17 @@ export const SiteSettings: GlobalConfig = {
               required: true,
               defaultValue: 'info@montaguecommonhall.org',
             },
-            { name: 'facebookUrl', type: 'text', defaultValue: 'https://www.facebook.com/MontagueCommonHall/' },
-            { name: 'mapUrl', label: 'Map link', type: 'text', defaultValue: 'https://maps.app.goo.gl/1Y94fMWp59Ld51Ez7' },
+            {
+              name: 'facebookUrl',
+              type: 'text',
+              defaultValue: 'https://www.facebook.com/MontagueCommonHall/',
+            },
+            {
+              name: 'mapUrl',
+              label: 'Map link',
+              type: 'text',
+              defaultValue: 'https://maps.app.goo.gl/1Y94fMWp59Ld51Ez7',
+            },
           ],
         },
         {
@@ -43,32 +106,29 @@ export const SiteSettings: GlobalConfig = {
         },
         {
           label: 'Donations',
+          description:
+            'The two ways to give shown on the Donate page. The page title, intro, photo, and the text under the two boxes (check and tax details) are edited under Pages → Donate.',
           fields: [
-            {
-              name: 'donateUrl',
-              label: 'Donation link',
-              type: 'text',
-              admin: {
-                description:
-                  'Where the Donate button goes, e.g. the Givebutter campaign link once it is published, or a PayPal donate link. Leave blank to show only the mail-a-check instructions.',
-              },
-              validate: (value: unknown) =>
-                !value || /^https:\/\/\S+$/.test(String(value)) || 'Use a full link starting with https://',
-            },
+            donateOption('oneTime', {
+              label: 'One-time gift',
+              heading: 'Make a one-time gift',
+              text: 'Help bring our accessibility plans to life and support future improvements to the Hall.',
+              note: 'Donors of $500 or more may request a personalized engraved brick.',
+              buttonLabel: 'Donate now',
+            }),
+            donateOption('monthly', {
+              label: 'Sustaining membership',
+              heading: 'Become a sustaining member',
+              text: 'Help cover the everyday costs of keeping the Hall open, welcoming, and affordable.',
+              note: 'Members giving $10 or more per month receive four free rental hours a year after their first year.',
+              buttonLabel: 'Give monthly',
+            }),
             {
               name: 'givebutterAccountId',
               type: 'text',
               admin: {
                 description:
-                  'Optional. Fill in both Givebutter fields to show the donation form on the page itself instead of the button. Find it in Givebutter under Settings > Developers > Widgets: it is the part after "acct=" in the install code.',
-              },
-            },
-            {
-              name: 'givebutterCampaignCode',
-              type: 'text',
-              admin: {
-                description:
-                  'The short code Givebutter shows next to the campaign name in its dashboard (usually six letters and numbers). The campaign must be published.',
+                  'Needed for the Givebutter pop-up buttons. In Givebutter: Settings > Developers > Widgets; it is the part after "acct=" in the install code.',
               },
             },
           ],

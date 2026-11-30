@@ -1,12 +1,14 @@
-import * as migration_20260918_151419_initial from './20260918_151419_initial';
-import * as migration_20261006_154441_content_model from './20261006_154441_content_model';
-import * as migration_20261006_200758_donate_link from './20261006_200758_donate_link';
-import * as migration_20261006_215900_page_photo_size from './20261006_215900_page_photo_size';
-import * as migration_20261006_220000_system_pages from './20261006_220000_system_pages';
-import * as migration_20261007_133341_map_link_default from './20261007_133341_map_link_default';
-import * as migration_20261007_140000_fix_map_link from './20261007_140000_fix_map_link';
-import * as migration_20261116_210021_board_todo_list from './20261116_210021_board_todo_list';
-import * as migration_20261127_220000_parking_map from './20261127_220000_parking_map';
+import * as migration_20260918_151419_initial from './20260918_151419_initial'
+import * as migration_20261006_154441_content_model from './20261006_154441_content_model'
+import * as migration_20261006_200758_donate_link from './20261006_200758_donate_link'
+import * as migration_20261006_215900_page_photo_size from './20261006_215900_page_photo_size'
+import * as migration_20261006_220000_system_pages from './20261006_220000_system_pages'
+import * as migration_20261007_133341_map_link_default from './20261007_133341_map_link_default'
+import * as migration_20261007_140000_fix_map_link from './20261007_140000_fix_map_link'
+import * as migration_20261116_210021_board_todo_list from './20261116_210021_board_todo_list'
+import * as migration_20261127_220000_parking_map from './20261127_220000_parking_map'
+import * as migration_20261130_193447_donate_options from './20261130_193447_donate_options'
+import * as migration_20261130_193529_drop_old_donate_fields from './20261130_193529_drop_old_donate_fields'
 
 export const migrations = [
   {
@@ -47,11 +49,21 @@ export const migrations = [
   {
     up: migration_20261116_210021_board_todo_list.up,
     down: migration_20261116_210021_board_todo_list.down,
-    name: '20261116_210021_board_todo_list'
+    name: '20261116_210021_board_todo_list',
   },
   {
     up: migration_20261127_220000_parking_map.up,
     down: migration_20261127_220000_parking_map.down,
     name: '20261127_220000_parking_map',
   },
-];
+  {
+    up: migration_20261130_193447_donate_options.up,
+    down: migration_20261130_193447_donate_options.down,
+    name: '20261130_193447_donate_options',
+  },
+  {
+    up: migration_20261130_193529_drop_old_donate_fields.up,
+    down: migration_20261130_193529_drop_old_donate_fields.down,
+    name: '20261130_193529_drop_old_donate_fields',
+  },
+]

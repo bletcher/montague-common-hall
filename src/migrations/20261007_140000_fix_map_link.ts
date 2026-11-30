@@ -1,4 +1,4 @@
-import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-d1-sqlite'
+import { type MigrateDownArgs, type MigrateUpArgs, sql } from '@payloadcms/db-d1-sqlite'
 
 /**
  * Data only: the original map link pointed at 38 Main St, the house next door. Swaps it for the
@@ -9,14 +9,13 @@ import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-d1-sqlite'
 const OLD = 'https://goo.gl/maps/eC3YADHxsNxE6qqb7'
 const NEW = 'https://maps.app.goo.gl/1Y94fMWp59Ld51Ez7'
 
-const swap = (from: string, to: string) => (value: unknown) => JSON.parse(JSON.stringify(value).split(from).join(to))
+const swap = (from: string, to: string) => (value: unknown) =>
+  JSON.parse(JSON.stringify(value).split(from).join(to))
 
-async function replaceLink({ payload, req }: MigrateUpArgs, from: string, to: string) {
-  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0, req })
-  if (settings.mapUrl === from) {
-    await payload.updateGlobal({ slug: 'site-settings', data: { mapUrl: to }, req })
-    payload.logger.info('Updated Site settings map link')
-  }
+async function replaceLink({ db, payload, req }: MigrateUpArgs, from: string, to: string) {
+  // Raw SQL, not payload.updateGlobal: that would read and write every Site settings column the
+  // config has today, and on a fresh database later migrations haven't added those columns yet.
+  await db.run(sql`UPDATE site_settings SET map_url = ${to} WHERE map_url = ${from}`)
 
   const { docs } = await payload.find({
     collection: 'pages',

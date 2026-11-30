@@ -34,20 +34,19 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
     {
       slug: 'donate',
       title: 'Donate',
+      // Updated 2026-11-30 for fresh databases, to match the two-box Donate page (the two ways to
+      // give are now in Site settings). The live site's page was edited by hand.
       summary:
-        'Rent income rarely covers all of our costs, so your donations help keep the hall open and running. We have no paid staff — every dollar goes to the hall.',
+        'Your generosity helps us preserve our historic building, keep rental rates affordable, and make the Hall more welcoming and accessible to everyone. As an entirely volunteer-run organization, we put your contributions directly to work supporting the Hall and its future.',
       content: doc(
-        h('h2', 'Two ways to give'),
-        p(text('A one-time gift', true), ' toward building projects, including this year’s fundraising campaign.'),
+        h('h3', 'Prefer to give by check?'),
         p(
-          text('A monthly sustaining membership', true),
-          ' to cover light, heat, water, and insurance. Members giving $10 a month or more receive 4 free rental hours a year after their first year.',
-        ),
-        p('Gifts to the Friends of the Montague Common Hall, a 501(c)(3) nonprofit, are tax-deductible.'),
-        p(
-          'Prefer a check? Make it out to ',
+          'Make your check payable to ',
           text('Friends of the Montague Common Hall', true),
           ' and mail it to PO Box 223, Montague, MA 01351.',
+        ),
+        p(
+          'Friends of the Montague Common Hall is a volunteer-run 501(c)(3) nonprofit organization. Contributions are tax-deductible to the extent allowed by law.',
         ),
       ),
     },

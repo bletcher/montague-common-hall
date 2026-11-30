@@ -3,8 +3,10 @@ import Script from 'next/script'
 import { createElement } from 'react'
 
 import { PageIntro } from '@/components/PageIntro'
+import { RichText } from '@/components/RichText'
 import { getPage, pageMetadata } from '@/lib/pages'
 import { getClient, getSettings } from '@/lib/payload'
+import type { SiteSetting } from '@/payload-types'
 
 export const generateMetadata = (): Promise<Metadata> =>
   pageMetadata('donate', {
@@ -15,6 +17,50 @@ export const generateMetadata = (): Promise<Metadata> =>
 
 const money = (n: number) => `$${n.toLocaleString('en-US')}`
 
+type Option = NonNullable<SiteSetting['oneTime']>
+
+/**
+ * One of the two ways to give. With a Givebutter button widget ID (and the account ID) the button
+ * is Givebutter's own, opening its checkout in a pop-up; otherwise it is a plain link to the
+ * campaign page.
+ */
+function GiveOption({
+  option,
+  link,
+  widgets,
+}: {
+  option: Option
+  link?: string | null
+  widgets: boolean
+}) {
+  const widget = widgets && option.widgetId
+  return (
+    <div className="give-option">
+      <h2>{option.heading}</h2>
+      {option.text && <p>{option.text}</p>}
+      {option.note && <p className="small">{option.note}</p>}
+      <div className="give-action">
+        {widget ? (
+          <>
+            {createElement('givebutter-widget', { id: option.widgetId, align: 'center' })}
+            {link && (
+              <p className="small">
+                Trouble with the form? <a href={link}>Give on Givebutter directly</a>.
+              </p>
+            )}
+          </>
+        ) : (
+          link && (
+            <a href={link} className="button give-button">
+              {option.buttonLabel || 'Donate'}
+            </a>
+          )
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default async function DonatePage() {
   const payload = await getClient()
   const [page, settings, home] = await Promise.all([
@@ -22,15 +68,22 @@ export default async function DonatePage() {
     getSettings(),
     payload.findGlobal({ slug: 'home', depth: 0 }),
   ])
-  const hasGivebutter = Boolean(settings.givebutterAccountId && settings.givebutterCampaignCode)
   const goal = home.campaignOn ? (home.campaignGoal ?? 0) : 0
   const raised = Math.min(home.campaignRaised ?? 0, goal)
   const pct = goal > 0 ? Math.round((raised / goal) * 100) : 0
 
+  const oneTime = settings.oneTime ?? {}
+  const monthly = settings.monthly ?? {}
+  // Until there is a separate monthly campaign, the monthly button uses the one-time campaign,
+  // whose form also offers monthly giving.
+  const monthlyLink = monthly.link || oneTime.link
+  const widgets = Boolean(settings.givebutterAccountId && (oneTime.widgetId || monthly.widgetId))
+  const online = Boolean(oneTime.link || monthly.link || widgets)
+
   return (
     <section className="section">
       <PageIntro
-        page={page}
+        page={page ? { ...page, content: null } : null}
         fallbackTitle="Donate"
         fallbackImage={{
           src: '/images/donation-box.jpg',
@@ -50,37 +103,17 @@ export default async function DonatePage() {
         )}
       </PageIntro>
 
-      <div className="container narrow donate-form">
-        {hasGivebutter ? (
-          <>
-            <Script
-              src={`https://widgets.givebutter.com/latest.umd.cjs?acct=${encodeURIComponent(settings.givebutterAccountId!)}`}
-              strategy="afterInteractive"
-            />
-            {createElement('givebutter-giving-form', {
-              // No Givebutter goal bar: the campaign bar above (from the Home settings) already shows
-              // progress, and it includes gifts made outside Givebutter.
-              campaign: settings.givebutterCampaignCode,
-            })}
-            <p className="small">
-              Accepts cards, PayPal, Venmo, Apple Pay, and bank transfer. Trouble with the form?{' '}
-              <a
-                href={
-                  settings.donateUrl ||
-                  `https://givebutter.com/${encodeURIComponent(settings.givebutterCampaignCode!)}`
-                }
-              >
-                Give on Givebutter directly
-              </a>
-              .
-            </p>
-          </>
-        ) : settings.donateUrl ? (
-          <div className="donate-cta">
-            <a href={settings.donateUrl} className="button button-large">
-              Donate online
-            </a>
-            <p className="small">Opens our secure donation page.</p>
+      <div className="container">
+        {widgets && (
+          <Script
+            src={`https://widgets.givebutter.com/latest.umd.cjs?acct=${encodeURIComponent(settings.givebutterAccountId!)}`}
+            strategy="afterInteractive"
+          />
+        )}
+        {online ? (
+          <div className="give-options">
+            <GiveOption option={oneTime} link={oneTime.link} widgets={widgets} />
+            <GiveOption option={monthly} link={monthlyLink} widgets={widgets} />
           </div>
         ) : (
           <p className="notice">
@@ -88,6 +121,11 @@ export default async function DonatePage() {
             {settings.mailingAddress}, or write to{' '}
             <a href={`mailto:${settings.email}`}>{settings.email}</a>.
           </p>
+        )}
+        {page?.content && (
+          <div className="prose give-after">
+            <RichText data={page.content} />
+          </div>
         )}
       </div>
     </section>

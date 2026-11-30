@@ -60,7 +60,7 @@ export const SiteSettings: GlobalConfig = {
               type: 'text',
               admin: {
                 description:
-                  'Optional. Fill in both Givebutter fields to show the donation form on the page itself instead of the button.',
+                  'Optional. Fill in both Givebutter fields to show the donation form on the page itself instead of the button. Find it in Givebutter under Settings > Developers > Widgets: it is the part after "acct=" in the install code.',
               },
             },
             {
@@ -68,7 +68,7 @@ export const SiteSettings: GlobalConfig = {
               type: 'text',
               admin: {
                 description:
-                  'The code at the end of the campaign link, e.g. the "mch2026" in givebutter.com/mch2026.',
+                  'The short code Givebutter shows next to the campaign name in its dashboard (usually six letters and numbers). The campaign must be published.',
               },
             },
           ],

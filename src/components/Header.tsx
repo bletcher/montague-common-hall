@@ -56,15 +56,17 @@ export function Header() {
               </li>
             ))}
           </ul>
-          {/* Donate sits apart as a button, and stays visible on phones when the menu is closed. */}
-          <Link
-            href="/donate"
-            className="button button-small nav-donate"
-            aria-current={isCurrent('/donate') ? 'page' : undefined}
-            onClick={() => setOpen(false)}
-          >
-            Donate
-          </Link>
+          {/* Donate sits apart as a button, and stays visible on phones when the menu is closed. On
+              the Donate page itself it is greyed out and not a link, so it can't look broken. */}
+          {isCurrent('/donate') ? (
+            <span className="button button-small nav-donate nav-donate-here" aria-current="page">
+              Donate
+            </span>
+          ) : (
+            <Link href="/donate" className="button button-small nav-donate" onClick={() => setOpen(false)}>
+              Donate
+            </Link>
+          )}
         </div>
       </nav>
     </header>

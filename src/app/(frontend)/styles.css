@@ -215,6 +215,15 @@ a:hover {
   font-size: 0.98em;
   padding: 7px 14px;
 }
+/* On the Donate page: same size, but muted and not clickable. */
+.button.nav-donate-here,
+.button.nav-donate-here:hover {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  opacity: 0.55;
+  cursor: default;
+}
 
 @media (max-width: 860px) {
   .nav-inner {

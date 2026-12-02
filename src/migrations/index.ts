@@ -9,6 +9,8 @@ import * as migration_20261116_210021_board_todo_list from './20261116_210021_bo
 import * as migration_20261127_220000_parking_map from './20261127_220000_parking_map'
 import * as migration_20261130_193447_donate_options from './20261130_193447_donate_options'
 import * as migration_20261130_193529_drop_old_donate_fields from './20261130_193529_drop_old_donate_fields'
+import * as migration_20261202_200354_board_roles from './20261202_200354_board_roles'
+import * as migration_20261202_200433_drop_old_role from './20261202_200433_drop_old_role'
 
 export const migrations = [
   {
@@ -65,5 +67,15 @@ export const migrations = [
     up: migration_20261130_193529_drop_old_donate_fields.up,
     down: migration_20261130_193529_drop_old_donate_fields.down,
     name: '20261130_193529_drop_old_donate_fields',
+  },
+  {
+    up: migration_20261202_200354_board_roles.up,
+    down: migration_20261202_200354_board_roles.down,
+    name: '20261202_200354_board_roles',
+  },
+  {
+    up: migration_20261202_200433_drop_old_role.up,
+    down: migration_20261202_200433_drop_old_role.down,
+    name: '20261202_200433_drop_old_role',
   },
 ]

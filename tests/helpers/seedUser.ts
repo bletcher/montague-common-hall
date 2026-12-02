@@ -5,7 +5,7 @@ export const testUser = {
   name: 'Test admin',
   email: 'dev@payloadcms.com',
   password: 'test',
-  role: 'admin' as const,
+  roleAdmin: true,
 }
 
 /**

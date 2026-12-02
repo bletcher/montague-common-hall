@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isLoggedIn, publishedOrLoggedIn } from '../access'
+import { isEditor, publishedOrLoggedIn } from '../access'
 import { slugField } from '../fields/slug'
 
 export const News: CollectionConfig = {
@@ -15,9 +15,9 @@ export const News: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 25 },
   access: {
     read: publishedOrLoggedIn,
-    create: isLoggedIn,
-    update: isLoggedIn,
-    delete: isLoggedIn,
+    create: isEditor,
+    update: isEditor,
+    delete: isEditor,
   },
   fields: [
     { name: 'title', type: 'text', required: true },

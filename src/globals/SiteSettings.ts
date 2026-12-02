@@ -77,6 +77,10 @@ export const SiteSettings: GlobalConfig = {
               type: 'email',
               required: true,
               defaultValue: 'info@montaguecommonhall.org',
+              admin: {
+                description:
+                  'Contact messages come here. Rental requests go to the board members ticked as Scheduler, or here if nobody is.',
+              },
             },
             {
               name: 'facebookUrl',

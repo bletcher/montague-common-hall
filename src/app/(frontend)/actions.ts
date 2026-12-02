@@ -51,10 +51,9 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   const payload = await getClient()
   const doc = await payload.create({ collection: 'rental-inquiries', data, overrideAccess: true })
 
-  const settings = await getSettings()
   const typeLabel = eventTypes.find((t) => t.value === eventType)?.label ?? eventType
   await sendMail({
-    to: settings.notificationEmail,
+    to: await rentalAlertRecipients(),
     replyTo: email,
     subject: `Rental inquiry: ${typeLabel} on ${preferredDate} — ${name}`,
     text: [
@@ -110,6 +109,20 @@ export async function subscribe(_prev: FormState, form: FormData): Promise<FormS
   if (!isEmail(email)) return { status: 'error', message: 'Please enter a valid email address.' }
   await addSubscriber(email, text(form, 'name', 120), 'footer')
   return { status: 'sent' }
+}
+
+/** Board members ticked as Scheduler get rental alerts; with none ticked, the site's notification address does. */
+async function rentalAlertRecipients(): Promise<string[]> {
+  const payload = await getClient()
+  const { docs } = await payload.find({
+    collection: 'users',
+    where: { roleScheduler: { equals: true } },
+    limit: 20,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const schedulers = docs.map((u) => u.email).filter(Boolean)
+  return schedulers.length > 0 ? schedulers : [(await getSettings()).notificationEmail]
 }
 
 async function addSubscriber(email: string, name: string, source: 'footer' | 'contact') {

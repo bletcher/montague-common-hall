@@ -1,6 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload'
 
-import { isLoggedIn, publishedOrLoggedIn } from '../access'
+import { isEditor, publishedOrLoggedIn } from '../access'
 import { slugField } from '../fields/slug'
 import { SYSTEM_PAGES } from '../lib/system-pages'
 
@@ -17,9 +17,9 @@ export const Pages: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 25 },
   access: {
     read: publishedOrLoggedIn,
-    create: isLoggedIn,
-    update: isLoggedIn,
-    delete: isLoggedIn,
+    create: isEditor,
+    update: isEditor,
+    delete: isEditor,
   },
   hooks: {
     beforeChange: [

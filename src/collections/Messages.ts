@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin, isLoggedIn } from '../access'
+import { isAdmin, isEditor, isLoggedIn } from '../access'
 
 export const Messages: CollectionConfig = {
   slug: 'messages',
@@ -13,9 +13,9 @@ export const Messages: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: {
-    create: isLoggedIn,
+    create: isEditor,
     read: isLoggedIn,
-    update: isLoggedIn,
+    update: isEditor,
     delete: isAdmin,
   },
   fields: [

@@ -11,6 +11,7 @@ import * as migration_20261130_193447_donate_options from './20261130_193447_don
 import * as migration_20261130_193529_drop_old_donate_fields from './20261130_193529_drop_old_donate_fields'
 import * as migration_20261202_200354_board_roles from './20261202_200354_board_roles'
 import * as migration_20261202_200433_drop_old_role from './20261202_200433_drop_old_role'
+import * as migration_20261202_210750_treasurer_role from './20261202_210750_treasurer_role'
 
 export const migrations = [
   {
@@ -77,5 +78,10 @@ export const migrations = [
     up: migration_20261202_200433_drop_old_role.up,
     down: migration_20261202_200433_drop_old_role.down,
     name: '20261202_200433_drop_old_role',
+  },
+  {
+    up: migration_20261202_210750_treasurer_role.up,
+    down: migration_20261202_210750_treasurer_role.down,
+    name: '20261202_210750_treasurer_role',
   },
 ]

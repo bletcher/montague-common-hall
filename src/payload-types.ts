@@ -340,6 +340,10 @@ export interface User {
    * Rental requests: gets the email alerts, and approves or declines.
    */
   roleScheduler?: boolean | null;
+  /**
+   * Rental money: will record rent and deposit checks and see the income summary once rental records are built. For now, the same as no role.
+   */
+  roleTreasurer?: boolean | null;
   roles?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -580,6 +584,7 @@ export interface UsersSelect<T extends boolean = true> {
   roleAdmin?: T;
   roleEditor?: T;
   roleScheduler?: T;
+  roleTreasurer?: T;
   roles?: T;
   updatedAt?: T;
   createdAt?: T;

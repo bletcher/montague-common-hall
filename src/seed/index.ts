@@ -288,7 +288,7 @@ if (process.env.NODE_ENV !== 'production') {
   if (totalDocs === 0) {
     await payload.create({
       collection: 'users',
-      data: { name: 'Local admin', email: 'admin@localhost.test', password: 'local-dev-only', role: 'admin' },
+      data: { name: 'Local admin', email: 'admin@localhost.test', password: 'local-dev-only', roleAdmin: true },
     })
     payload.logger.info('Created local admin: admin@localhost.test / local-dev-only')
   }

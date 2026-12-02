@@ -1,16 +1,37 @@
-import type { Access, FieldAccess } from 'payload'
+import type { Access, FieldAccess, PayloadRequest } from 'payload'
+
+/**
+ * Board members have three tick-box roles (see the Users collection). Admin covers everything.
+ * A board member with no boxes ticked can still sign in, see everything, use the to-do list,
+ * add notes to rental requests, and change their own account.
+ */
+type Role = 'admin' | 'editor' | 'scheduler'
+const roleField = { admin: 'roleAdmin', editor: 'roleEditor', scheduler: 'roleScheduler' } as const
+
+export const hasRole = (user: PayloadRequest['user'], role: Role): boolean => {
+  if (!user || user.collection !== 'users') return false
+  return Boolean(user.roleAdmin || user[roleField[role]])
+}
 
 export const anyone: Access = () => true
 
 export const isLoggedIn: Access = ({ req }) => Boolean(req.user)
 
-export const isAdmin: Access = ({ req }) => req.user?.role === 'admin'
+export const isAdmin: Access = ({ req }) => hasRole(req.user, 'admin')
 
-export const isAdminField: FieldAccess = ({ req }) => req.user?.role === 'admin'
+export const isAdminField: FieldAccess = ({ req }) => hasRole(req.user, 'admin')
+
+/** Website content: pages, news, the home page, photos, messages and the newsletter list. */
+export const isEditor: Access = ({ req }) => hasRole(req.user, 'editor')
+
+/** Rental requests: approving, declining and everything the renter sent. */
+export const isScheduler: Access = ({ req }) => hasRole(req.user, 'scheduler')
+
+export const isSchedulerField: FieldAccess = ({ req }) => hasRole(req.user, 'scheduler')
 
 export const isAdminOrSelf: Access = ({ req }) => {
   if (!req.user) return false
-  if (req.user.role === 'admin') return true
+  if (hasRole(req.user, 'admin')) return true
   return { id: { equals: req.user.id } }
 }
 

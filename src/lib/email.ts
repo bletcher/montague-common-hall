@@ -3,7 +3,7 @@
  * message is logged instead, so forms still work in development. Submissions are always saved
  * in the admin panel first, so a failed email never loses a request.
  */
-type Mail = { to: string; subject: string; text: string; replyTo?: string }
+type Mail = { to: string | string[]; subject: string; text: string; replyTo?: string }
 
 export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY
@@ -18,7 +18,7 @@ export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<bo
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [to], subject, text, reply_to: replyTo }),
+      body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, text, reply_to: replyTo }),
     })
     if (!res.ok) console.error(`Resend failed: ${res.status} ${await res.text()}`)
     return res.ok

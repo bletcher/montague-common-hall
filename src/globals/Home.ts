@@ -1,12 +1,12 @@
 import type { GlobalConfig } from 'payload'
 
-import { anyone, isLoggedIn } from '../access'
+import { anyone, isEditor } from '../access'
 
 export const Home: GlobalConfig = {
   slug: 'home',
   label: 'Home page',
   admin: { group: 'Content' },
-  access: { read: anyone, update: isLoggedIn },
+  access: { read: anyone, update: isEditor },
   fields: [
     {
       type: 'tabs',

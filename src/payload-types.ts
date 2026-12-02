@@ -242,7 +242,7 @@ export interface News {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Requests sent from the Rent the Hall page. Set the status as you work through each one.
+ * Requests sent from the Rent the Hall page. Schedulers set the status as they work through each one; any board member can add notes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rental-inquiries".
@@ -328,7 +328,19 @@ export interface Task {
 export interface User {
   id: number;
   name: string;
-  role: 'editor' | 'admin';
+  /**
+   * Everything, including settings, rates and board members.
+   */
+  roleAdmin?: boolean | null;
+  /**
+   * Website content: pages, news, the home page, photos, messages and the newsletter list.
+   */
+  roleEditor?: boolean | null;
+  /**
+   * Rental requests: gets the email alerts, and approves or declines.
+   */
+  roleScheduler?: boolean | null;
+  roles?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -565,7 +577,10 @@ export interface TasksSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
-  role?: T;
+  roleAdmin?: T;
+  roleEditor?: T;
+  roleScheduler?: T;
+  roles?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -719,6 +734,9 @@ export interface SiteSetting {
   streetAddress: string;
   mailingAddress: string;
   email: string;
+  /**
+   * Contact messages come here. Rental requests go to the board members ticked as Scheduler, or here if nobody is.
+   */
   notificationEmail: string;
   facebookUrl?: string | null;
   mapUrl?: string | null;

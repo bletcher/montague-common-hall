@@ -1,12 +1,17 @@
 import type { Access, FieldAccess, PayloadRequest } from 'payload'
 
 /**
- * Board members have three tick-box roles (see the Users collection). Admin covers everything.
+ * Board members have four tick-box roles (see the Users collection). Admin covers everything.
  * A board member with no boxes ticked can still sign in, see everything, use the to-do list,
  * add notes to rental requests, and change their own account.
  */
-type Role = 'admin' | 'editor' | 'scheduler'
-const roleField = { admin: 'roleAdmin', editor: 'roleEditor', scheduler: 'roleScheduler' } as const
+type Role = 'admin' | 'editor' | 'scheduler' | 'treasurer'
+const roleField = {
+  admin: 'roleAdmin',
+  editor: 'roleEditor',
+  scheduler: 'roleScheduler',
+  treasurer: 'roleTreasurer',
+} as const
 
 export const hasRole = (user: PayloadRequest['user'], role: Role): boolean => {
   if (!user || user.collection !== 'users') return false
@@ -28,6 +33,9 @@ export const isEditor: Access = ({ req }) => hasRole(req.user, 'editor')
 export const isScheduler: Access = ({ req }) => hasRole(req.user, 'scheduler')
 
 export const isSchedulerField: FieldAccess = ({ req }) => hasRole(req.user, 'scheduler')
+
+/** Rental money (rent and deposit checks, income summary): used by the rental records to come. */
+export const isTreasurerField: FieldAccess = ({ req }) => hasRole(req.user, 'treasurer')
 
 export const isAdminOrSelf: Access = ({ req }) => {
   if (!req.user) return false

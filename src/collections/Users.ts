@@ -19,6 +19,12 @@ const roles = [
     label: 'Scheduler',
     description: 'Rental requests: gets the email alerts, and approves or declines.',
   },
+  {
+    name: 'roleTreasurer',
+    label: 'Treasurer',
+    description:
+      'Rental money: will record rent and deposit checks and see the income summary once rental records are built. For now, the same as no role.',
+  },
 ] as const
 
 const otherAdmins = async (req: PayloadRequest, id: number | string) => {

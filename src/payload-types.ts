@@ -259,6 +259,10 @@ export interface RentalInquiry {
   handledBy?: (number | null) | User;
   onCalendar?: boolean | null;
   /**
+   * Checked when the request arrives and whenever its date or times change.
+   */
+  calendarCheck?: string | null;
+  /**
    * Only board members see these notes.
    */
   boardNotes?: string | null;
@@ -564,6 +568,7 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   status?: T;
   handledBy?: T;
   onCalendar?: T;
+  calendarCheck?: T;
   boardNotes?: T;
   name?: T;
   organization?: T;

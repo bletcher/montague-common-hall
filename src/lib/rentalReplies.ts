@@ -16,6 +16,7 @@ export type ReplyContext = {
   end?: string | null
   eventStart?: string | null
   eventEnd?: string | null
+  fullDay?: boolean
   rent?: number | null
   priceBreakdown?: string | null
   priceByHand?: boolean | null
@@ -64,6 +65,7 @@ const link = (siteUrl: string, path?: string) =>
  * hall is booked for longer: "… 2:00 pm to 7:00 pm (the event itself 3:00 pm to 6:00 pm)".
  */
 const when = (c: ReplyContext) => {
+  if (c.fullDay) return `${formatDay(c.day)}, all day`
   const start = formatTime(c.start ?? '')
   const end = formatTime(c.end ?? '')
   const eventStart = formatTime(c.eventStart ?? '')

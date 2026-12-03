@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { rentalPrice, type Rates } from '@/lib/rentalPrice'
+import { rentalPrice, seasonFor, type Rates } from '@/lib/rentalPrice'
 
 // The rates as entered on the live site in December 2026.
 const rates: Rates = {
@@ -33,6 +33,14 @@ describe('rental price', () => {
     const p = rentalPrice(rates, { ...winterParty, needsPA: true })
     expect(p).toMatchObject({ ok: true, rent: 220, deposit: 100 })
     expect(p.breakdown).toBe('Fall and winter; 5 hours × $40 = $200; PA system $20')
+  })
+
+  it('charges the day rate for a full day, with no times needed', () => {
+    const p = rentalPrice(rates, { date: '2027-07-04', fullDay: true, needsPA: true })
+    expect(p).toMatchObject({ ok: true, rent: 220 })
+    expect(p.breakdown).toBe('Spring and summer; Full day $200; PA system $20')
+    expect(seasonFor(rates, '2027-02-13')?.name).toBe('Fall and winter')
+    expect(seasonFor(rates, '')).toBeUndefined()
   })
 
   it('uses the summer rate and its season boundaries', () => {

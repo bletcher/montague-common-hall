@@ -274,6 +274,7 @@ export interface RentalInquiry {
   isPublic?: boolean | null;
   preferredDate: string;
   alternateDate?: string | null;
+  fullDay?: boolean | null;
   startTime?: string | null;
   eventStart?: string | null;
   eventEnd?: string | null;
@@ -588,6 +589,7 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   isPublic?: T;
   preferredDate?: T;
   alternateDate?: T;
+  fullDay?: T;
   startTime?: T;
   eventStart?: T;
   eventEnd?: T;

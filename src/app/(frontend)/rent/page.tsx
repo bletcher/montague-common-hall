@@ -26,7 +26,10 @@ export default async function RentPage() {
         <PageIntro
           page={page}
           fallbackTitle="Rent the Hall"
-          fallbackImage={{ src: '/images/hall-front.jpg', alt: 'Front of the Montague Common Hall with its gothic windows' }}
+          fallbackImage={{
+            src: '/images/hall-front.jpg',
+            alt: 'Front of the Montague Common Hall with its gothic windows',
+          }}
         />
       </section>
 
@@ -110,7 +113,11 @@ export default async function RentPage() {
             Tell us about your event and we&apos;ll get back to you. Questions first? Write to{' '}
             <a href={`mailto:${settings.email}`}>{settings.email}</a>.
           </p>
-          <RentalInquiryForm siteKey={turnstileSiteKey()} email={settings.email} />
+          <RentalInquiryForm
+            siteKey={turnstileSiteKey()}
+            email={settings.email}
+            rates={{ seasons: rentals.seasons, extras: rentals.extras }}
+          />
         </div>
       </section>
     </>

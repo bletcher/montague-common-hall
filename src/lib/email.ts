@@ -1,29 +1,35 @@
+import { getCloudflareContext } from '@opennextjs/cloudflare'
+
 /**
- * Sends notification email through Resend (https://resend.com). Without RESEND_API_KEY the
- * message is logged instead, so forms still work in development. Submissions are always saved
- * in the admin panel first, so a failed email never loses a request.
+ * Sends notification email through Cloudflare Email Sending, using the `EMAIL` binding in
+ * wrangler.jsonc (no API key). The sending domain mail.montaguecommonhall.org is onboarded in the
+ * Cloudflare dashboard under Email Service → Email Sending. Where the binding isn't available
+ * (local `next dev`), the message is logged instead. Submissions are always saved in the admin
+ * panel first, so a failed email never loses a request.
  */
 type Mail = { to: string | string[]; subject: string; text: string; replyTo?: string }
 
-export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY
-  const from = process.env.EMAIL_FROM || 'Montague Common Hall <website@mail.montaguecommonhall.org>'
+const FROM = { email: 'website@mail.montaguecommonhall.org', name: 'Montague Common Hall website' }
 
-  if (!apiKey) {
+export async function sendMail({ to, subject, text, replyTo }: Mail): Promise<boolean> {
+  let binding: SendEmail | undefined
+  try {
+    binding = (await getCloudflareContext({ async: true })).env.EMAIL
+  } catch {
+    binding = undefined
+  }
+
+  if (!binding) {
     console.log(`[email not configured] to=${to} subject=${subject}\n${text}`)
     return false
   }
 
   try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: Array.isArray(to) ? to : [to], subject, text, reply_to: replyTo }),
-    })
-    if (!res.ok) console.error(`Resend failed: ${res.status} ${await res.text()}`)
-    return res.ok
+    await binding.send({ from: FROM, to, subject, text, ...(replyTo ? { replyTo } : {}) })
+    return true
   } catch (err) {
-    console.error('Resend failed', err)
+    const code = err instanceof Error && 'code' in err ? err.code : undefined
+    console.error('Email sending failed', code, err instanceof Error ? err.message : err)
     return false
   }
 }

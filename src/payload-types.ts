@@ -784,6 +784,10 @@ export interface SiteSetting {
   announcementOn?: boolean | null;
   announcementText?: string | null;
   announcementLink?: string | null;
+  /**
+   * The combination for the key lock box at the hall. Schedulers give it to renters once a rental is confirmed. Change it here whenever the box is reset.
+   */
+  lockBoxCode?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -904,6 +908,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   announcementOn?: T;
   announcementText?: T;
   announcementLink?: T;
+  lockBoxCode?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

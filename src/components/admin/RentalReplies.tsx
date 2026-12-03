@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { eventTypes } from '@/lib/options'
 import {
-  mailtoLink,
+  gmailDraftLink,
   rentalReply,
   repliesForStage,
   replyLabels,
@@ -20,6 +20,8 @@ const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/
 
 type Lookups = {
   siteUrl: string
+  /** The hall's own Google account (info@), which the replies are sent from. */
+  hallEmail: string
   mailingAddress: string
   lockBoxCode?: string | null
   docs: ReplyContext['docs']
@@ -38,6 +40,7 @@ async function loadLookups(): Promise<Lookups> {
   }
   return {
     siteUrl: window.location.origin,
+    hallEmail: settings.email,
     mailingAddress: settings.mailingAddress,
     lockBoxCode: settings.lockBoxCode,
     docs: {
@@ -50,9 +53,10 @@ async function loadLookups(): Promise<Lookups> {
 }
 
 /**
- * Ready-written replies to the renter, in the rental record's sidebar. "Email" opens the reply in
- * your own mail program; "Copy" puts it on the clipboard for webmail or a phone. Sending some
- * replies also fills in the record (stage, lock box combination sent), to be kept with Save.
+ * Ready-written replies to the renter, in the rental record's sidebar. "Draft in Gmail" opens the
+ * reply as a new message from the hall's info@ account in Gmail, to edit and send there; "Copy"
+ * puts it on the clipboard instead. Using a reply also fills in the record (stage, lock box
+ * combination sent), to be kept with Save.
  */
 export function RentalReplies() {
   const { user } = useAuth<User>()
@@ -141,6 +145,10 @@ export function RentalReplies() {
           You have unsaved changes. Save first if the reply should include them.
         </p>
       )}
+      <p style={{ ...muted, margin: '0 0 6px' }}>
+        “Draft in Gmail” opens the reply from {lookups.hallEmail}, ready to edit and send. Sign in
+        to {lookups.hallEmail} in this browser first.
+      </p>
       {shown.length === 0 && <p style={muted}>No reply is due at this stage.</p>}
       {shown.map((key) => {
         const reply = rentalReply(key, context)
@@ -159,11 +167,14 @@ export function RentalReplies() {
                   pointerEvents: needsCode ? 'none' : undefined,
                   opacity: needsCode ? 0.5 : 1,
                 }}
-                href={mailtoLink(v.email, reply)}
+                href={gmailDraftLink(lookups.hallEmail, v.email, reply)}
+                target="_blank"
+                rel="noreferrer"
                 onClick={() => record(key)}
                 aria-disabled={needsCode}
+                title={`Opens a draft from ${lookups.hallEmail} in Gmail, to edit and send`}
               >
-                Email
+                Draft in Gmail
               </a>
               <button
                 type="button"

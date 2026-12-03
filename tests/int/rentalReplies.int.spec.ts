@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { mailtoLink, rentalReply, repliesForStage, type ReplyContext } from '@/lib/rentalReplies'
+import {
+  gmailDraftLink,
+  mailtoLink,
+  rentalReply,
+  repliesForStage,
+  type ReplyContext,
+} from '@/lib/rentalReplies'
 
 const base: ReplyContext = {
   name: 'Jane Smith',
@@ -89,6 +95,21 @@ describe('rental replies', () => {
     const { body } = rentalReply('thanks', { ...base, keyReturned: true })
     expect(body).toContain('please drop the completed renter checklist')
     expect(body).not.toContain('lock box')
+  })
+
+  it('builds a Gmail draft from the hall’s account', () => {
+    const url = new URL(
+      gmailDraftLink('info@montaguecommonhall.org', 'renter@example.test', {
+        subject: 'Hi & bye',
+        body: 'Line 1\nLine 2',
+      }),
+    )
+    expect(url.origin + url.pathname).toBe('https://mail.google.com/mail/')
+    expect(url.searchParams.get('authuser')).toBe('info@montaguecommonhall.org')
+    expect(url.searchParams.get('view')).toBe('cm')
+    expect(url.searchParams.get('to')).toBe('renter@example.test')
+    expect(url.searchParams.get('su')).toBe('Hi & bye')
+    expect(url.searchParams.get('body')).toBe('Line 1\nLine 2')
   })
 
   it('builds a mailto link', () => {

@@ -201,18 +201,25 @@ function finish(lines: (string | false | undefined | null)[], c: ReplyContext) {
 
 /** A mailto: link that opens the reply in the scheduler's own mail program. */
 /**
- * Gmail's compose window, filled in, in the given Google account (the hall's info@), so the
- * scheduler can edit the reply and send it from info@. Works when that account is signed in to
- * Gmail in the same browser; otherwise Gmail asks which account to use.
+ * Gmail's compose window, filled in, in the hall's Google account (info@), so the scheduler can
+ * edit the reply and send it from info@. It goes through Google's account chooser first: Gmail
+ * on its own quietly falls back to whichever account is signed in (a personal one, say), but the
+ * chooser asks for info@ and signs in to it if needed.
  */
 export const gmailDraftLink = (
   account: string,
   to: string,
   reply: { subject: string; body: string },
-) =>
-  `https://mail.google.com/mail/?authuser=${encodeURIComponent(account)}&view=cm&fs=1` +
-  `&to=${encodeURIComponent(to)}&su=${encodeURIComponent(reply.subject)}` +
-  `&body=${encodeURIComponent(reply.body)}`
+) => {
+  const compose =
+    `https://mail.google.com/mail/?authuser=${encodeURIComponent(account)}&view=cm&fs=1` +
+    `&to=${encodeURIComponent(to)}&su=${encodeURIComponent(reply.subject)}` +
+    `&body=${encodeURIComponent(reply.body)}`
+  return (
+    `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(account)}` +
+    `&continue=${encodeURIComponent(compose)}`
+  )
+}
 
 export const mailtoLink = (to: string, reply: { subject: string; body: string }) =>
   `mailto:${to}?subject=${encodeURIComponent(reply.subject)}&body=${encodeURIComponent(reply.body)}`

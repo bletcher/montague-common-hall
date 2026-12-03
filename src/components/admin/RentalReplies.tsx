@@ -146,8 +146,9 @@ export function RentalReplies() {
         </p>
       )}
       <p style={{ ...muted, margin: '0 0 6px' }}>
-        “Draft in Gmail” opens the reply from {lookups.hallEmail}, ready to edit and send. Sign in
-        to {lookups.hallEmail} in this browser first.
+        “Draft in Gmail” asks Google for the {lookups.hallEmail} account (sign in to it if asked),
+        then opens the reply ready to edit.{' '}
+        <strong>Check the From line shows {lookups.hallEmail} before you send.</strong>
       </p>
       {shown.length === 0 && <p style={muted}>No reply is due at this stage.</p>}
       {shown.map((key) => {

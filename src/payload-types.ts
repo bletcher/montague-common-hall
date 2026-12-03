@@ -242,14 +242,22 @@ export interface News {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Requests sent from the Rent the Hall page. Schedulers set the status as they work through each one; any board member can add notes.
+ * Every rental, from the request on the Rent the Hall page to the deposit. Schedulers move each one through its stages; the treasurer can record checks; any board member can add notes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rental-inquiries".
  */
 export interface RentalInquiry {
   id: number;
-  status: 'new' | 'in-progress' | 'booked' | 'closed';
+  /**
+   * Moves to Confirmed by itself when the agreement and both checks are in, and to Closed when the key, checklist and deposit are done.
+   */
+  status: 'new' | 'replied' | 'held' | 'confirmed' | 'after' | 'closed' | 'declined';
+  /**
+   * Filled in with the first scheduler to move the request on from New.
+   */
+  handledBy?: (number | null) | User;
+  onCalendar?: boolean | null;
   /**
    * Only board members see these notes.
    */
@@ -269,8 +277,90 @@ export interface RentalInquiry {
   needsPA?: boolean | null;
   alcohol?: boolean | null;
   message?: string | null;
+  bookedDate?: string | null;
+  /**
+   * 24-hour time, e.g. 14:00
+   */
+  bookedStart?: string | null;
+  /**
+   * 24-hour time, e.g. 19:00
+   */
+  bookedEnd?: string | null;
+  rentDue?: number | null;
+  /**
+   * Separate check. Starts at the amount in the rates.
+   */
+  depositDue?: number | null;
+  priceBreakdown?: string | null;
+  /**
+   * For a recurring or low-impact discount, a sustaining member’s free hours, or a cloakroom-only rental.
+   */
+  priceByHand?: boolean | null;
+  agreedRent?: number | null;
+  priceReason?: string | null;
+  agreementReceived?: string | null;
+  rentReceived?: string | null;
+  rentCheckNumber?: string | null;
+  rentAmountReceived?: number | null;
+  depositReceived?: string | null;
+  depositCheckNumber?: string | null;
+  lockBoxCodeSent?: string | null;
+  lockBoxCodeSentBy?: (number | null) | User;
+  keyReturned?: boolean | null;
+  checklistReturned?: boolean | null;
+  /**
+   * Anything broken, left behind or not cleaned.
+   */
+  hallCondition?: string | null;
+  depositOutcome?: ('shredded' | 'returned' | 'part-kept' | 'kept') | null;
+  depositKept?: number | null;
+  depositNote?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  /**
+   * Everything, including settings, rates and board members.
+   */
+  roleAdmin?: boolean | null;
+  /**
+   * Website content: pages, news, the home page, photos, messages and the newsletter list.
+   */
+  roleEditor?: boolean | null;
+  /**
+   * Rental requests: gets the email alerts, and approves or declines.
+   */
+  roleScheduler?: boolean | null;
+  /**
+   * Rental money: will record rent and deposit checks and see the income summary once rental records are built. For now, the same as no role.
+   */
+  roleTreasurer?: boolean | null;
+  roles?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * Notes sent from the Contact page.
@@ -320,50 +410,6 @@ export interface Task {
   completedOn?: string | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  /**
-   * Everything, including settings, rates and board members.
-   */
-  roleAdmin?: boolean | null;
-  /**
-   * Website content: pages, news, the home page, photos, messages and the newsletter list.
-   */
-  roleEditor?: boolean | null;
-  /**
-   * Rental requests: gets the email alerts, and approves or declines.
-   */
-  roleScheduler?: boolean | null;
-  /**
-   * Rental money: will record rent and deposit checks and see the income summary once rental records are built. For now, the same as no role.
-   */
-  roleTreasurer?: boolean | null;
-  roles?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -516,6 +562,8 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface RentalInquiriesSelect<T extends boolean = true> {
   status?: T;
+  handledBy?: T;
+  onCalendar?: T;
   boardNotes?: T;
   name?: T;
   organization?: T;
@@ -532,6 +580,29 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   needsPA?: T;
   alcohol?: T;
   message?: T;
+  bookedDate?: T;
+  bookedStart?: T;
+  bookedEnd?: T;
+  rentDue?: T;
+  depositDue?: T;
+  priceBreakdown?: T;
+  priceByHand?: T;
+  agreedRent?: T;
+  priceReason?: T;
+  agreementReceived?: T;
+  rentReceived?: T;
+  rentCheckNumber?: T;
+  rentAmountReceived?: T;
+  depositReceived?: T;
+  depositCheckNumber?: T;
+  lockBoxCodeSent?: T;
+  lockBoxCodeSentBy?: T;
+  keyReturned?: T;
+  checklistReturned?: T;
+  hallCondition?: T;
+  depositOutcome?: T;
+  depositKept?: T;
+  depositNote?: T;
   updatedAt?: T;
   createdAt?: T;
 }

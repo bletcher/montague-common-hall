@@ -1,28 +1,98 @@
-import type { CollectionConfig, Field } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig, Field, FieldAccess } from 'payload'
 
-import { isAdmin, isLoggedIn, isSchedulerField } from '../access'
+import { isAdmin, isLoggedIn, isSchedulerField, isSchedulerOrTreasurerField } from '../access'
 import { eventTypes, spaces } from '../lib/options'
+import { rentalPrice } from '../lib/rentalPrice'
+import type { RentalInquiry } from '../payload-types'
 
-/** Only schedulers (and admins) can change a request; any board member can add notes. */
-const schedulersOnly = (fields: Field[]): Field[] =>
+/** Restrict who can change these fields; any board member can still read them and add notes. */
+const editableBy = (access: FieldAccess, fields: Field[]): Field[] =>
   fields.map((f) =>
     f.type === 'row'
-      ? { ...f, fields: schedulersOnly(f.fields) }
-      : ({
-          ...f,
-          access: { ...('access' in f ? f.access : {}), update: isSchedulerField },
-        } as Field),
+      ? { ...f, fields: editableBy(access, f.fields) }
+      : ({ ...f, access: { ...('access' in f ? f.access : {}), update: access } } as Field),
   )
+
+const dayOnly = { date: { pickerAppearance: 'dayOnly' as const, displayFormat: 'EEE d MMM yyyy' } }
+
+export const rentalStages = [
+  { label: 'New', value: 'new' },
+  { label: 'Replied', value: 'replied' },
+  { label: 'Date held', value: 'held' },
+  { label: 'Confirmed', value: 'confirmed' },
+  { label: 'After the event', value: 'after' },
+  { label: 'Closed', value: 'closed' },
+  { label: 'Declined or withdrawn', value: 'declined' },
+]
+
+/**
+ * Fills in what the record can work out for itself:
+ * - the booking starts as the requested date and times;
+ * - the rent and deposit come from the rates (unless a scheduler set the rent by hand);
+ * - the first scheduler to move a request on from New is recorded as handling it;
+ * - agreement, rent check and deposit check all in → Confirmed;
+ * - key and checklist back and the deposit settled → Closed.
+ */
+const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, originalDoc, req }) => {
+  const doc = { ...originalDoc, ...data } as Partial<RentalInquiry>
+  const userId = req.user?.collection === 'users' ? req.user.id : undefined
+
+  if (!doc.bookedDate && doc.preferredDate) data.bookedDate = doc.preferredDate
+  if (!doc.bookedStart && doc.startTime) data.bookedStart = doc.startTime
+  if (!doc.bookedEnd && doc.endTime) data.bookedEnd = doc.endTime
+
+  const rates = await req.payload.findGlobal({ slug: 'rentals', depth: 0, req })
+  const price = rentalPrice(rates, {
+    date: data.bookedDate ?? doc.bookedDate,
+    startTime: data.bookedStart ?? doc.bookedStart,
+    endTime: data.bookedEnd ?? doc.bookedEnd,
+    needsPA: doc.needsPA,
+    spaces: doc.spaces,
+  })
+  if (doc.priceByHand && typeof doc.agreedRent === 'number') {
+    data.rentDue = doc.agreedRent
+    data.priceBreakdown = `Set by hand${doc.priceReason ? `: ${doc.priceReason}` : ''}. From the rates: ${price.ok ? `$${price.rent} (${price.breakdown})` : price.breakdown}`
+  } else {
+    data.rentDue = price.ok ? price.rent : null
+    data.priceBreakdown = price.breakdown
+  }
+  if (doc.depositDue == null && price.deposit != null) data.depositDue = price.deposit
+
+  const status = doc.status ?? 'new'
+  if (originalDoc?.status === 'new' && status !== 'new' && !doc.handledBy && userId) {
+    data.handledBy = userId
+  }
+  if (doc.lockBoxCodeSent && !originalDoc?.lockBoxCodeSent && userId)
+    data.lockBoxCodeSentBy = userId
+
+  if (
+    ['new', 'replied', 'held'].includes(status) &&
+    doc.agreementReceived &&
+    doc.rentReceived &&
+    doc.depositReceived
+  ) {
+    data.status = 'confirmed'
+  }
+  if (
+    ['confirmed', 'after'].includes(data.status ?? status) &&
+    doc.keyReturned &&
+    doc.checklistReturned &&
+    doc.depositOutcome
+  ) {
+    data.status = 'closed'
+  }
+  return data
+}
 
 export const RentalInquiries: CollectionConfig = {
   slug: 'rental-inquiries',
-  labels: { singular: 'Rental inquiry', plural: 'Rental inquiries' },
+  labels: { singular: 'Rental', plural: 'Rentals' },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'eventType', 'preferredDate', 'status', 'createdAt'],
+    defaultColumns: ['name', 'eventType', 'bookedDate', 'status', 'handledBy'],
     group: 'Inbox',
     description:
-      'Requests sent from the Rent the Hall page. Schedulers set the status as they work through each one; any board member can add notes.',
+      'Every rental, from the request on the Rent the Hall page to the deposit. Schedulers move each one through its stages; the treasurer can record checks; any board member can add notes.',
   },
   defaultSort: '-createdAt',
   access: {
@@ -32,20 +102,37 @@ export const RentalInquiries: CollectionConfig = {
     update: isLoggedIn,
     delete: isAdmin,
   },
+  hooks: { beforeChange: [fillIn] },
   fields: [
-    ...schedulersOnly([
+    ...editableBy(isSchedulerField, [
       {
         name: 'status',
+        label: 'Stage',
         type: 'select',
         required: true,
         defaultValue: 'new',
+        options: rentalStages,
+        admin: {
+          position: 'sidebar',
+          description:
+            'Moves to Confirmed by itself when the agreement and both checks are in, and to Closed when the key, checklist and deposit are done.',
+        },
+      },
+      {
+        name: 'handledBy',
+        label: 'Handled by',
+        type: 'relationship',
+        relationTo: 'users',
+        admin: {
+          position: 'sidebar',
+          description: 'Filled in with the first scheduler to move the request on from New.',
+        },
+      },
+      {
+        name: 'onCalendar',
+        label: 'On the Google Calendar',
+        type: 'checkbox',
         admin: { position: 'sidebar' },
-        options: [
-          { label: 'New', value: 'new' },
-          { label: 'In conversation', value: 'in-progress' },
-          { label: 'Booked', value: 'booked' },
-          { label: 'Declined or withdrawn', value: 'closed' },
-        ],
       },
     ]),
     {
@@ -53,52 +140,242 @@ export const RentalInquiries: CollectionConfig = {
       type: 'textarea',
       admin: { position: 'sidebar', description: 'Only board members see these notes.' },
     },
-    ...schedulersOnly([
-      {
-        type: 'row',
-        fields: [
-          { name: 'name', type: 'text', required: true },
-          { name: 'organization', type: 'text' },
-        ],
-      },
-      {
-        type: 'row',
-        fields: [
-          { name: 'email', type: 'email', required: true },
-          { name: 'phone', type: 'text' },
-        ],
-      },
-      { name: 'eventType', type: 'select', required: true, options: eventTypes },
-      { name: 'isPublic', label: 'Open to the public', type: 'checkbox' },
-      {
-        type: 'row',
-        fields: [
-          {
-            name: 'preferredDate',
-            type: 'date',
-            required: true,
-            admin: { date: { pickerAppearance: 'dayOnly' } },
-          },
-          { name: 'alternateDate', type: 'date', admin: { date: { pickerAppearance: 'dayOnly' } } },
-        ],
-      },
-      {
-        type: 'row',
-        fields: [
-          { name: 'startTime', label: 'Start time (incl. setup)', type: 'text' },
-          { name: 'endTime', label: 'End time (incl. cleanup)', type: 'text' },
-          { name: 'attendance', label: 'Expected attendance', type: 'number', min: 0 },
-        ],
-      },
-      { name: 'spaces', type: 'select', hasMany: true, options: spaces },
-      {
-        type: 'row',
-        fields: [
-          { name: 'needsPA', label: 'Wants the PA system', type: 'checkbox' },
-          { name: 'alcohol', label: 'Asking about beer or wine', type: 'checkbox' },
-        ],
-      },
-      { name: 'message', type: 'textarea' },
-    ]),
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Request',
+          description: 'What the renter sent from the website.',
+          fields: editableBy(isSchedulerField, [
+            {
+              type: 'row',
+              fields: [
+                { name: 'name', type: 'text', required: true },
+                { name: 'organization', type: 'text' },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'email', type: 'email', required: true },
+                { name: 'phone', type: 'text' },
+              ],
+            },
+            { name: 'eventType', type: 'select', required: true, options: eventTypes },
+            { name: 'isPublic', label: 'Open to the public', type: 'checkbox' },
+            {
+              type: 'row',
+              fields: [
+                { name: 'preferredDate', type: 'date', required: true, admin: dayOnly },
+                { name: 'alternateDate', type: 'date', admin: dayOnly },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'startTime', label: 'Start time (incl. setup)', type: 'text' },
+                { name: 'endTime', label: 'End time (incl. cleanup)', type: 'text' },
+                { name: 'attendance', label: 'Expected attendance', type: 'number', min: 0 },
+              ],
+            },
+            { name: 'spaces', type: 'select', hasMany: true, options: spaces },
+            {
+              type: 'row',
+              fields: [
+                { name: 'needsPA', label: 'Wants the PA system', type: 'checkbox' },
+                { name: 'alcohol', label: 'Asking about beer or wine', type: 'checkbox' },
+              ],
+            },
+            { name: 'message', type: 'textarea' },
+          ]),
+        },
+        {
+          label: 'Booking and price',
+          description:
+            'The date and times agreed with the renter. They start as what was requested; change them here if the renter moves the date. The rent is worked out from the current rates.',
+          fields: editableBy(isSchedulerField, [
+            {
+              type: 'row',
+              fields: [
+                { name: 'bookedDate', label: 'Date', type: 'date', admin: dayOnly },
+                {
+                  name: 'bookedStart',
+                  label: 'From (incl. setup)',
+                  type: 'text',
+                  admin: { description: '24-hour time, e.g. 14:00' },
+                },
+                {
+                  name: 'bookedEnd',
+                  label: 'Until (incl. cleanup)',
+                  type: 'text',
+                  admin: { description: '24-hour time, e.g. 19:00' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'rentDue',
+                  label: 'Rent ($)',
+                  type: 'number',
+                  admin: { readOnly: true },
+                },
+                {
+                  name: 'depositDue',
+                  label: 'Deposit ($)',
+                  type: 'number',
+                  admin: { description: 'Separate check. Starts at the amount in the rates.' },
+                },
+              ],
+            },
+            {
+              name: 'priceBreakdown',
+              label: 'How the rent was worked out',
+              type: 'text',
+              admin: { readOnly: true },
+            },
+            {
+              name: 'priceByHand',
+              label: 'Set the rent by hand',
+              type: 'checkbox',
+              admin: {
+                description:
+                  'For a recurring or low-impact discount, a sustaining member’s free hours, or a cloakroom-only rental.',
+              },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'agreedRent',
+                  label: 'Agreed rent ($)',
+                  type: 'number',
+                  min: 0,
+                  admin: { condition: (_, s) => Boolean(s?.priceByHand) },
+                },
+                {
+                  name: 'priceReason',
+                  label: 'Why',
+                  type: 'text',
+                  admin: { condition: (_, s) => Boolean(s?.priceByHand) },
+                },
+              ],
+            },
+          ]),
+        },
+        {
+          label: 'Paperwork and checks',
+          description:
+            'Fill in each date as the item arrives. When all three are in, the rental moves to Confirmed.',
+          fields: editableBy(isSchedulerOrTreasurerField, [
+            {
+              name: 'agreementReceived',
+              label: 'Signed agreement received',
+              type: 'date',
+              admin: dayOnly,
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'rentReceived',
+                  label: 'Rent check received',
+                  type: 'date',
+                  admin: dayOnly,
+                },
+                { name: 'rentCheckNumber', label: 'Check #', type: 'text' },
+                { name: 'rentAmountReceived', label: 'Amount ($)', type: 'number', min: 0 },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'depositReceived',
+                  label: 'Deposit check received',
+                  type: 'date',
+                  admin: dayOnly,
+                },
+                { name: 'depositCheckNumber', label: 'Check #', type: 'text' },
+              ],
+            },
+          ]),
+        },
+        {
+          label: 'Lock box and after',
+          description: 'When all of these are done, the rental moves to Closed.',
+          fields: [
+            ...editableBy(isSchedulerField, [
+              {
+                type: 'row',
+                fields: [
+                  {
+                    name: 'lockBoxCodeSent',
+                    label: 'Lock box combination sent',
+                    type: 'date',
+                    admin: dayOnly,
+                  },
+                  {
+                    name: 'lockBoxCodeSentBy',
+                    label: 'Sent by',
+                    type: 'relationship',
+                    relationTo: 'users',
+                    admin: { readOnly: true },
+                  },
+                ],
+              },
+              {
+                type: 'row',
+                fields: [
+                  { name: 'keyReturned', label: 'Key back in the lock box', type: 'checkbox' },
+                  { name: 'checklistReturned', label: 'Checklist returned', type: 'checkbox' },
+                ],
+              },
+              {
+                name: 'hallCondition',
+                label: 'Condition of the hall',
+                type: 'textarea',
+                admin: { description: 'Anything broken, left behind or not cleaned.' },
+              },
+            ]),
+            ...editableBy(isSchedulerOrTreasurerField, [
+              {
+                type: 'row',
+                fields: [
+                  {
+                    name: 'depositOutcome',
+                    label: 'Deposit',
+                    type: 'select',
+                    options: [
+                      { label: 'Check shredded', value: 'shredded' },
+                      { label: 'Check mailed back', value: 'returned' },
+                      { label: 'Part kept', value: 'part-kept' },
+                      { label: 'Kept in full', value: 'kept' },
+                    ],
+                  },
+                  {
+                    name: 'depositKept',
+                    label: 'Amount kept ($)',
+                    type: 'number',
+                    min: 0,
+                    admin: { condition: (_, s) => s?.depositOutcome === 'part-kept' },
+                  },
+                ],
+              },
+              {
+                name: 'depositNote',
+                label: 'Why it was kept',
+                type: 'text',
+                admin: {
+                  condition: (_, s) =>
+                    s?.depositOutcome === 'part-kept' || s?.depositOutcome === 'kept',
+                },
+              },
+            ]),
+          ],
+        },
+      ],
+    },
   ],
 }

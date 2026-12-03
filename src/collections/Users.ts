@@ -57,6 +57,11 @@ export const Users: CollectionConfig = {
   },
   fields: [
     {
+      name: 'logOut',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/LogOutButton#LogOutButton' } },
+    },
+    {
       name: 'name',
       type: 'text',
       required: true,

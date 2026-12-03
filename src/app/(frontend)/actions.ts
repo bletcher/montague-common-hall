@@ -2,6 +2,7 @@
 
 import { getClient, getSettings } from '@/lib/payload'
 import { sendMail } from '@/lib/email'
+import { messageConfirmation, rentalConfirmation } from '@/lib/confirmations'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { eventTypes, spaces } from '@/lib/options'
 import type { RentalInquiry } from '@/payload-types'
@@ -14,21 +15,33 @@ const text = (form: FormData, key: string, max = 500) => {
 }
 const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 const SPAM_MESSAGE = 'We could not confirm you are a person. Please reload the page and try again.'
-const adminUrl = (path: string) => `${process.env.NEXT_PUBLIC_SITE_URL || ''}/admin/collections/${path}`
+const adminUrl = (path: string) =>
+  `${process.env.NEXT_PUBLIC_SITE_URL || ''}/admin/collections/${path}`
 
 export async function submitRentalInquiry(_prev: FormState, form: FormData): Promise<FormState> {
-  if (!(await verifyTurnstile(form.get('cf-turnstile-response')))) return { status: 'error', message: SPAM_MESSAGE }
+  if (!(await verifyTurnstile(form.get('cf-turnstile-response'))))
+    return { status: 'error', message: SPAM_MESSAGE }
 
   const name = text(form, 'name', 120)
   const email = text(form, 'email', 200)
   const preferredDate = text(form, 'preferredDate', 20)
   const eventType = text(form, 'eventType', 40)
-  if (!name || !isEmail(email) || !preferredDate || !eventTypes.some((t) => t.value === eventType)) {
-    return { status: 'error', message: 'Please fill in your name, a valid email, the type of event, and a preferred date.' }
+  if (
+    !name ||
+    !isEmail(email) ||
+    !preferredDate ||
+    !eventTypes.some((t) => t.value === eventType)
+  ) {
+    return {
+      status: 'error',
+      message: 'Please fill in your name, a valid email, the type of event, and a preferred date.',
+    }
   }
 
   const attendance = Number(text(form, 'attendance', 6))
-  const chosenSpaces = form.getAll('spaces').filter((s): s is string => typeof s === 'string' && spaces.some((o) => o.value === s))
+  const chosenSpaces = form
+    .getAll('spaces')
+    .filter((s): s is string => typeof s === 'string' && spaces.some((o) => o.value === s))
   const data = {
     status: 'new' as const,
     name,
@@ -52,7 +65,8 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   const doc = await payload.create({ collection: 'rental-inquiries', data, overrideAccess: true })
 
   const typeLabel = eventTypes.find((t) => t.value === eventType)?.label ?? eventType
-  await sendMail({
+  const settings = await getSettings()
+  const alert = sendMail({
     to: await rentalAlertRecipients(),
     replyTo: email,
     subject: `Rental inquiry: ${typeLabel} on ${preferredDate} — ${name}`,
@@ -69,12 +83,32 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       'Reply to this email to answer the renter directly.',
     ].join('\n'),
   })
+  const copy = sendMail({
+    to: email,
+    replyTo: settings.notificationEmail,
+    ...rentalConfirmation({
+      name,
+      eventTypeLabel: typeLabel,
+      isPublic: data.isPublic,
+      preferredDate,
+      alternateDate: data.alternateDate,
+      startTime: data.startTime,
+      endTime: data.endTime,
+      attendance: data.attendance,
+      spaceLabels: chosenSpaces.map((v) => spaces.find((o) => o.value === v)?.label ?? v),
+      needsPA: data.needsPA,
+      alcohol: data.alcohol,
+      contactEmail: settings.notificationEmail,
+    }),
+  })
+  await Promise.all([alert, copy])
 
   return { status: 'sent' }
 }
 
 export async function submitMessage(_prev: FormState, form: FormData): Promise<FormState> {
-  if (!(await verifyTurnstile(form.get('cf-turnstile-response')))) return { status: 'error', message: SPAM_MESSAGE }
+  if (!(await verifyTurnstile(form.get('cf-turnstile-response'))))
+    return { status: 'error', message: SPAM_MESSAGE }
 
   const name = text(form, 'name', 120)
   const email = text(form, 'email', 200)
@@ -93,18 +127,26 @@ export async function submitMessage(_prev: FormState, form: FormData): Promise<F
   if (wantsNewsletter) await addSubscriber(email, name, 'contact')
 
   const settings = await getSettings()
-  await sendMail({
-    to: settings.notificationEmail,
-    replyTo: email,
-    subject: `Website message from ${name}`,
-    text: `${name} <${email}>\n\n${message}\n\nOpen in the admin panel: ${adminUrl(`messages/${doc.id}`)}`,
-  })
+  await Promise.all([
+    sendMail({
+      to: settings.notificationEmail,
+      replyTo: email,
+      subject: `Website message from ${name}`,
+      text: `${name} <${email}>\n\n${message}\n\nOpen in the admin panel: ${adminUrl(`messages/${doc.id}`)}`,
+    }),
+    sendMail({
+      to: email,
+      replyTo: settings.notificationEmail,
+      ...messageConfirmation({ name, contactEmail: settings.notificationEmail }),
+    }),
+  ])
 
   return { status: 'sent' }
 }
 
 export async function subscribe(_prev: FormState, form: FormData): Promise<FormState> {
-  if (!(await verifyTurnstile(form.get('cf-turnstile-response')))) return { status: 'error', message: SPAM_MESSAGE }
+  if (!(await verifyTurnstile(form.get('cf-turnstile-response'))))
+    return { status: 'error', message: SPAM_MESSAGE }
   const email = text(form, 'email', 200)
   if (!isEmail(email)) return { status: 'error', message: 'Please enter a valid email address.' }
   await addSubscriber(email, text(form, 'name', 120), 'footer')

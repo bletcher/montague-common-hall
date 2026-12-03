@@ -1,6 +1,16 @@
 import type { Field, GlobalConfig } from 'payload'
 
-import { anyone, isAdmin } from '../access'
+import { anyone, isAdminField, isScheduler, isSchedulerField } from '../access'
+
+/** Everything except the Rentals tab: only admins can change it. */
+const adminsOnly = (fields: Field[]): Field[] =>
+  fields.map(
+    (f) =>
+      ({
+        ...f,
+        access: { ...('access' in f ? f.access : {}), update: isAdminField },
+      }) as Field,
+  )
 
 const httpsOnly = (value: unknown) =>
   !value || /^https:\/\/\S+$/.test(String(value)) || 'Use a full link starting with https://'
@@ -44,14 +54,16 @@ export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Site settings',
   admin: { group: 'Admin' },
-  access: { read: anyone, update: isAdmin },
+  // Schedulers can save this global only to change the lock box combination; every other field
+  // is admin-only (adminsOnly below).
+  access: { read: anyone, update: isScheduler },
   fields: [
     {
       type: 'tabs',
       tabs: [
         {
           label: 'Contact details',
-          fields: [
+          fields: adminsOnly([
             {
               name: 'streetAddress',
               type: 'text',
@@ -93,11 +105,11 @@ export const SiteSettings: GlobalConfig = {
               type: 'text',
               defaultValue: 'https://maps.app.goo.gl/1Y94fMWp59Ld51Ez7',
             },
-          ],
+          ]),
         },
         {
           label: 'Calendar',
-          fields: [
+          fields: adminsOnly([
             {
               name: 'googleCalendarId',
               type: 'text',
@@ -106,13 +118,13 @@ export const SiteSettings: GlobalConfig = {
                   'From Google Calendar → Settings → this calendar → "Integrate calendar" → Calendar ID. The calendar must be set to public.',
               },
             },
-          ],
+          ]),
         },
         {
           label: 'Donations',
           description:
             'The two ways to give shown on the Donate page. The page title, intro, photo, and the text under the two boxes (check and tax details) are edited under Pages → Donate.',
-          fields: [
+          fields: adminsOnly([
             donateOption('oneTime', {
               label: 'One-time gift',
               heading: 'Make a one-time gift',
@@ -135,14 +147,31 @@ export const SiteSettings: GlobalConfig = {
                   'Needed for the Givebutter pop-up buttons. In Givebutter: Settings > Developers > Widgets; it is the part after "acct=" in the install code.',
               },
             },
-          ],
+          ]),
         },
         {
           label: 'Announcement bar',
-          fields: [
+          fields: adminsOnly([
             { name: 'announcementOn', label: 'Show announcement', type: 'checkbox' },
             { name: 'announcementText', type: 'text' },
             { name: 'announcementLink', type: 'text' },
+          ]),
+        },
+        {
+          label: 'Rentals',
+          description:
+            'Only schedulers and admins can see or change this tab. Nothing here is shown on the public website.',
+          fields: [
+            {
+              name: 'lockBoxCode',
+              label: 'Lock box combination',
+              type: 'text',
+              access: { read: isSchedulerField, update: isSchedulerField },
+              admin: {
+                description:
+                  'The combination for the key lock box at the hall. Schedulers give it to renters once a rental is confirmed. Change it here whenever the box is reset.',
+              },
+            },
           ],
         },
       ],

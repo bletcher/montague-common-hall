@@ -41,6 +41,8 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
   if (!doc.bookedDate && doc.preferredDate) data.bookedDate = doc.preferredDate
   if (!doc.bookedStart && doc.startTime) data.bookedStart = doc.startTime
   if (!doc.bookedEnd && doc.endTime) data.bookedEnd = doc.endTime
+  if (!doc.bookedEventStart && doc.eventStart) data.bookedEventStart = doc.eventStart
+  if (!doc.bookedEventEnd && doc.eventEnd) data.bookedEventEnd = doc.eventEnd
 
   // What the hall calendar has that day: checked on arrival, and again when the date or times
   // change (not on every save, or a rental would soon find its own calendar entry).
@@ -220,11 +222,13 @@ export const RentalInquiries: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                { name: 'startTime', label: 'Start time (incl. setup)', type: 'text' },
-                { name: 'endTime', label: 'End time (incl. cleanup)', type: 'text' },
-                { name: 'attendance', label: 'Expected attendance', type: 'number', min: 0 },
+                { name: 'startTime', label: 'Arrive (setup)', type: 'text' },
+                { name: 'eventStart', label: 'Event starts', type: 'text' },
+                { name: 'eventEnd', label: 'Event ends', type: 'text' },
+                { name: 'endTime', label: 'Leave (after cleanup)', type: 'text' },
               ],
             },
+            { name: 'attendance', label: 'Expected attendance', type: 'number', min: 0 },
             { name: 'spaces', type: 'select', hasMany: true, options: spaces },
             {
               type: 'row',
@@ -247,15 +251,32 @@ export const RentalInquiries: CollectionConfig = {
                 { name: 'bookedDate', label: 'Date', type: 'date', admin: dayOnly },
                 {
                   name: 'bookedStart',
-                  label: 'From (incl. setup)',
+                  label: 'Hall from (setup)',
                   type: 'text',
-                  admin: { description: '24-hour time, e.g. 14:00' },
+                  admin: { description: '24-hour time, e.g. 14:00. The rent covers from here…' },
                 },
                 {
                   name: 'bookedEnd',
-                  label: 'Until (incl. cleanup)',
+                  label: 'Hall until (cleanup done)',
                   type: 'text',
-                  admin: { description: '24-hour time, e.g. 19:00' },
+                  admin: { description: '…to here, e.g. 19:00' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'bookedEventStart',
+                  label: 'Event starts',
+                  type: 'text',
+                  admin: { description: 'The event itself, as shown on the calendar, e.g. 15:00' },
+                },
+                {
+                  name: 'bookedEventEnd',
+                  label: 'Event ends',
+                  type: 'text',
+                  admin: { description: 'e.g. 18:00' },
                 },
               ],
             },

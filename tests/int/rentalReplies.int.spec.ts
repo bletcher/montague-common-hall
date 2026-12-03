@@ -46,6 +46,13 @@ describe('rental replies', () => {
     expect(body).not.toMatch(/\n\n\n/)
   })
 
+  it('gives the event’s own times when the hall is booked for longer', () => {
+    const { body } = rentalReply('available', { ...base, eventStart: '15:00', eventEnd: '18:00' })
+    expect(body).toContain(
+      'Saturday, February 13, 2027, 2:00 pm to 7:00 pm (the event itself 3:00 pm to 6:00 pm)',
+    )
+  })
+
   it('leaves out the working when the rent was set by hand', () => {
     const { body } = rentalReply('available', { ...base, rent: 100, priceByHand: true })
     expect(body).toContain('The rent is $100, plus')

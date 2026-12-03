@@ -14,6 +14,8 @@ export type ReplyContext = {
   day: string
   start?: string | null
   end?: string | null
+  eventStart?: string | null
+  eventEnd?: string | null
   rent?: number | null
   priceBreakdown?: string | null
   priceByHand?: boolean | null
@@ -57,11 +59,20 @@ const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
 const link = (siteUrl: string, path?: string) =>
   path ? (/^https?:/.test(path) ? path : `${siteUrl.replace(/\/$/, '')}${path}`) : ''
 
-/** "Saturday, February 13, 2027, 2:00 pm to 7:00 pm" */
+/**
+ * "Saturday, February 13, 2027, 2:00 pm to 7:00 pm", with the event's own times added when the
+ * hall is booked for longer: "… 2:00 pm to 7:00 pm (the event itself 3:00 pm to 6:00 pm)".
+ */
 const when = (c: ReplyContext) => {
   const start = formatTime(c.start ?? '')
   const end = formatTime(c.end ?? '')
-  return `${formatDay(c.day)}${start && end ? `, ${start} to ${end}` : ''}`
+  const eventStart = formatTime(c.eventStart ?? '')
+  const eventEnd = formatTime(c.eventEnd ?? '')
+  const event =
+    eventStart && eventEnd && (eventStart !== start || eventEnd !== end)
+      ? ` (the event itself ${eventStart} to ${eventEnd})`
+      : ''
+  return `${formatDay(c.day)}${start && end ? `, ${start} to ${end}${event}` : ''}`
 }
 
 /** October 2 to April 30 is the heating season in the rates. */

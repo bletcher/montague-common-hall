@@ -1,4 +1,4 @@
-import type { HallEvent } from './calendar'
+import { parseHallInUse, type HallEvent } from './calendar'
 
 /**
  * Development-only stand-in until the Hall's Google Calendar is connected. Mirrors the regular
@@ -23,7 +23,14 @@ export function sampleEvents(from: Date, to: Date): HallEvent[] {
       events.push({ id: `morris-${day.toDateString()}`, title: 'Montague Morris practice', start: at(day, 19), end: at(day, 21), allDay: false })
     }
     if (dow === 6 && nth === 2) {
-      events.push({ id: `openmic-${day.toDateString()}`, title: '2nd Saturday Open Mic', start: at(day, 18, 30), end: at(day, 21, 30), allDay: false })
+      events.push({
+        id: `openmic-${day.toDateString()}`,
+        title: '2nd Saturday Open Mic',
+        start: at(day, 18, 30),
+        end: at(day, 21, 30),
+        allDay: false,
+        ...parseHallInUse('Hall in use: 5:30 pm – 10:30 pm'),
+      })
     }
     if (dow === 5 && nth === 3) {
       events.push({ id: `square-${day.toDateString()}`, title: 'Square Dance', start: at(day, 19, 30), end: at(day, 22), allDay: false })

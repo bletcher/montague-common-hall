@@ -32,6 +32,8 @@ describe('visitor confirmation emails', () => {
       preferredDate: '2027-02-13',
       startTime: '14:00',
       endTime: '19:00',
+      eventStart: '15:00',
+      eventEnd: '18:00',
       attendance: 60,
       spaceLabels: ['Main hall (stage and piano)'],
       needsPA: true,
@@ -41,7 +43,8 @@ describe('visitor confirmation emails', () => {
     expect(subject).toContain('rental request')
     expect(text).toContain('Hello Jane,')
     expect(text).toContain('Saturday, February 13, 2027')
-    expect(text).toContain('2:00 pm to 7:00 pm')
+    expect(text).toContain('Event time: 3:00 pm to 6:00 pm')
+    expect(text).toContain('Time in the hall, including setup and cleanup: 2:00 pm to 7:00 pm')
     expect(text).toContain('the PA system')
     expect(text).toContain('does not reserve the date')
     expect(text).toContain('info@montaguecommonhall.org')

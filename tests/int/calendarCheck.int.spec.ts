@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import type { HallEvent } from '@/lib/calendar'
+import { parseHallInUse, type HallEvent } from '@/lib/calendar'
 import { dayEntries, eventsOnDay, overlaps, summarizeDay } from '@/lib/calendarCheck'
-import { calendarTitle, googleCalendarLink } from '@/lib/calendarLink'
+import { calendarTitle, googleCalendarLink, hallInUseLine } from '@/lib/calendarLink'
 
 // Times in the hall's time zone (EST in winter, UTC−5).
 const ev = (title: string, start: string, end: string, allDay = false): HallEvent => ({
@@ -42,6 +42,56 @@ describe('calendar check', () => {
     expect(text).toContain('Contra dance, 7')
     expect(text).toMatch(/Contra dance, [^;]+\(overlaps\)/)
     expect(text).not.toMatch(/Yoga, [^;]+\(overlaps\)/)
+  })
+})
+
+describe('hall in use (setup and cleanup)', () => {
+  it('reads the line from a calendar description and takes it out', () => {
+    expect(parseHallInUse('Hall rental.\nHall in use: 5:30 pm – 10:30 pm')).toEqual({
+      hallInUse: { from: 17 * 60 + 30, to: 22 * 60 + 30, text: '5:30 pm – 10:30 pm' },
+      description: 'Hall rental.',
+    })
+    expect(parseHallInUse('Hall in use 6pm-11 pm<br>Bring a dish')).toMatchObject({
+      hallInUse: { from: 18 * 60, to: 23 * 60 },
+      description: 'Bring a dish',
+    })
+    expect(parseHallInUse('A dance with live music')).toEqual({
+      description: 'A dance with live music',
+    })
+  })
+
+  it('checks new requests against the whole time the hall is in use', () => {
+    const party = {
+      ...contra,
+      title: 'Private event',
+      hallInUse: { from: 17 * 60, to: 23 * 60, text: '5 pm – 11 pm' },
+    }
+    // The event is 7–10 pm, but the renters are in the hall from 5.
+    expect(overlaps(party, '2027-02-13', '15:00', '18:00')).toBe(true)
+    expect(overlaps(contra, '2027-02-13', '15:00', '18:00')).toBe(false)
+    const [entry] = dayEntries([party], '2027-02-13')
+    expect(entry).toMatchObject({ from: 17 * 60, to: 23 * 60, inUse: '5 pm – 11 pm' })
+    expect(summarizeDay([party], '2027-02-13', null, null, 'Dec 3')).toContain(
+      '(hall in use 5 pm – 11 pm)',
+    )
+  })
+
+  it('puts the event times on the calendar and the hall times in the description', () => {
+    const r = {
+      day: '2027-02-13',
+      start: '14:00',
+      end: '19:30',
+      eventStart: '15:00',
+      eventEnd: '18:00',
+    }
+    const url = new URL(googleCalendarLink(r))
+    expect(url.searchParams.get('dates')).toBe('20270213T150000/20270213T180000')
+    expect(url.searchParams.get('details')).toBe('Hall rental.\nHall in use: 2 pm – 7:30 pm')
+    expect(hallInUseLine({ ...r, start: '15:00', end: '18:00' })).toBeNull()
+    expect(parseHallInUse(url.searchParams.get('details')!).hallInUse).toMatchObject({
+      from: 14 * 60,
+      to: 19 * 60 + 30,
+    })
   })
 })
 

@@ -15,6 +15,13 @@ import { Turnstile } from './Turnstile'
 
 const initial: FormState = { status: 'idle' }
 
+/** "19:30" + 2 → "21:30" (wrapping past midnight). */
+const addHours = (hhmm: string, hours: number) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  const total = (((h * 60 + m + hours * 60) % 1440) + 1440) % 1440
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
 function Status({ state }: { state: FormState }) {
   if (state.status !== 'error') return null
   return (
@@ -26,9 +33,43 @@ function Status({ state }: { state: FormState }) {
 
 export function RentalInquiryForm({ siteKey, email }: { siteKey: string; email: string }) {
   const [state, action, pending] = useActionState(submitRentalInquiry, initial)
-  const [when, setWhen] = useState({ preferred: '', alternate: '', start: '', end: '' })
-  const track = (key: keyof typeof when) => (e: ChangeEvent<HTMLInputElement>) =>
-    setWhen((w) => ({ ...w, [key]: e.target.value }))
+  const [days, setDays] = useState({ preferred: '', alternate: '' })
+  const trackDay = (key: keyof typeof days) => (e: ChangeEvent<HTMLInputElement>) =>
+    setDays((d) => ({ ...d, [key]: e.target.value }))
+
+  // Times. An empty time box starts at a sensible time when clicked (7 pm for the event, not the
+  // browser's "now"), and the event's end follows its start (+2 hours) until it's set by hand.
+  const [times, setTimes] = useState({ arrive: '', eventStart: '', eventEnd: '', leave: '' })
+  const [endSetByHand, setEndSetByHand] = useState(false)
+  type TimeKey = keyof typeof times
+  const setTime = (key: TimeKey, value: string) =>
+    setTimes((t) => {
+      const next = { ...t, [key]: value }
+      if (key === 'eventStart' && value && !endSetByHand) next.eventEnd = addHours(value, 2)
+      return next
+    })
+  const startingTime = (key: TimeKey) =>
+    ({
+      eventStart: '19:00',
+      eventEnd: times.eventStart ? addHours(times.eventStart, 2) : '21:00',
+      arrive: times.eventStart || '19:00',
+      leave: times.eventEnd || (times.arrive ? addHours(times.arrive, 2) : '21:00'),
+    })[key]
+  const timeInput = (key: TimeKey, name: string) => (
+    <input
+      name={name}
+      type="time"
+      value={times[key]}
+      onFocus={() => !times[key] && setTime(key, startingTime(key))}
+      onChange={(e) => {
+        if (key === 'eventEnd') setEndSetByHand(true)
+        setTime(key, e.target.value)
+      }}
+    />
+  )
+  // The hall is busy from arrival to leaving; without those, the event's own times.
+  const busyFrom = times.arrive || times.eventStart
+  const busyTo = times.leave || times.eventEnd
 
   if (state.status === 'sent') {
     return (
@@ -101,28 +142,45 @@ export function RentalInquiryForm({ siteKey, email }: { siteKey: string; email: 
             <span className="label-text">
               Preferred date <span className="req">required</span>
             </span>
-            <input name="preferredDate" type="date" required onChange={track('preferred')} />
+            <input name="preferredDate" type="date" required onChange={trackDay('preferred')} />
           </label>
-          <HallCalendarDay day={when.preferred} start={when.start} end={when.end} />
+          <HallCalendarDay day={days.preferred} start={busyFrom} end={busyTo} />
         </div>
         <div className="date-field">
           <label>
             Alternate date
-            <input name="alternateDate" type="date" onChange={track('alternate')} />
+            <input name="alternateDate" type="date" onChange={trackDay('alternate')} />
           </label>
-          <HallCalendarDay day={when.alternate} start={when.start} end={when.end} />
+          <HallCalendarDay day={days.alternate} start={busyFrom} end={busyTo} />
         </div>
       </div>
-      <div className="form-row">
-        <label>
-          Arrive at (including setup)
-          <input name="startTime" type="time" onChange={track('start')} />
-        </label>
-        <label>
-          Leave by (including cleanup)
-          <input name="endTime" type="time" onChange={track('end')} />
-        </label>
-      </div>
+      <fieldset className="form-times">
+        <legend>Times</legend>
+        <div className="form-row">
+          <label>
+            Event starts
+            {timeInput('eventStart', 'eventStart')}
+          </label>
+          <label>
+            Event ends
+            {timeInput('eventEnd', 'eventEnd')}
+          </label>
+        </div>
+        <div className="form-row">
+          <label>
+            Arrive for setup
+            {timeInput('arrive', 'startTime')}
+          </label>
+          <label>
+            Leave after cleanup
+            {timeInput('leave', 'endTime')}
+          </label>
+        </div>
+        <p className="form-note">
+          The event times go on the hall calendar. The rent covers the whole time you have the hall,
+          from arriving to leaving.
+        </p>
+      </fieldset>
       <fieldset>
         <legend>Anything else</legend>
         <label className="check">

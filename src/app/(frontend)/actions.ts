@@ -4,7 +4,7 @@ import { getEvents } from '@/lib/calendar'
 import { dayEntries, dayWindow, type DayEntry } from '@/lib/calendarCheck'
 import { getClient, getSettings } from '@/lib/payload'
 import { sendMail } from '@/lib/email'
-import { messageConfirmation, rentalConfirmation } from '@/lib/confirmations'
+import { formatTime, messageConfirmation, rentalConfirmation } from '@/lib/confirmations'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { eventTypes, spaces } from '@/lib/options'
 import type { RentalInquiry } from '@/payload-types'
@@ -47,6 +47,28 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     }
   }
 
+  // Times are HH:MM from the form. The hall is booked from arrival to leaving (setup and cleanup
+  // included); without those, the event's own times stand in.
+  const clockTime = (key: string) => {
+    const t = text(form, key, 5)
+    return /^\d{2}:\d{2}$/.test(t) ? t : ''
+  }
+  const eventStart = clockTime('eventStart')
+  const eventEnd = clockTime('eventEnd')
+  const startTime = clockTime('startTime') || eventStart
+  const endTime = clockTime('endTime') || eventEnd
+  const sameDay = (a: string, b: string) => a && b && a < b
+  if (
+    (sameDay(eventStart, eventEnd) && sameDay(startTime, endTime) && startTime > eventStart) ||
+    (sameDay(eventStart, eventEnd) && sameDay(startTime, endTime) && endTime < eventEnd)
+  ) {
+    return {
+      status: 'error',
+      message:
+        'Please check the times: arrive at or before the event starts, and leave at or after it ends.',
+    }
+  }
+
   const attendance = Number(text(form, 'attendance', 6))
   const chosenSpaces = form
     .getAll('spaces')
@@ -61,8 +83,10 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     phone: text(form, 'phone', 40),
     isPublic: form.get('isPublic') === 'on',
     alternateDate: alternateDate ? atNoon(alternateDate) : undefined,
-    startTime: text(form, 'startTime', 20),
-    endTime: text(form, 'endTime', 20),
+    startTime,
+    eventStart,
+    eventEnd,
+    endTime,
     attendance: Number.isFinite(attendance) && attendance > 0 ? attendance : undefined,
     spaces: chosenSpaces as RentalInquiry['spaces'],
     needsPA: form.get('needsPA') === 'on',
@@ -83,7 +107,9 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       `${name}${data.organization ? ` (${data.organization})` : ''} <${email}>${data.phone ? `, ${data.phone}` : ''}`,
       `Event: ${typeLabel}${data.isPublic ? ' (public)' : ''}`,
       `Preferred date: ${preferredDate}${alternateDate ? `, or ${alternateDate}` : ''}`,
-      `Time: ${data.startTime || '?'} to ${data.endTime || '?'}${data.attendance ? `, about ${data.attendance} people` : ''}`,
+      `Event: ${formatTime(eventStart) || '?'} to ${formatTime(eventEnd) || '?'}`,
+      `In the hall (setup to cleanup): ${formatTime(startTime) || '?'} to ${formatTime(endTime) || '?'}`,
+      ...(data.attendance ? [`About ${data.attendance} people`] : []),
       `Spaces: ${chosenSpaces.join(', ') || 'not specified'}${data.needsPA ? '; PA' : ''}${data.alcohol ? '; asking about beer/wine' : ''}`,
       ...(doc.calendarCheck ? ['', doc.calendarCheck] : []),
       '',
@@ -102,8 +128,10 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       isPublic: data.isPublic,
       preferredDate,
       alternateDate: alternateDate || undefined,
-      startTime: data.startTime,
-      endTime: data.endTime,
+      startTime,
+      endTime,
+      eventStart,
+      eventEnd,
       attendance: data.attendance,
       spaceLabels: chosenSpaces.map((v) => spaces.find((o) => o.value === v)?.label ?? v),
       needsPA: data.needsPA,

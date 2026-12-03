@@ -21,6 +21,8 @@ export function AddToCalendar() {
       day: String(get('bookedDate') || get('preferredDate') || '').slice(0, 10),
       start: (get('bookedStart') || get('startTime')) as string | undefined,
       end: (get('bookedEnd') || get('endTime')) as string | undefined,
+      eventStart: (get('bookedEventStart') || get('eventStart')) as string | undefined,
+      eventEnd: (get('bookedEventEnd') || get('eventEnd')) as string | undefined,
       isPublic: Boolean(get('isPublic')),
       organization: get('organization') as string | undefined,
       eventType: get('eventType') as string | undefined,
@@ -53,7 +55,7 @@ export function AddToCalendar() {
           ? 'In Google Calendar, check the calendar is the hall’s (admin@), then Save there. Then click Save here to keep the tick.'
           : v.status === 'held'
             ? 'Adds it as a hold. Remove “(hold)” from the title once it’s confirmed.'
-            : 'Opens Google Calendar with the date, times and a title filled in.'}
+            : 'Opens Google Calendar with the event times, the hall-in-use times and a title filled in.'}
       </p>
     </div>
   )

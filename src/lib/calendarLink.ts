@@ -1,6 +1,10 @@
 /**
  * A Google Calendar "new event" link for a rental, already filled in. Private rentals are titled
  * "Private event" with no personal details, because the hall calendar is public.
+ *
+ * The calendar entry spans the event itself. When the renter has the hall for longer (setup and
+ * cleanup), a "Hall in use: …" line goes in the description; the website reads it back to show
+ * both times and to check new requests against the whole time the hall is busy.
  */
 import { eventTypes } from './options'
 
@@ -8,8 +12,12 @@ export const HALL_LOCATION = 'Montague Common Hall, 34 Main Street, Montague Cen
 
 export type CalendarLinkInput = {
   day: string // YYYY-MM-DD
-  start?: string | null // HH:MM
+  /** When the renter has the hall (HH:MM, setup and cleanup included). */
+  start?: string | null
   end?: string | null
+  /** When the event itself starts and ends (HH:MM). */
+  eventStart?: string | null
+  eventEnd?: string | null
   isPublic?: boolean | null
   organization?: string | null
   eventType?: string | null
@@ -24,15 +32,35 @@ export function calendarTitle(r: CalendarLinkInput) {
   return r.held ? `${title} (hold)` : title
 }
 
-const compact = (day: string) => day.replaceAll('-', '')
-const time = (t?: string | null) => {
+const parts = (t?: string | null) => {
   const m = t?.match(/^(\d{1,2}):(\d{2})$/)
-  return m ? `${m[1].padStart(2, '0')}${m[2]}00` : null
+  return m ? { h: Number(m[1]), m: m[2] } : null
+}
+const compact = (day: string) => day.replaceAll('-', '')
+const stamp = (t?: string | null) => {
+  const p = parts(t)
+  return p ? `${String(p.h).padStart(2, '0')}${p.m}00` : null
+}
+/** "17:30" → "5:30 pm", "19:00" → "7 pm" (as the website's calendar writes times). */
+export const clock = (t?: string | null) => {
+  const p = parts(t)
+  if (!p) return null
+  return `${p.h % 12 || 12}${p.m === '00' ? '' : `:${p.m}`} ${p.h < 12 ? 'am' : 'pm'}`
+}
+
+/** "Hall in use: 5:30 pm – 10:30 pm", when the hall is booked for longer than the event. */
+export function hallInUseLine(r: CalendarLinkInput) {
+  const from = clock(r.start)
+  const to = clock(r.end)
+  if (!from || !to) return null
+  if (r.start === (r.eventStart || r.start) && r.end === (r.eventEnd || r.end)) return null
+  return `Hall in use: ${from} – ${to}`
 }
 
 export function googleCalendarLink(r: CalendarLinkInput) {
-  const start = time(r.start)
-  const end = time(r.end)
+  const hasEventTimes = Boolean(stamp(r.eventStart) && stamp(r.eventEnd))
+  const start = stamp(hasEventTimes ? r.eventStart : r.start)
+  const end = stamp(hasEventTimes ? r.eventEnd : r.end)
   let dates: string
   if (start && end) {
     dates = `${compact(r.day)}T${start}/${compact(r.day)}T${end}`
@@ -41,13 +69,14 @@ export function googleCalendarLink(r: CalendarLinkInput) {
     next.setUTCDate(next.getUTCDate() + 1)
     dates = `${compact(r.day)}/${compact(next.toISOString().slice(0, 10))}`
   }
+  const details = [r.isPublic ? null : 'Hall rental.', hallInUseLine(r)].filter(Boolean)
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: calendarTitle(r),
     dates,
     ctz: 'America/New_York',
     location: HALL_LOCATION,
-    details: r.isPublic ? '' : 'Hall rental.',
+    details: details.join('\n'),
   })
   return `https://calendar.google.com/calendar/render?${params}`
 }

@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest'
+
+import { mailtoLink, rentalReply, repliesForStage, type ReplyContext } from '@/lib/rentalReplies'
+
+const base: ReplyContext = {
+  name: 'Jane Smith',
+  eventTypeLabel: 'Private party or celebration',
+  day: '2027-02-13',
+  start: '14:00',
+  end: '19:00',
+  rent: 220,
+  priceBreakdown: 'Fall and winter; 5 hours × $40 = $200; PA system $20',
+  deposit: 100,
+  mailingAddress: 'PO Box 223, Montague, MA 01351',
+  siteUrl: 'https://montaguecommonhall.org',
+  docs: {
+    agreement: '/api/media/file/MCH-Rental-Agreement-2026.pdf',
+    checklist: '/api/media/file/MCH-Renter-Checklist-2026.pdf',
+    heating: '/api/media/file/hall_heating_2026.pdf',
+    cooling: '/api/media/file/hall_cooling_2026.pdf',
+  },
+  signer: 'Ann Board',
+}
+
+describe('rental replies', () => {
+  it('suggests the replies that fit each stage', () => {
+    expect(repliesForStage('new')).toEqual(['available', 'taken'])
+    expect(repliesForStage('held')).toEqual(['paperwork'])
+    expect(repliesForStage('closed')).toEqual([])
+  })
+
+  it('date available: price, agreement link and where to mail the checks', () => {
+    const { subject, body } = rentalReply('available', base)
+    expect(subject).toContain('available')
+    expect(body).toMatch(/^Hello Jane,\n/)
+    expect(body).toContain('Saturday, February 13, 2027, 2:00 pm to 7:00 pm')
+    expect(body).toContain(
+      'The rent is $220 (Fall and winter; 5 hours × $40 = $200; PA system $20)',
+    )
+    expect(body).toContain('$100 security deposit check')
+    expect(body).toContain(
+      'https://montaguecommonhall.org/api/media/file/MCH-Rental-Agreement-2026.pdf',
+    )
+    expect(body).toContain('Friends of the Montague Common Hall\nPO Box 223, Montague, MA 01351')
+    expect(body).toMatch(/Thank you,\nAnn Board\nFriends of the Montague Common Hall$/)
+    expect(body).not.toMatch(/\n\n\n/)
+  })
+
+  it('leaves out the working when the rent was set by hand', () => {
+    const { body } = rentalReply('available', { ...base, rent: 100, priceByHand: true })
+    expect(body).toContain('The rent is $100, plus')
+  })
+
+  it('paperwork reminder lists only what is missing', () => {
+    const { body } = rentalReply('paperwork', {
+      ...base,
+      agreementReceived: true,
+      rentReceived: true,
+    })
+    expect(body).toContain('- the security deposit check ($100)')
+    expect(body).not.toContain('- the signed rental agreement')
+    expect(body).not.toContain('The rental agreement is here')
+    expect(body).toContain('Please mail it')
+  })
+
+  it('before your event: the combination and the right season’s instructions', () => {
+    const winter = rentalReply('before', { ...base, lockBoxCode: '2468' }).body
+    expect(winter).toContain('The combination is 2468.')
+    expect(winter).toContain('hall_heating_2026.pdf')
+    expect(winter).toContain('17 Main Street')
+    const summer = rentalReply('before', { ...base, day: '2027-07-04', lockBoxCode: '2468' }).body
+    expect(summer).toContain('hall_cooling_2026.pdf')
+    expect(summer).not.toContain('heating')
+  })
+
+  it('thank you asks only for what has not come back', () => {
+    const { body } = rentalReply('thanks', { ...base, keyReturned: true })
+    expect(body).toContain('please drop the completed renter checklist')
+    expect(body).not.toContain('lock box')
+  })
+
+  it('builds a mailto link', () => {
+    const link = mailtoLink('renter@example.test', { subject: 'Hi & bye', body: 'Line 1\nLine 2' })
+    expect(link).toBe('mailto:renter@example.test?subject=Hi%20%26%20bye&body=Line%201%0ALine%202')
+  })
+})

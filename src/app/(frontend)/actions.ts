@@ -83,6 +83,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       `Preferred date: ${preferredDate}${alternateDate ? `, or ${alternateDate}` : ''}`,
       `Time: ${data.startTime || '?'} to ${data.endTime || '?'}${data.attendance ? `, about ${data.attendance} people` : ''}`,
       `Spaces: ${chosenSpaces.join(', ') || 'not specified'}${data.needsPA ? '; PA' : ''}${data.alcohol ? '; asking about beer/wine' : ''}`,
+      ...(doc.calendarCheck ? ['', doc.calendarCheck] : []),
       '',
       data.message,
       '',

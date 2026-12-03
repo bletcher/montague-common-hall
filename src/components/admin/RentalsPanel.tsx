@@ -34,6 +34,9 @@ function RentalRow({ r }: { r: Row }) {
         </span>
       </div>
       <div style={muted}>{r.detail}</div>
+      {r.warning && (
+        <div style={{ color: 'var(--theme-error-500)', fontSize: '0.85em' }}>{r.warning}</div>
+      )}
       {r.ticks && (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
           {r.ticks.map((t) => (

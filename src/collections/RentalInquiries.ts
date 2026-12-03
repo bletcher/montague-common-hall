@@ -2,6 +2,7 @@ import type { CollectionBeforeChangeHook, CollectionConfig, Field, FieldAccess }
 
 import { isAdmin, isLoggedIn, isSchedulerField, isSchedulerOrTreasurerField } from '../access'
 import { eventTypes, spaces } from '../lib/options'
+import { CHECK_FAILED, checkCalendar } from '../lib/calendarCheck'
 import { rentalPrice } from '../lib/rentalPrice'
 import type { RentalInquiry } from '../payload-types'
 
@@ -40,6 +41,24 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
   if (!doc.bookedDate && doc.preferredDate) data.bookedDate = doc.preferredDate
   if (!doc.bookedStart && doc.startTime) data.bookedStart = doc.startTime
   if (!doc.bookedEnd && doc.endTime) data.bookedEnd = doc.endTime
+
+  // What the hall calendar has that day: checked on arrival, and again when the date or times
+  // change (not on every save, or a rental would soon find its own calendar entry).
+  const day = (data.bookedDate ?? doc.bookedDate)?.slice(0, 10)
+  const start = data.bookedStart ?? doc.bookedStart
+  const end = data.bookedEnd ?? doc.bookedEnd
+  const moved =
+    !originalDoc ||
+    day !== originalDoc.bookedDate?.slice(0, 10) ||
+    start !== originalDoc.bookedStart ||
+    end !== originalDoc.bookedEnd
+  // A missing or failed check is retried only while the rental isn't on the calendar yet.
+  const stale = !doc.calendarCheck || doc.calendarCheck.startsWith(CHECK_FAILED)
+  const notYetOn = ['new', 'replied', 'held'].includes(doc.status ?? 'new') && !doc.onCalendar
+  if (day && (moved || (stale && notYetOn))) {
+    const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0, req })
+    data.calendarCheck = await checkCalendar(settings.googleCalendarId, day, start, end)
+  }
 
   const rates = await req.payload.findGlobal({ slug: 'rentals', depth: 0, req })
   const price = rentalPrice(rates, {
@@ -135,6 +154,26 @@ export const RentalInquiries: CollectionConfig = {
         admin: { position: 'sidebar' },
       },
     ]),
+    {
+      name: 'calendarButton',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/admin/AddToCalendar#AddToCalendar' },
+      },
+    },
+    {
+      name: 'calendarCheck',
+      label: 'Hall calendar that day',
+      type: 'textarea',
+      // Written only by the check itself (collection hooks run after field access).
+      access: { create: () => false, update: () => false },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Checked when the request arrives and whenever its date or times change.',
+      },
+    },
     {
       name: 'replies',
       type: 'ui',

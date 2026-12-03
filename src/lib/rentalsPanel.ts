@@ -21,6 +21,7 @@ export type PanelRental = {
   keyReturned?: boolean | null
   checklistReturned?: boolean | null
   depositOutcome?: string | null
+  calendarCheck?: string | null
 }
 
 export type Tick = { label: string; done: boolean }
@@ -31,6 +32,8 @@ export type Row = {
   detail: string
   ticks?: Tick[]
   late?: boolean
+  /** Something to look at before answering, such as a clash on the hall calendar. */
+  warning?: string
 }
 export type Group = { key: string; heading: string; hint: string; rows: Row[] }
 
@@ -87,6 +90,9 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
     detail: [formatDay(eventDay(r), today), r.handledByName && `handled by ${r.handledByName}`]
       .filter(Boolean)
       .join(' · '),
+    ...(['new', 'replied'].includes(r.status) && r.calendarCheck?.includes('(overlaps)')
+      ? { warning: 'Clashes with something on the hall calendar' }
+      : {}),
     ...extra,
   })
   const future = (r: PanelRental) => dayNumber(eventDay(r)) >= dayNumber(today)

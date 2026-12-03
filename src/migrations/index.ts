@@ -14,6 +14,7 @@ import * as migration_20261202_200433_drop_old_role from './20261202_200433_drop
 import * as migration_20261202_210750_treasurer_role from './20261202_210750_treasurer_role'
 import * as migration_20261203_172350_lock_box_code from './20261203_172350_lock_box_code'
 import * as migration_20261203_174807_rental_record from './20261203_174807_rental_record'
+import * as migration_20261203_192051_calendar_check from './20261203_192051_calendar_check'
 
 export const migrations = [
   {
@@ -95,5 +96,10 @@ export const migrations = [
     up: migration_20261203_174807_rental_record.up,
     down: migration_20261203_174807_rental_record.down,
     name: '20261203_174807_rental_record',
+  },
+  {
+    up: migration_20261203_192051_calendar_check.up,
+    down: migration_20261203_192051_calendar_check.down,
+    name: '20261203_192051_calendar_check',
   },
 ]

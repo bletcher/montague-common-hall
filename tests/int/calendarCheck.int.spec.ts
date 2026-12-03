@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { HallEvent } from '@/lib/calendar'
-import { eventsOnDay, overlaps, summarizeDay } from '@/lib/calendarCheck'
+import { dayEntries, eventsOnDay, overlaps, summarizeDay } from '@/lib/calendarCheck'
 import { calendarTitle, googleCalendarLink } from '@/lib/calendarLink'
 
 // Times in the hall's time zone (EST in winter, UTC−5).
@@ -42,6 +42,15 @@ describe('calendar check', () => {
     expect(text).toContain('Contra dance, 7')
     expect(text).toMatch(/Contra dance, [^;]+\(overlaps\)/)
     expect(text).not.toMatch(/Yoga, [^;]+\(overlaps\)/)
+  })
+})
+
+describe('rental form preview', () => {
+  it('gives each event’s minutes on the day', () => {
+    expect(dayEntries([contra, fair, nextDay], '2027-02-13')).toEqual([
+      expect.objectContaining({ title: 'Contra dance', from: 19 * 60, to: 22 * 60 }),
+      { title: 'Winter fair', time: 'All day', from: 0, to: 24 * 60 },
+    ])
   })
 })
 

@@ -1,5 +1,7 @@
 'use server'
 
+import { getEvents } from '@/lib/calendar'
+import { dayEntries, dayWindow, type DayEntry } from '@/lib/calendarCheck'
 import { getClient, getSettings } from '@/lib/payload'
 import { sendMail } from '@/lib/email'
 import { messageConfirmation, rentalConfirmation } from '@/lib/confirmations'
@@ -189,4 +191,27 @@ async function addSubscriber(email: string, name: string, source: 'footer' | 'co
     data: { email: email.toLowerCase(), name, source },
     overrideAccess: true,
   })
+}
+
+/**
+ * What is already on the hall's (public) Google Calendar on a day, for the rental form, so
+ * renters can pick a free date. Only titles and times, which the Calendar page shows anyway.
+ */
+export async function hallCalendarDay(
+  day: string,
+): Promise<{ status: 'ok' | 'unavailable'; entries: DayEntry[] }> {
+  const unavailable = { status: 'unavailable' as const, entries: [] as DayEntry[] }
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return unavailable
+  const when = Date.parse(`${day}T12:00:00Z`)
+  const now = Date.now()
+  if (!(when > now - 2 * 86_400_000 && when < now + 3 * 366 * 86_400_000)) return unavailable
+
+  const settings = await getSettings()
+  const { from, to } = dayWindow(day)
+  const result = await getEvents(settings.googleCalendarId, from, to)
+  // Outside production the sample events stand in for an unconfigured calendar.
+  const usable =
+    result.status === 'ok' ||
+    (result.status === 'not-configured' && process.env.NODE_ENV !== 'production')
+  return usable ? { status: 'ok', entries: dayEntries(result.events, day) } : unavailable
 }

@@ -703,6 +703,30 @@ a:hover {
   color: var(--ink-soft);
   margin: 0;
 }
+.date-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.day-check {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  margin: 0;
+}
+.day-check p {
+  margin: 0;
+}
+.day-check ul {
+  margin: 2px 0;
+  padding-left: 1.2em;
+}
+.day-check-free {
+  color: var(--sage-deep);
+}
+.day-check-clash {
+  color: #9b1c1c;
+  font-weight: 500;
+}
 .form-done-extra {
   margin: 14px 0 0;
   padding-top: 12px;

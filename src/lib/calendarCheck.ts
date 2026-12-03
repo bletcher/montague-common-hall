@@ -45,6 +45,30 @@ export function eventsOnDay(events: HallEvent[], day: string) {
   })
 }
 
+export type DayEntry = { title: string; time: string; from: number; to: number }
+
+/**
+ * The day's events as plain data for the rental form: title, time and the minutes (after
+ * midnight, hall time) the event covers on that day, so the form can mark overlaps.
+ */
+export function dayEntries(events: HallEvent[], day: string): DayEntry[] {
+  return eventsOnDay(events, day).map((e) => ({
+    title: e.title,
+    time: formatTimeRange(e),
+    from: e.allDay || dayOf(e.start) < day ? 0 : minutes(e.start),
+    to: e.allDay || dayOf(e.end) > day ? 24 * 60 : minutes(e.end),
+  }))
+}
+
+/** A day's search window, wider than the day so time zones and all-day events fit inside. */
+export function dayWindow(day: string) {
+  const from = new Date(`${day}T00:00:00Z`)
+  from.setUTCDate(from.getUTCDate() - 1)
+  const to = new Date(`${day}T00:00:00Z`)
+  to.setUTCDate(to.getUTCDate() + 2)
+  return { from, to }
+}
+
 export function summarizeDay(
   events: HallEvent[],
   day: string,
@@ -74,11 +98,7 @@ export async function checkCalendar(
     day: 'numeric',
     timeZone: TIME_ZONE,
   })
-  // A window wider than the day, so time zones and all-day events can't fall outside it.
-  const from = new Date(`${day}T00:00:00Z`)
-  from.setUTCDate(from.getUTCDate() - 1)
-  const to = new Date(`${day}T00:00:00Z`)
-  to.setUTCDate(to.getUTCDate() + 2)
+  const { from, to } = dayWindow(day)
   try {
     const result = await getEvents(calendarId, from, to)
     if (result.status !== 'ok') return `${CHECK_FAILED} (checked ${checkedOn}).`

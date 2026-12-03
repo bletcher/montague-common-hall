@@ -98,12 +98,16 @@ describe('rental replies', () => {
   })
 
   it('builds a Gmail draft from the hall’s account', () => {
-    const url = new URL(
+    const chooser = new URL(
       gmailDraftLink('info@montaguecommonhall.org', 'renter@example.test', {
         subject: 'Hi & bye',
         body: 'Line 1\nLine 2',
       }),
     )
+    // Google's account chooser first, so the draft can't open in someone's personal account.
+    expect(chooser.origin + chooser.pathname).toBe('https://accounts.google.com/AccountChooser')
+    expect(chooser.searchParams.get('Email')).toBe('info@montaguecommonhall.org')
+    const url = new URL(chooser.searchParams.get('continue')!)
     expect(url.origin + url.pathname).toBe('https://mail.google.com/mail/')
     expect(url.searchParams.get('authuser')).toBe('info@montaguecommonhall.org')
     expect(url.searchParams.get('view')).toBe('cm')

@@ -33,7 +33,14 @@ export function AddToCalendar() {
   const [clicked, setClicked] = useState(false)
 
   if (!(user?.roleAdmin || user?.roleScheduler)) return null
-  if (!v.day || !['held', 'confirmed'].includes(v.status)) return null
+  if (!v.day || !['held', 'confirmed'].includes(v.status)) {
+    if (!['new', 'replied'].includes(v.status)) return null
+    return (
+      <p style={{ ...muted, margin: '0 0 calc(var(--base) * 1.5)' }}>
+        An <strong>Add to Google Calendar</strong> button appears here once the stage is Date held.
+      </p>
+    )
+  }
 
   // A full-day rental goes on the calendar as an all-day event.
   const times = v.fullDay ? { start: null, end: null, eventStart: null, eventEnd: null } : {}

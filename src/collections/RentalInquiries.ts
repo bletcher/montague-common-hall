@@ -152,12 +152,6 @@ export const RentalInquiries: CollectionConfig = {
           description: 'Filled in with the first scheduler to move the request on from New.',
         },
       },
-      {
-        name: 'onCalendar',
-        label: 'On the Google Calendar',
-        type: 'checkbox',
-        admin: { position: 'sidebar' },
-      },
     ]),
     {
       name: 'calendarButton',
@@ -167,6 +161,18 @@ export const RentalInquiries: CollectionConfig = {
         components: { Field: '/components/admin/AddToCalendar#AddToCalendar' },
       },
     },
+    ...editableBy(isSchedulerField, [
+      {
+        name: 'onCalendar',
+        label: 'Added to the Google Calendar',
+        type: 'checkbox',
+        admin: {
+          position: 'sidebar',
+          description:
+            'A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button above does that, and ticks this for you.',
+        },
+      },
+    ]),
     {
       name: 'calendarCheck',
       label: 'Hall calendar that day',

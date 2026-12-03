@@ -257,6 +257,9 @@ export interface RentalInquiry {
    * Filled in with the first scheduler to move the request on from New.
    */
   handledBy?: (number | null) | User;
+  /**
+   * A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button above does that, and ticks this for you.
+   */
   onCalendar?: boolean | null;
   /**
    * Checked when the request arrives and whenever its date or times change.

@@ -79,7 +79,10 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     components: {
-      beforeDashboard: ['/components/admin/TodoDashboard#TodoDashboard'],
+      beforeDashboard: [
+        '/components/admin/RentalsPanel#RentalsPanel',
+        '/components/admin/TodoDashboard#TodoDashboard',
+      ],
     },
   },
   collections: [Pages, News, Media, RentalInquiries, Messages, Subscribers, Tasks, Users],

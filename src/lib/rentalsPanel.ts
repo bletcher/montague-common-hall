@@ -1,0 +1,201 @@
+/**
+ * Sorts open rentals into what needs doing, for the Rentals panel on the admin dashboard.
+ * Pure (no database), so it can be tested; RentalsPanel does the fetching.
+ */
+import { eventTypes } from './options'
+
+export type PanelRental = {
+  id: number
+  name: string
+  eventType: string
+  status: string
+  preferredDate: string
+  bookedDate?: string | null
+  createdAt: string
+  handledByName?: string | null
+  onCalendar?: boolean | null
+  agreementReceived?: string | null
+  rentReceived?: string | null
+  depositReceived?: string | null
+  lockBoxCodeSent?: string | null
+  keyReturned?: boolean | null
+  checklistReturned?: boolean | null
+  depositOutcome?: string | null
+}
+
+export type Tick = { label: string; done: boolean }
+export type Row = {
+  id: number
+  title: string
+  when: string
+  detail: string
+  ticks?: Tick[]
+  late?: boolean
+}
+export type Group = { key: string; heading: string; hint: string; rows: Row[] }
+
+const DAY = 86_400_000
+/** "2027-02-13…" → whole days since 1970, using the calendar date as written. */
+const dayNumber = (iso: string) =>
+  Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / DAY
+
+/** Today's date in the hall's time zone, as YYYY-MM-DD. */
+export const hallToday = (now = new Date()) =>
+  now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
+
+/** A timestamp's date in the hall's time zone, as YYYY-MM-DD. */
+const hallDate = (iso: string) => hallToday(new Date(iso))
+
+const eventDay = (r: PanelRental) => (r.bookedDate || r.preferredDate).slice(0, 10)
+
+export const formatDay = (day: string, today: string) => {
+  const d = new Date(`${day}T12:00:00Z`)
+  return d.toLocaleDateString('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' }),
+    timeZone: 'UTC',
+  })
+}
+
+const relative = (day: string, today: string) => {
+  const n = dayNumber(day) - dayNumber(today)
+  if (n === 0) return 'today'
+  if (n === 1) return 'tomorrow'
+  if (n === -1) return 'yesterday'
+  return n > 0 ? `in ${n} days` : `${-n} days ago`
+}
+
+const age = (createdAt: string, today: string) => {
+  const n = dayNumber(today) - dayNumber(hallDate(createdAt))
+  return n <= 0 ? 'came in today' : n === 1 ? 'came in yesterday' : `came in ${n} days ago`
+}
+
+const typeLabel = (value: string) => eventTypes.find((t) => t.value === value)?.label ?? value
+
+export const COMING_UP_DAYS = 30
+/** A new request unanswered for longer than this is flagged. */
+export const REPLY_WITHIN_DAYS = 2
+
+export function groupRentals(rentals: PanelRental[], today: string): Group[] {
+  const byDate = [...rentals].sort((a, b) => eventDay(a).localeCompare(eventDay(b)))
+  const row = (r: PanelRental, when: string, extra: Partial<Row> = {}): Row => ({
+    id: r.id,
+    title: `${r.name} · ${typeLabel(r.eventType)}`,
+    when,
+    detail: [formatDay(eventDay(r), today), r.handledByName && `handled by ${r.handledByName}`]
+      .filter(Boolean)
+      .join(' · '),
+    ...extra,
+  })
+  const future = (r: PanelRental) => dayNumber(eventDay(r)) >= dayNumber(today)
+
+  const groups: Group[] = [
+    {
+      key: 'reply',
+      heading: 'Needs a reply',
+      hint: 'New requests. Oldest first.',
+      rows: [...rentals]
+        .filter((r) => r.status === 'new')
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map((r) =>
+          row(r, age(r.createdAt, today), {
+            late: dayNumber(today) - dayNumber(hallDate(r.createdAt)) > REPLY_WITHIN_DAYS,
+          }),
+        ),
+    },
+    {
+      key: 'replied',
+      heading: 'Waiting to hear back',
+      hint: 'Replied to; hold the date once the renter says yes.',
+      rows: byDate
+        .filter((r) => r.status === 'replied')
+        .map((r) => row(r, relative(eventDay(r), today), { late: !future(r) })),
+    },
+    {
+      key: 'paperwork',
+      heading: 'Waiting on paperwork',
+      hint: 'Date held. Confirmed once all three are in.',
+      rows: byDate
+        .filter((r) => r.status === 'held')
+        .map((r) =>
+          row(r, relative(eventDay(r), today), {
+            late: dayNumber(eventDay(r)) - dayNumber(today) < 7,
+            ticks: [
+              { label: 'Agreement', done: Boolean(r.agreementReceived) },
+              { label: 'Rent check', done: Boolean(r.rentReceived) },
+              { label: 'Deposit check', done: Boolean(r.depositReceived) },
+            ],
+          }),
+        ),
+    },
+    {
+      key: 'coming',
+      heading: `Coming up (next ${COMING_UP_DAYS} days)`,
+      hint: 'Confirmed. Send the lock box combination the week before.',
+      rows: byDate
+        .filter(
+          (r) =>
+            r.status === 'confirmed' &&
+            future(r) &&
+            dayNumber(eventDay(r)) - dayNumber(today) <= COMING_UP_DAYS,
+        )
+        .map((r) =>
+          row(r, relative(eventDay(r), today), {
+            ticks: [
+              { label: 'On the calendar', done: Boolean(r.onCalendar) },
+              { label: 'Code sent', done: Boolean(r.lockBoxCodeSent) },
+            ],
+          }),
+        ),
+    },
+    {
+      key: 'after',
+      heading: 'After the event',
+      hint: 'Closes once the key, checklist and deposit are done.',
+      rows: byDate
+        .filter((r) => r.status === 'after' || (r.status === 'confirmed' && !future(r)))
+        .map((r) =>
+          row(r, relative(eventDay(r), today), {
+            late: dayNumber(today) - dayNumber(eventDay(r)) > 14,
+            ticks: [
+              { label: 'Key back', done: Boolean(r.keyReturned) },
+              { label: 'Checklist', done: Boolean(r.checklistReturned) },
+              { label: 'Deposit settled', done: Boolean(r.depositOutcome) },
+            ],
+          }),
+        ),
+    },
+  ]
+  return groups.filter((g) => g.rows.length > 0)
+}
+
+export type MoneyRental = {
+  status: string
+  rentReceived?: string | null
+  rentAmountReceived?: number | null
+  rentDue?: number | null
+  depositReceived?: string | null
+  depositOutcome?: string | null
+  depositDue?: number | null
+}
+
+/** Rent received in the last 12 months, and deposit checks held but not yet settled. */
+export function moneySummary(rentals: MoneyRental[], today: string) {
+  const since = dayNumber(today) - 365
+  const paid = rentals.filter((r) => r.rentReceived && dayNumber(r.rentReceived) > since)
+  const held = rentals.filter(
+    (r) => r.depositReceived && !r.depositOutcome && !['declined'].includes(r.status),
+  )
+  return {
+    rentals: paid.length,
+    rent: paid.reduce((sum, r) => sum + (r.rentAmountReceived ?? r.rentDue ?? 0), 0),
+    depositsHeld: held.length,
+    deposits: held.reduce((sum, r) => sum + (r.depositDue ?? 0), 0),
+  }
+}
+
+/** The date n days before a YYYY-MM-DD date. */
+export const daysBefore = (day: string, n: number) =>
+  new Date((dayNumber(day) - n) * DAY).toISOString().slice(0, 10)

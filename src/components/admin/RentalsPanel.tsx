@@ -59,6 +59,31 @@ function RentalRow({ r }: { r: Row }) {
   )
 }
 
+/** A colour per group, so each list is easy to find: red needs a reply, amber is waiting on
+ * paperwork, green is coming up, grey is waiting on the renter or wrapping up. */
+const accents: Record<string, { tint: string; bar: string; text: string }> = {
+  reply: {
+    tint: 'var(--theme-error-100)',
+    bar: 'var(--theme-error-500)',
+    text: 'var(--theme-error-800)',
+  },
+  paperwork: {
+    tint: 'var(--theme-warning-100)',
+    bar: 'var(--theme-warning-600)',
+    text: 'var(--theme-warning-800)',
+  },
+  coming: {
+    tint: 'var(--theme-success-100)',
+    bar: 'var(--theme-success-500)',
+    text: 'var(--theme-success-800)',
+  },
+}
+const neutral = {
+  tint: 'var(--theme-elevation-100)',
+  bar: 'var(--theme-elevation-500)',
+  text: 'var(--theme-elevation-800)',
+}
+
 /**
  * Rentals that need something, grouped by what is needed, at the top of the admin dashboard.
  * Loading it also moves confirmed rentals whose date has passed to "After the event".
@@ -138,26 +163,59 @@ export async function RentalsPanel({ payload, user }: ServerProps) {
             alignItems: 'start',
           }}
         >
-          {groups.map((g) => (
-            <div
-              key={g.key}
-              style={{
-                background: 'var(--theme-elevation-50)',
-                borderRadius: 6,
-                padding: '12px 14px 4px',
-              }}
-            >
-              <h3 style={{ margin: 0, fontSize: '1.05em' }}>
-                {g.heading} <span style={muted}>({g.rows.length})</span>
-              </h3>
-              <p style={{ ...muted, margin: '2px 0 6px' }}>{g.hint}</p>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                {g.rows.map((r) => (
-                  <RentalRow key={r.id} r={r} />
-                ))}
-              </ul>
-            </div>
-          ))}
+          {groups.map((g) => {
+            const accent = accents[g.key] ?? neutral
+            return (
+              <div
+                key={g.key}
+                style={{
+                  background: 'var(--theme-elevation-50)',
+                  borderRadius: 6,
+                  borderTop: `4px solid ${accent.bar}`,
+                  overflow: 'hidden',
+                }}
+              >
+                <div style={{ background: accent.tint, padding: '10px 14px 8px' }}>
+                  <h3
+                    style={{
+                      margin: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      fontSize: '1.15em',
+                      fontWeight: 700,
+                      color: accent.text,
+                    }}
+                  >
+                    {g.heading}
+                    <span
+                      aria-label={`${g.rows.length} rental${g.rows.length === 1 ? '' : 's'}`}
+                      style={{
+                        minWidth: 26,
+                        padding: '1px 8px',
+                        borderRadius: 999,
+                        background: accent.bar,
+                        color: 'var(--theme-bg)',
+                        fontSize: '0.8em',
+                        textAlign: 'center',
+                      }}
+                    >
+                      {g.rows.length}
+                    </span>
+                  </h3>
+                  <p style={{ ...muted, margin: '2px 0 0', color: accent.text, opacity: 0.85 }}>
+                    {g.hint}
+                  </p>
+                </div>
+                <ul style={{ listStyle: 'none', padding: '0 14px 4px', margin: 0 }}>
+                  {g.rows.map((r) => (
+                    <RentalRow key={r.id} r={r} />
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
         </div>
       )}
       <p style={{ marginTop: 8, fontSize: '0.85em' }}>

@@ -275,6 +275,8 @@ export interface RentalInquiry {
   preferredDate: string;
   alternateDate?: string | null;
   startTime?: string | null;
+  eventStart?: string | null;
+  eventEnd?: string | null;
   endTime?: string | null;
   attendance?: number | null;
   spaces?: ('main-hall' | 'cloakroom' | 'kitchen')[] | null;
@@ -283,13 +285,21 @@ export interface RentalInquiry {
   message?: string | null;
   bookedDate?: string | null;
   /**
-   * 24-hour time, e.g. 14:00
+   * 24-hour time, e.g. 14:00. The rent covers from here…
    */
   bookedStart?: string | null;
   /**
-   * 24-hour time, e.g. 19:00
+   * …to here, e.g. 19:00
    */
   bookedEnd?: string | null;
+  /**
+   * The event itself, as shown on the calendar, e.g. 15:00
+   */
+  bookedEventStart?: string | null;
+  /**
+   * e.g. 18:00
+   */
+  bookedEventEnd?: string | null;
   rentDue?: number | null;
   /**
    * Separate check. Starts at the amount in the rates.
@@ -579,6 +589,8 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   preferredDate?: T;
   alternateDate?: T;
   startTime?: T;
+  eventStart?: T;
+  eventEnd?: T;
   endTime?: T;
   attendance?: T;
   spaces?: T;
@@ -588,6 +600,8 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   bookedDate?: T;
   bookedStart?: T;
   bookedEnd?: T;
+  bookedEventStart?: T;
+  bookedEventEnd?: T;
   rentDue?: T;
   depositDue?: T;
   priceBreakdown?: T;

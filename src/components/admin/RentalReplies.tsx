@@ -67,6 +67,8 @@ export function RentalReplies() {
       day: String(get('bookedDate') || get('preferredDate') || '').slice(0, 10),
       start: (get('bookedStart') || get('startTime')) as string | undefined,
       end: (get('bookedEnd') || get('endTime')) as string | undefined,
+      eventStart: (get('bookedEventStart') || get('eventStart')) as string | undefined,
+      eventEnd: (get('bookedEventEnd') || get('eventEnd')) as string | undefined,
       rent: get('rentDue') as number | null,
       priceBreakdown: get('priceBreakdown') as string | null,
       priceByHand: Boolean(get('priceByHand')),

@@ -3,7 +3,7 @@
  * glance whether the date is free. Saved on the rental as text when the request arrives and
  * whenever its date or times change.
  */
-import { formatTimeRange, getEvents, TIME_ZONE, type HallEvent } from './calendar'
+import { formatTimeRange, getEvents, hallInUseText, TIME_ZONE, type HallEvent } from './calendar'
 
 /** Minutes after midnight, in the hall's time zone. */
 const minutes = (d: Date) => {
@@ -24,15 +24,33 @@ const hhmm = (t?: string | null) => {
   return m ? Number(m[1]) * 60 + Number(m[2]) : null
 }
 
+/**
+ * The minutes of `day` an event keeps the hall busy: its "Hall in use" times (setup and
+ * cleanup included) when it has them, otherwise its own times. All-day events take the day.
+ */
+function busy(e: HallEvent, day: string): [number, number] {
+  if (e.allDay) return [0, 24 * 60]
+  if (e.hallInUse && dayOf(e.start) === day) return [e.hallInUse.from, e.hallInUse.to]
+  return [
+    dayOf(e.start) < day ? 0 : minutes(e.start),
+    dayOf(e.end) > day ? 24 * 60 : minutes(e.end),
+  ]
+}
+
 /** Whether an event on `day` overlaps the requested times (all-day events always do). */
 export function overlaps(e: HallEvent, day: string, start?: string | null, end?: string | null) {
   if (e.allDay) return true
   const from = hhmm(start)
   const to = hhmm(end)
   if (from === null || to === null) return false
-  const eFrom = dayOf(e.start) < day ? 0 : minutes(e.start)
-  const eTo = dayOf(e.end) > day ? 24 * 60 : minutes(e.end)
+  const [eFrom, eTo] = busy(e, day)
   return eFrom < to && from < eTo
+}
+
+/** "Contra dance, 7 pm – 10 pm (hall in use 6 pm – 10:30 pm)" */
+const describe = (e: HallEvent) => {
+  const inUse = hallInUseText(e)
+  return `${e.title}, ${formatTimeRange(e)}${inUse ? ` (hall in use ${inUse})` : ''}`
 }
 
 /** Events that fall on `day` (YYYY-MM-DD, hall time), including ones that run across it. */
@@ -45,19 +63,18 @@ export function eventsOnDay(events: HallEvent[], day: string) {
   })
 }
 
-export type DayEntry = { title: string; time: string; from: number; to: number }
+export type DayEntry = { title: string; time: string; inUse?: string; from: number; to: number }
 
 /**
  * The day's events as plain data for the rental form: title, time and the minutes (after
  * midnight, hall time) the event covers on that day, so the form can mark overlaps.
  */
 export function dayEntries(events: HallEvent[], day: string): DayEntry[] {
-  return eventsOnDay(events, day).map((e) => ({
-    title: e.title,
-    time: formatTimeRange(e),
-    from: e.allDay || dayOf(e.start) < day ? 0 : minutes(e.start),
-    to: e.allDay || dayOf(e.end) > day ? 24 * 60 : minutes(e.end),
-  }))
+  return eventsOnDay(events, day).map((e) => {
+    const [from, to] = busy(e, day)
+    const inUse = hallInUseText(e)
+    return { title: e.title, time: formatTimeRange(e), ...(inUse ? { inUse } : {}), from, to }
+  })
 }
 
 /** A day's search window, wider than the day so time zones and all-day events fit inside. */
@@ -79,7 +96,7 @@ export function summarizeDay(
   const onDay = eventsOnDay(events, day)
   if (onDay.length === 0) return `Nothing on the hall calendar that day (checked ${checkedOn}).`
   const list = onDay.map(
-    (e) => `${e.title}, ${formatTimeRange(e)}${overlaps(e, day, start, end) ? ' (overlaps)' : ''}`,
+    (e) => `${describe(e)}${overlaps(e, day, start, end) ? ' (overlaps)' : ''}`,
   )
   return `On the hall calendar that day (checked ${checkedOn}): ${list.join('; ')}.`
 }

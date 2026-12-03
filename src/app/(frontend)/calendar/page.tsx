@@ -6,6 +6,7 @@ import {
   formatDay,
   formatMonth,
   formatTimeRange,
+  hallInUseText,
   getEvents,
   subscribeLinks,
   type HallEvent,
@@ -158,6 +159,9 @@ export default async function CalendarPage({ searchParams }: Props) {
                     <span className="event-title">
                       {e.googleLink ? <a href={e.googleLink}>{e.title}</a> : e.title}
                     </span>
+                    {hallInUseText(e) && (
+                      <span className="event-inuse">Hall in use {hallInUseText(e)}</span>
+                    )}
                     {e.description && <span className="event-desc">{e.description.replace(/<[^>]+>/g, ' ')}</span>}
                   </li>
                 ))}

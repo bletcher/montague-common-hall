@@ -46,6 +46,8 @@ type RentalCopy = {
   alternateDate?: string
   startTime: string
   endTime: string
+  eventStart?: string
+  eventEnd?: string
   attendance?: number
   spaceLabels: string[]
   needsPA: boolean
@@ -53,17 +55,21 @@ type RentalCopy = {
   contactEmail: string
 }
 
+const span = (from: string, to: string) => {
+  const start = formatTime(from)
+  const end = formatTime(to)
+  return start && end
+    ? `${start} to ${end}`
+    : start
+      ? `from ${start}`
+      : end
+        ? `until ${end}`
+        : 'not given'
+}
+
 export function rentalConfirmation(r: RentalCopy): { subject: string; text: string } {
-  const start = formatTime(r.startTime)
-  const end = formatTime(r.endTime)
-  const time =
-    start && end
-      ? `${start} to ${end}`
-      : start
-        ? `from ${start}`
-        : end
-          ? `until ${end}`
-          : 'not given'
+  const time = span(r.startTime, r.endTime)
+  const eventTime = span(r.eventStart ?? '', r.eventEnd ?? '')
   const extras = [r.needsPA && 'the PA system', r.alcohol && 'asking about beer or wine'].filter(
     Boolean,
   )
@@ -75,7 +81,8 @@ export function rentalConfirmation(r: RentalCopy): { subject: string; text: stri
     '',
     `  Event: ${r.eventTypeLabel}${r.isPublic ? ' (open to the public)' : ''}`,
     `  Date: ${formatDay(r.preferredDate)}${r.alternateDate ? `, or ${formatDay(r.alternateDate)}` : ''}`,
-    `  Time, including setup and cleanup: ${time}`,
+    ...(eventTime !== 'not given' && eventTime !== time ? [`  Event time: ${eventTime}`] : []),
+    `  Time in the hall, including setup and cleanup: ${time}`,
     ...(r.attendance ? [`  Expected attendance: about ${r.attendance}`] : []),
     ...(r.spaceLabels.length ? [`  Spaces: ${r.spaceLabels.join(', ')}`] : []),
     ...(extras.length ? [`  Also: ${extras.join('; ')}`] : []),

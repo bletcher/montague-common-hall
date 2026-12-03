@@ -703,6 +703,9 @@ a:hover {
   color: var(--ink-soft);
   margin: 0;
 }
+.form fieldset.form-times {
+  gap: 12px;
+}
 .date-field {
   display: grid;
   gap: 6px;
@@ -839,7 +842,8 @@ a:hover {
   gap: 2px 12px;
   padding: 4px 0;
 }
-.event-desc {
+.event-desc,
+.event-inuse {
   grid-column: 2;
   color: var(--ink-soft);
   font-size: var(--step--1);
@@ -852,7 +856,8 @@ a:hover {
   .cal-list-day li {
     grid-template-columns: 1fr;
   }
-  .event-desc {
+  .event-desc,
+  .event-inuse {
     grid-column: 1;
   }
 }

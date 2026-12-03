@@ -66,6 +66,7 @@ export function HallCalendarDay({ day, start, end }: { day: string; start: strin
         {looked.entries.map((e, i) => (
           <li key={i} className={clash(e) ? 'day-check-clash' : undefined}>
             {e.title}, {e.time}
+            {e.inUse && ` (hall in use ${e.inUse})`}
             {clash(e) && ' (overlaps your times)'}
           </li>
         ))}

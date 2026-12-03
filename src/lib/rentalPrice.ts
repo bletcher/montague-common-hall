@@ -4,15 +4,16 @@
  *
  * Rules, from the rates and the 2026 rental agreement:
  * - The season is the one whose dates (e.g. "October 2 – April 30") include the event date.
- * - Up to the season's hourly limit (6 hours), rent is per hour with a 2-hour minimum;
- *   longer than that, it is the full-day rate.
+ * - A full-day rental is the season's full-day rate.
+ * - Otherwise, up to the season's hourly limit (6 hours), rent is per hour with a 2-hour
+ *   minimum; longer than that, it is the full-day rate.
  * - The PA system and the deposit come from the "Other charges" list.
  * Cloakroom-only rentals have their own pricing and are left for a person to work out.
  */
 
 export const MINIMUM_HOURS = 2
 
-type Season = {
+export type Season = {
   name: string
   dates: string
   hourly: number
@@ -26,6 +27,8 @@ export type PriceInput = {
   date?: string | null
   startTime?: string | null
   endTime?: string | null
+  /** Booked for the whole day at the full-day rate, so no times are needed. */
+  fullDay?: boolean | null
   needsPA?: boolean | null
   spaces?: string[] | null
 }
@@ -82,6 +85,14 @@ const dollars = (text?: string) => {
 const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
 const hoursText = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(2).replace(/0$/, '')} hours`
 
+/** The season whose dates include the day ("2027-02-13…"), if any. */
+export function seasonFor(rates: Rates, date?: string | null): Season | undefined {
+  const day = date ? new Date(date.length === 10 ? `${date}T12:00:00Z` : date) : null
+  if (!day || Number.isNaN(day.getTime())) return undefined
+  const md = (day.getUTCMonth() + 1) * 100 + day.getUTCDate()
+  return rates.seasons?.find((s) => seasonIncludes(s.dates, md)) ?? undefined
+}
+
 export function rentalPrice(rates: Rates, input: PriceInput): Price {
   const deposit = dollars(rates.extras?.find((e) => /deposit/i.test(e.item))?.price)
 
@@ -95,12 +106,11 @@ export function rentalPrice(rates: Rates, input: PriceInput): Price {
   }
   const start = hourOf(input.startTime)
   const end = hourOf(input.endTime)
-  if (start === null || end === null || end <= start) {
+  if (!input.fullDay && (start === null || end === null || end <= start)) {
     return { ok: false, deposit, breakdown: 'Needs start and end times to work out the price.' }
   }
 
-  const md = (day.getUTCMonth() + 1) * 100 + day.getUTCDate()
-  const season = rates.seasons?.find((s) => seasonIncludes(s.dates, md))
+  const season = seasonFor(rates, input.date)
   if (!season) {
     return {
       ok: false,
@@ -110,11 +120,14 @@ export function rentalPrice(rates: Rates, input: PriceInput): Price {
     }
   }
 
-  const hours = end - start
+  const hours = (end ?? 0) - (start ?? 0)
   const limit = season.hourlyLimit ?? 6
   const lines: string[] = [season.name]
   let rent: number
-  if (hours > limit) {
+  if (input.fullDay) {
+    rent = season.dayRate
+    lines.push(`Full day ${money(rent)}`)
+  } else if (hours > limit) {
     rent = season.dayRate
     lines.push(`${hoursText(hours)}: full-day rate ${money(rent)}`)
   } else {

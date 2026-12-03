@@ -24,6 +24,7 @@ export function AddToCalendar() {
       eventStart: (get('bookedEventStart') || get('eventStart')) as string | undefined,
       eventEnd: (get('bookedEventEnd') || get('eventEnd')) as string | undefined,
       isPublic: Boolean(get('isPublic')),
+      fullDay: Boolean(get('fullDay')),
       organization: get('organization') as string | undefined,
       eventType: get('eventType') as string | undefined,
     }
@@ -34,7 +35,9 @@ export function AddToCalendar() {
   if (!(user?.roleAdmin || user?.roleScheduler)) return null
   if (!v.day || !['held', 'confirmed'].includes(v.status)) return null
 
-  const href = googleCalendarLink({ ...v, held: v.status === 'held' })
+  // A full-day rental goes on the calendar as an all-day event.
+  const times = v.fullDay ? { start: null, end: null, eventStart: null, eventEnd: null } : {}
+  const href = googleCalendarLink({ ...v, ...times, held: v.status === 'held' })
   return (
     <div style={{ marginBottom: 'calc(var(--base) * 1.5)' }}>
       <a

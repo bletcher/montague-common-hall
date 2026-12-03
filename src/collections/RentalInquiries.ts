@@ -47,13 +47,15 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
   // What the hall calendar has that day: checked on arrival, and again when the date or times
   // change (not on every save, or a rental would soon find its own calendar entry).
   const day = (data.bookedDate ?? doc.bookedDate)?.slice(0, 10)
-  const start = data.bookedStart ?? doc.bookedStart
-  const end = data.bookedEnd ?? doc.bookedEnd
+  // A full-day rental keeps the hall busy all day.
+  const start = doc.fullDay ? '00:00' : (data.bookedStart ?? doc.bookedStart)
+  const end = doc.fullDay ? '24:00' : (data.bookedEnd ?? doc.bookedEnd)
   const moved =
     !originalDoc ||
     day !== originalDoc.bookedDate?.slice(0, 10) ||
-    start !== originalDoc.bookedStart ||
-    end !== originalDoc.bookedEnd
+    Boolean(doc.fullDay) !== Boolean(originalDoc.fullDay) ||
+    (data.bookedStart ?? doc.bookedStart) !== originalDoc.bookedStart ||
+    (data.bookedEnd ?? doc.bookedEnd) !== originalDoc.bookedEnd
   // A missing or failed check is retried only while the rental isn't on the calendar yet.
   const stale = !doc.calendarCheck || doc.calendarCheck.startsWith(CHECK_FAILED)
   const notYetOn = ['new', 'replied', 'held'].includes(doc.status ?? 'new') && !doc.onCalendar
@@ -67,6 +69,7 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
     date: data.bookedDate ?? doc.bookedDate,
     startTime: data.bookedStart ?? doc.bookedStart,
     endTime: data.bookedEnd ?? doc.bookedEnd,
+    fullDay: doc.fullDay,
     needsPA: doc.needsPA,
     spaces: doc.spaces,
   })
@@ -216,8 +219,18 @@ export const RentalInquiries: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'preferredDate', type: 'date', required: true, admin: dayOnly },
-                { name: 'alternateDate', type: 'date', admin: dayOnly },
+                {
+                  name: 'alternateDate',
+                  type: 'date',
+                  // The form no longer asks for one; kept for older requests.
+                  admin: { ...dayOnly, condition: (data) => Boolean(data?.alternateDate) },
+                },
               ],
+            },
+            {
+              name: 'fullDay',
+              label: 'Full day (the full-day rate, no times needed)',
+              type: 'checkbox',
             },
             {
               type: 'row',
@@ -234,7 +247,11 @@ export const RentalInquiries: CollectionConfig = {
               type: 'row',
               fields: [
                 { name: 'needsPA', label: 'Wants the PA system', type: 'checkbox' },
-                { name: 'alcohol', label: 'Asking about beer or wine', type: 'checkbox' },
+                {
+                  name: 'alcohol',
+                  label: 'Serving alcohol (needs an insurance rider)',
+                  type: 'checkbox',
+                },
               ],
             },
             { name: 'message', type: 'textarea' },

@@ -33,7 +33,6 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   const name = text(form, 'name', 120)
   const email = text(form, 'email', 200)
   const preferredDate = text(form, 'preferredDate', 20)
-  const alternateDate = text(form, 'alternateDate', 20)
   const eventType = text(form, 'eventType', 40)
   if (
     !name ||
@@ -47,20 +46,28 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     }
   }
 
-  // Times are HH:MM from the form. The hall is booked from arrival to leaving (setup and cleanup
-  // included); without those, the event's own times stand in.
+  // Full day (the day rate, no times) or by the hour. By the hour, the hall is booked from
+  // arrival to leaving; public events also give their own start and end for the calendar.
+  const fullDay = form.get('length') === 'full'
+  const isPublic = form.get('audience') === 'public'
   const clockTime = (key: string) => {
     const t = text(form, key, 5)
-    return /^\d{2}:\d{2}$/.test(t) ? t : ''
+    return !fullDay && /^\d{2}:\d{2}$/.test(t) ? t : ''
   }
-  const eventStart = clockTime('eventStart')
-  const eventEnd = clockTime('eventEnd')
+  const eventStart = isPublic ? clockTime('eventStart') : ''
+  const eventEnd = isPublic ? clockTime('eventEnd') : ''
   const startTime = clockTime('startTime') || eventStart
   const endTime = clockTime('endTime') || eventEnd
-  const sameDay = (a: string, b: string) => a && b && a < b
+  if (!fullDay && (!startTime || !endTime || endTime <= startTime)) {
+    return {
+      status: 'error',
+      message: 'Please choose when you arrive and when you leave, or choose a full day.',
+    }
+  }
   if (
-    (sameDay(eventStart, eventEnd) && sameDay(startTime, endTime) && startTime > eventStart) ||
-    (sameDay(eventStart, eventEnd) && sameDay(startTime, endTime) && endTime < eventEnd)
+    eventStart &&
+    eventEnd &&
+    (eventEnd <= eventStart || startTime > eventStart || endTime < eventEnd)
   ) {
     return {
       status: 'error',
@@ -81,8 +88,8 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     preferredDate: atNoon(preferredDate),
     organization: text(form, 'organization', 200),
     phone: text(form, 'phone', 40),
-    isPublic: form.get('isPublic') === 'on',
-    alternateDate: alternateDate ? atNoon(alternateDate) : undefined,
+    isPublic,
+    fullDay,
     startTime,
     eventStart,
     eventEnd,
@@ -106,11 +113,17 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     text: [
       `${name}${data.organization ? ` (${data.organization})` : ''} <${email}>${data.phone ? `, ${data.phone}` : ''}`,
       `Event: ${typeLabel}${data.isPublic ? ' (public)' : ''}`,
-      `Preferred date: ${preferredDate}${alternateDate ? `, or ${alternateDate}` : ''}`,
-      `Event: ${formatTime(eventStart) || '?'} to ${formatTime(eventEnd) || '?'}`,
-      `In the hall (setup to cleanup): ${formatTime(startTime) || '?'} to ${formatTime(endTime) || '?'}`,
+      `Date: ${preferredDate}${fullDay ? ', full day' : ''}`,
+      ...(eventStart ? [`Event: ${formatTime(eventStart)} to ${formatTime(eventEnd)}`] : []),
+      ...(fullDay
+        ? []
+        : [`In the hall (setup to cleanup): ${formatTime(startTime)} to ${formatTime(endTime)}`]),
       ...(data.attendance ? [`About ${data.attendance} people`] : []),
-      `Spaces: ${chosenSpaces.join(', ') || 'not specified'}${data.needsPA ? '; PA' : ''}${data.alcohol ? '; asking about beer/wine' : ''}`,
+      ...(data.needsPA || data.alcohol
+        ? [
+            `Also: ${[data.needsPA && 'PA system', data.alcohol && 'serving alcohol (insurance rider)'].filter(Boolean).join('; ')}`,
+          ]
+        : []),
       ...(doc.calendarCheck ? ['', doc.calendarCheck] : []),
       '',
       data.message,
@@ -127,7 +140,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       eventTypeLabel: typeLabel,
       isPublic: data.isPublic,
       preferredDate,
-      alternateDate: alternateDate || undefined,
+      fullDay,
       startTime,
       endTime,
       eventStart,

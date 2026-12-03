@@ -53,6 +53,11 @@ describe('rental replies', () => {
     )
   })
 
+  it('says all day for a full-day rental', () => {
+    const { body } = rentalReply('available', { ...base, fullDay: true })
+    expect(body).toContain('Saturday, February 13, 2027, all day.')
+  })
+
   it('leaves out the working when the rent was set by hand', () => {
     const { body } = rentalReply('available', { ...base, rent: 100, priceByHand: true })
     expect(body).toContain('The rent is $100, plus')

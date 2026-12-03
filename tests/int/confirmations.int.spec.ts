@@ -50,6 +50,25 @@ describe('visitor confirmation emails', () => {
     expect(text).toContain('info@montaguecommonhall.org')
   })
 
+  it('confirms a full-day request that serves alcohol', () => {
+    const { text } = rentalConfirmation({
+      name: 'Jane Smith',
+      eventTypeLabel: 'Wedding or reception',
+      isPublic: false,
+      preferredDate: '2027-06-12',
+      fullDay: true,
+      startTime: '',
+      endTime: '',
+      spaceLabels: [],
+      needsPA: false,
+      alcohol: true,
+      contactEmail: 'info@montaguecommonhall.org',
+    })
+    expect(text).toContain('  Time: full day')
+    expect(text).not.toContain('Time in the hall')
+    expect(text).toContain('serving alcohol, which needs an insurance rider')
+  })
+
   it('confirms a contact message without repeating it', () => {
     const { text } = messageConfirmation({
       name: 'Sam',

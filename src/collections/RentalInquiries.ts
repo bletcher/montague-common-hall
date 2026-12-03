@@ -136,6 +136,14 @@ export const RentalInquiries: CollectionConfig = {
       },
     ]),
     {
+      name: 'replies',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '/components/admin/RentalReplies#RentalReplies' },
+      },
+    },
+    {
       name: 'boardNotes',
       type: 'textarea',
       admin: { position: 'sidebar', description: 'Only board members see these notes.' },

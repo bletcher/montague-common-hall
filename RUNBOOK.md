@@ -198,7 +198,7 @@ Order matters. WebWorks takes down the old site once DNS moves.
    Nov 23 and Jan 4.
 6. Check: the site loads over HTTPS; old addresses redirect (`/p/53/x` → `/rent`); a test rental
    request arrives in `info@`; mail to and from `info@` works; Givebutter test gift.
-7. Submit `https://montaguecommonhall.org/sitemap.xml` in Google Search Console *(sitemap to be added)*.
+7. Submit `https://montaguecommonhall.org/sitemap.xml` in Google Search Console.
 8. Tell WebWorks they can retire the old site and mail server.
 
 ## Where things are in the code

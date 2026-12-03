@@ -12,7 +12,7 @@ For the people who maintain the site's code. Board members who only edit content
 | Events | The hall's public Google Calendar | Board members, in Google Calendar |
 | Donations and newsletter | Givebutter | Treasurer / board |
 | Mailboxes (`info@`) | Google Workspace for Nonprofits | Workspace admin |
-| Website email (form notifications) | Resend, sending from `mail.montaguecommonhall.org` | Maintainers |
+| Website email (form notifications) | Cloudflare Email Sending, from `website@mail.montaguecommonhall.org` | Maintainers |
 | Domain registration | Namecheap (board member's account) | Board |
 | DNS | Cloudflare (after cutover) | Maintainers |
 | Backups | R2 bucket `montague-common-hall-backups`, nightly | Automatic |
@@ -110,7 +110,6 @@ address, two-factor on, at least two board members as members of the account).
    npx wrangler secret put PAYLOAD_SECRET           # same value as the GitHub secret
    npx wrangler secret put TURNSTILE_SECRET_KEY
    npx wrangler secret put GOOGLE_CALENDAR_API_KEY
-   npx wrangler secret put RESEND_API_KEY
    ```
    Secrets can be set only after the first deploy has created the Worker; set them, then re-run
    the Deploy workflow.
@@ -143,8 +142,10 @@ required reviewer there if you want a human to approve each deploy.
   secret. Then make the hall calendar public and paste its Calendar ID into
   `/admin` → Site settings → Calendar.
 - **Givebutter**: Account ID and campaign code go into `/admin` → Site settings → Donations.
-- **Resend**: add domain `mail.montaguecommonhall.org`, put its DNS records in Cloudflare, create an
-  API key with send-only access → Worker secret. Needs DNS on Cloudflare, so this happens at cutover.
+- **Website email**: Cloudflare dashboard → Compute → Email Service → **Email Sending** (not Email
+  Routing, which would take incoming mail away from Google) → Onboard Domain →
+  `mail.montaguecommonhall.org`. Cloudflare adds its own DNS records. The Worker uses the `EMAIL`
+  binding in `wrangler.jsonc`, so there is no API key. Done 2026-12-03.
 
 ## Patched dependency: Payload password hashing
 
@@ -189,7 +190,7 @@ Order matters. WebWorks takes down the old site once DNS moves.
    SPF `TXT`.
 2. Google Workspace approved; mailboxes created; old mail migrated from WebWorks with Workspace's
    data migration tool and checked.
-3. In Cloudflare DNS: Workspace MX records, Workspace SPF/DKIM, Resend's records for `mail.`, and
+3. In Cloudflare DNS: Workspace MX records, Workspace SPF/DKIM, Email Sending's records for `mail.`, and
    `_dmarc` set to `v=DMARC1; p=none; rua=mailto:info@montaguecommonhall.org`.
 4. Attach the custom domain to the Worker (Workers → montague-common-hall → Settings → Domains).
    Update `SITE_URL` and the Turnstile hostnames.
@@ -208,7 +209,7 @@ Order matters. WebWorks takes down the old site once DNS moves.
 | `src/access.ts` | Who can do what: editors vs admins |
 | `src/app/(frontend)/` | Public pages; `actions.ts` handles the three forms |
 | `src/lib/calendar.ts` | Google Calendar reading and date formatting (America/New_York) |
-| `src/lib/email.ts`, `src/lib/turnstile.ts` | Resend and spam check |
+| `src/lib/email.ts`, `src/lib/turnstile.ts` | Form email (Cloudflare Email Sending) and spam check |
 | `next.config.ts` | Redirects from old RocketFusion addresses |
 | `src/seed/` | Starting content carried over from the old site |
 | `archive/old-site/` | Files and photos downloaded from the old site, Oct 2026 |

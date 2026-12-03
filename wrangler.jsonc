@@ -27,6 +27,15 @@
       "remote": true,
     },
   ],
+  // Form notification email (src/lib/email.ts). Locked to the one sending address, so the binding
+  // can't be used to send as anyone else. mail.montaguecommonhall.org is onboarded in the dashboard
+  // under Email Service → Email Sending.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["website@mail.montaguecommonhall.org"],
+    },
+  ],
   "services": [
     // The service should match the "name" of your worker
     // {

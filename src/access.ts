@@ -37,6 +37,10 @@ export const isSchedulerField: FieldAccess = ({ req }) => hasRole(req.user, 'sch
 /** Rental money (rent and deposit checks, income summary): used by the rental records to come. */
 export const isTreasurerField: FieldAccess = ({ req }) => hasRole(req.user, 'treasurer')
 
+/** Checks received and their numbers: recorded by whoever opens the mail. */
+export const isSchedulerOrTreasurerField: FieldAccess = ({ req }) =>
+  hasRole(req.user, 'scheduler') || hasRole(req.user, 'treasurer')
+
 export const isAdminOrSelf: Access = ({ req }) => {
   if (!req.user) return false
   if (hasRole(req.user, 'admin')) return true

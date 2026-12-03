@@ -18,6 +18,12 @@ const SPAM_MESSAGE = 'We could not confirm you are a person. Please reload the p
 const adminUrl = (path: string) =>
   `${process.env.NEXT_PUBLIC_SITE_URL || ''}/admin/collections/${path}`
 
+/**
+ * A form date (2027-02-13) saved as noon UTC, as the admin's date picker does. Saved as midnight
+ * UTC, the admin showed it a day early in US Eastern time.
+ */
+const atNoon = (day: string) => (/^\d{4}-\d{2}-\d{2}$/.test(day) ? `${day}T12:00:00.000Z` : day)
+
 export async function submitRentalInquiry(_prev: FormState, form: FormData): Promise<FormState> {
   if (!(await verifyTurnstile(form.get('cf-turnstile-response'))))
     return { status: 'error', message: SPAM_MESSAGE }
@@ -25,6 +31,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   const name = text(form, 'name', 120)
   const email = text(form, 'email', 200)
   const preferredDate = text(form, 'preferredDate', 20)
+  const alternateDate = text(form, 'alternateDate', 20)
   const eventType = text(form, 'eventType', 40)
   if (
     !name ||
@@ -47,11 +54,11 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     name,
     email,
     eventType: eventType as RentalInquiry['eventType'],
-    preferredDate,
+    preferredDate: atNoon(preferredDate),
     organization: text(form, 'organization', 200),
     phone: text(form, 'phone', 40),
     isPublic: form.get('isPublic') === 'on',
-    alternateDate: text(form, 'alternateDate', 20) || undefined,
+    alternateDate: alternateDate ? atNoon(alternateDate) : undefined,
     startTime: text(form, 'startTime', 20),
     endTime: text(form, 'endTime', 20),
     attendance: Number.isFinite(attendance) && attendance > 0 ? attendance : undefined,
@@ -73,7 +80,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     text: [
       `${name}${data.organization ? ` (${data.organization})` : ''} <${email}>${data.phone ? `, ${data.phone}` : ''}`,
       `Event: ${typeLabel}${data.isPublic ? ' (public)' : ''}`,
-      `Preferred date: ${preferredDate}${data.alternateDate ? `, or ${data.alternateDate}` : ''}`,
+      `Preferred date: ${preferredDate}${alternateDate ? `, or ${alternateDate}` : ''}`,
       `Time: ${data.startTime || '?'} to ${data.endTime || '?'}${data.attendance ? `, about ${data.attendance} people` : ''}`,
       `Spaces: ${chosenSpaces.join(', ') || 'not specified'}${data.needsPA ? '; PA' : ''}${data.alcohol ? '; asking about beer/wine' : ''}`,
       '',
@@ -91,7 +98,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       eventTypeLabel: typeLabel,
       isPublic: data.isPublic,
       preferredDate,
-      alternateDate: data.alternateDate,
+      alternateDate: alternateDate || undefined,
       startTime: data.startTime,
       endTime: data.endTime,
       attendance: data.attendance,

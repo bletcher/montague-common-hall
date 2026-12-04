@@ -1,0 +1,47 @@
+import { describe, expect, it, vi } from 'vitest'
+
+import { addToGivebutter, contactBody, GIVEBUTTER_CONTACTS_URL, splitName } from '@/lib/givebutter'
+
+describe('givebutter', () => {
+  it('splits a name into first and last', () => {
+    expect(splitName('Jane Q. Smith')).toEqual({ first_name: 'Jane Q.', last_name: 'Smith' })
+    expect(splitName('  Cher ')).toEqual({ first_name: 'Cher' })
+    expect(splitName('')).toEqual({})
+    expect(splitName(null)).toEqual({})
+  })
+
+  it('sends the signup as a subscribed, tagged contact', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }))
+    const ok = await addToGivebutter('jane@example.test', 'Jane Smith', { apiKey: 'k', fetch })
+    expect(ok).toBe(true)
+    const [url, init] = fetch.mock.calls[0]
+    expect(url).toBe(GIVEBUTTER_CONTACTS_URL)
+    expect(init.method).toBe('POST')
+    expect(init.headers.Authorization).toBe('Bearer k')
+    expect(JSON.parse(init.body)).toEqual(contactBody('jane@example.test', 'Jane Smith'))
+    expect(JSON.parse(init.body)).toMatchObject({
+      first_name: 'Jane',
+      last_name: 'Smith',
+      primary_email: 'jane@example.test',
+      email_subscription: true,
+      tags: ['Website signup'],
+    })
+  })
+
+  it('reports failure without throwing', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const rejected = vi.fn().mockResolvedValue(new Response('{}', { status: 422 }))
+    expect(await addToGivebutter('a@example.test', '', { apiKey: 'k', fetch: rejected })).toBe(
+      false,
+    )
+    const down = vi.fn().mockRejectedValue(new TypeError('network'))
+    expect(await addToGivebutter('a@example.test', '', { apiKey: 'k', fetch: down })).toBe(false)
+    error.mockRestore()
+  })
+
+  it('does nothing without an API key', async () => {
+    const fetch = vi.fn()
+    expect(await addToGivebutter('a@example.test', 'A', { apiKey: '', fetch })).toBe(false)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+})

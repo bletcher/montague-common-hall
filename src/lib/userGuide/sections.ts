@@ -91,27 +91,36 @@ To give a task an owner, a due date or notes, or to see finished tasks, open **B
     key: 'rentals-overview',
     title: 'Rentals: how a rental moves along',
     audience: ['scheduler', 'treasurer'],
-    markdown: `Every rental is a record under **Inbox → Rentals**, from the request to the returned deposit. Each one moves through these stages (the **Stage** box in the right-hand column):
+    markdown: `Every rental is a record under **Inbox → Rentals**, from the request to the returned deposit. Open one and it shows, from the top:
 
-1. **New**: the request has arrived from the Rent the Hall page. Each scheduler gets an email about it (if no one is ticked as a scheduler, it goes to the site's notification address). The renter gets an email copy of what they sent.
-2. **Replied**: you've told the renter the date is available. The **Date available** reply sets this.
-3. **Date held**: the renter said yes. Set this yourself, then put the hold on the calendar.
-4. **Confirmed**: set automatically when the signed agreement, the rent check and the deposit check are all recorded.
-5. **After the event**: set automatically once the date has passed.
-6. **Closed**: set automatically when the key is back, the checklist is returned and the deposit is settled.
+- **The booking at a glance**: the date, the hall and event times, the kind of event, what the renter asked for, and the rent and deposit.
+- **Six numbered steps**, like the steps of the Rent the Hall form. The step the rental has reached is open and shaded, with its number filled in. Finished steps have a tick and fold away to one line. Click any step to open or close it.
+- **Details**, at the bottom: everything the renter sent, and the agreed date, times and rent, to change if you need to.
 
-**Declined or withdrawn** is for a date that isn't free, or a renter who changes their mind. The **Date taken** reply sets it.
+The steps are:
 
-**Handled by** fills itself in with the first scheduler who moves a request on from New.
+1. **Check the date and reply**: see what's on the hall calendar that day, read the request, and reply to the renter.
+2. **Hold the date when they say yes**.
+3. **Put the hold on the calendar**.
+4. **Collect the agreement and checks**.
+5. **Send the lock box combination**, a week or so before the event.
+6. **After the event**: the key, the checklist and the deposit.
 
-**Board notes**, in the right-hand column, are for anything the board should know. Any board member can add them, and renters never see them.
+Beside the current step, a label says whose move it is:
 
-A rental has four tabs:
+- **Your turn**: something for you to do. The step is shaded pink, with its number in red.
+- **Waiting for the renter**: nothing to do until they answer or their paperwork arrives. The step is shaded green.
+- **Not yet**: the step's time hasn't come, such as the lock box email before the week of the event.
 
-- **Request**: what the renter sent.
-- **Booking and price**: the agreed date and times, and the rent.
-- **Paperwork and checks**: the agreement and the checks.
-- **Lock box and after**: the combination, the key, the checklist and the deposit.`,
+The buttons in the steps fill in the rental for you. When they do, a **Save** button appears in the step: click it to keep the change, and the rental moves on to the next step by itself.
+
+### The right-hand column
+
+- **Stage** records where the rental is: New, Replied, Date held, Confirmed, After the event, Closed, or Declined or withdrawn. The buttons in the steps set it, and it moves on by itself as the paperwork, the event and the deposit are done. Change it by hand only to correct a mistake, or to take up a declined rental again.
+- **Handled by** fills itself in with the first scheduler who moves a request on from New.
+- **Board notes** are for anything the board should know. Any board member can add them, and renters never see them.
+
+Each scheduler gets an email when a new request arrives (if no one is ticked as a scheduler, it goes to the site's notification address). The renter gets an email copy of what they sent.`,
   },
   {
     key: 'rentals-form',
@@ -130,63 +139,64 @@ They also say which spaces they need, the expected attendance, whether they want
     key: 'rentals-reply',
     title: 'Rentals: answering a new request',
     audience: ['scheduler'],
-    markdown: `1. Open the request from the link in the alert email, or from **Needs a reply** on the dashboard.
-2. Look at **Hall calendar that day** in the right-hand column. It lists what's already on the calendar that day and marks anything that overlaps. It's checked when the request arrives and again whenever the date or times change.
-3. Read the **Request** tab: date, times, public or private, spaces, attendance, PA, alcohol.
-4. Look at the **Booking and price** tab to see the rent and how it was worked out.
-5. Under **Reply to the renter**, click **Draft in Gmail** next to **Date available** (or **Date taken**). Google asks for the hall's info@ account first: choose it, or sign in to it if asked.
-6. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. Change anything you like. **Check that the From line shows info@ before you send.**
-7. Using a reply also moves the rental on: **Date available** sets the stage to Replied, and **Date taken** sets it to Declined. Click **Save** on the rental to keep that.
+    markdown: `1. Open the request from the link in the alert email, or from **Needs a reply** on the dashboard. It opens at step 1, **Check the date and reply**.
+2. The first box in the step says what's on the hall calendar that day: nothing, other things that don't overlap, or something that **overlaps** the requested times (marked with a red bar). It's checked when the request arrives and again whenever the date or times change. If it says the calendar couldn't be checked, look at the hall calendar yourself.
+3. Read the booking at the top of the page, and what the renter wrote, which is shown in the step.
+4. If the date is free, click **Draft in Gmail** next to **Date available**. If it isn't, use **Date taken**. Google asks for the hall's info@ account first: choose it, or sign in to it if asked.
+5. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. Change anything you like. **Check that the From line shows info@ before you send.**
+6. Back on the rental, click **Save** in the step. **Date available** marks the rental as replied and moves it on to step 2. **Date taken** marks it as declined.
 
 **Copy**, next to **Draft in Gmail**, puts the same reply on your clipboard instead, to paste into any email.
 
-Each stage shows the replies that usually fit it. **Show all replies** lists every reply, whatever the stage. If you've changed the rental without saving, save first, so the reply includes your changes.`,
+To change the times, or set the rent by hand, before you reply: click **Details** in the step (or **Change the date, times, rent or request** under the booking), make the change and save first, so the reply includes it.`,
   },
   {
     key: 'rentals-hold',
     title: 'Rentals: holding the date and adding it to the calendar',
     audience: ['scheduler'],
-    markdown: `When the renter says yes:
+    markdown: `Step 2, **Hold the date when they say yes**, waits for the renter to answer your reply.
 
-1. Set **Stage** to **Date held** and click **Save**.
-2. If they've changed the date or times, change them on the **Booking and price** tab. Times are 24-hour, e.g. 14:00 for 2 pm. **Hall from** and **Hall until** are the whole booking, including setup and cleanup; **Event starts** and **Event ends** are the event itself. The rent and the calendar check update when you save.
-3. Click **Add to Google Calendar** in the right-hand column. Google asks for the hall calendar's account (admin@): choose it, or sign in to it if asked. Check that the account shown at the top right of Google Calendar is admin@.
+1. If they've changed the date or times, open **Details → Date, times and rent** and change them first. Times are 24-hour, e.g. 14:00 for 2 pm. **Hall from** and **Hall until** are the whole booking, including setup and cleanup; **Event starts** and **Event ends** are the event itself. The rent and the calendar check update when you save.
+2. Click **They said yes: hold the date**, then **Save**. If they've changed their mind, click **They said no** and save instead: the rental is marked as declined or withdrawn.
+3. The rental moves on to step 3, **Put the hold on the calendar**. Click **Add to Google Calendar**. Google asks for the hall calendar's account (admin@): choose it, or sign in to it if asked. Check that the account shown at the top right of Google Calendar is admin@.
 4. The event is filled in: the title, the times, and the hall's address. **Nothing is added until you click Save in Google Calendar.**
-5. Clicking the button also ticked **Added to the Google Calendar** on the rental. That tick is only a record; it doesn't add anything itself. Click **Save** on the rental to keep it.
+5. Clicking the button also ticked **Added to the Google Calendar** on the rental. That tick is only a record; it doesn't add anything itself. Click **Save** on the rental to keep it, and the rental moves on to step 4.
 
 ### About the calendar entry
 
 - Private events are titled **Private event**. Never put a renter's name in a title, because the calendar is public. Public events are titled with the group's name.
-- While the date is held, the title ends in **(hold)**. Once the rental is confirmed, open the event in Google Calendar and delete "(hold)" from the title.
-- When setup or cleanup runs beyond the event, the description has a line like **Hall in use: 5:30 pm – 10:30 pm**. The website uses it to show when the hall is busy and to spot clashes, so leave it in.
-
-Holding the date also starts the paperwork. Use the **Paperwork reminder** reply if anything is slow to arrive.`,
+- While the date is held, the title ends in **(hold)**. Once the rental is confirmed, open the event in Google Calendar and delete "(hold)" from the title. Step 5 reminds you.
+- When setup or cleanup runs beyond the event, the description has a line like **Hall in use: 5:30 pm – 10:30 pm**. The website uses it to show when the hall is busy and to spot clashes, so leave it in.`,
   },
   {
     key: 'rentals-paperwork',
     title: 'Rentals: paperwork and checks',
     audience: ['scheduler', 'treasurer'],
-    markdown: `A rental is confirmed once three things arrive: the signed rental agreement, the rent check and the deposit check. They're two separate checks, both payable to **Friends of the Montague Common Hall**, mailed to the hall's mailing address (from Site settings).
+    markdown: `Step 4, **Collect the agreement and checks**. A rental is confirmed once three things arrive: the signed rental agreement, the rent check and the deposit check. They're two separate checks, both payable to **Friends of the Montague Common Hall**, mailed to the hall's mailing address (from Site settings). While you wait, the step says **Waiting for the renter** and how many have arrived, such as "1 of 3 in".
 
-As each one arrives, open the rental's **Paperwork and checks** tab and fill in:
+As each one arrives, open step 4 and fill in:
 
 - **Signed agreement received**: the date it came.
 - **Rent check received**: the date, the check number and the amount.
 - **Deposit check received**: the date and the check number.
 
-Click **Save**. When all three are in, the stage changes to **Confirmed** by itself.
+Click **Save**. When all three are in, the rental is confirmed by itself.
 
-The **Paperwork reminder** reply lists only what's still missing, with a link to the agreement and the mailing address.`,
+If something is slow to arrive, the **Paperwork reminder** in the step lists only what's still missing, with a link to the agreement and the mailing address.
+
+The treasurer can fill these in too.`,
   },
   {
     key: 'rentals-before',
     title: 'Rentals: before the event (the lock box)',
     audience: ['scheduler'],
-    markdown: `The hall key is in a combination lock box, so there's no key to hand over. A week or so before the event:
+    markdown: `Step 5, **Send the lock box combination**. The hall key is in a combination lock box, so there's no key to hand over. Until a week before the event, the step says **Not yet** and gives the date to send it from.
 
-1. Open the rental and click **Draft in Gmail** next to **Before your event**. The email gives the lock box combination, the heating instructions in winter (or the cooling instructions in summer), the renter checklist, and where to leave the checklist afterwards: the mailbox at 17 Main Street.
+1. Open step 5 and click **Draft in Gmail** next to **Before your event**. The email gives the lock box combination, the heating instructions in winter (or the cooling instructions in summer), the renter checklist, and where to leave the checklist afterwards: the mailbox at 17 Main Street.
 2. Check the From line shows info@, and send it.
-3. Using the reply fills in **Lock box combination sent** with today's date, and **Sent by** with your name. Click **Save** on the rental.
+3. Using the reply fills in **Lock box combination sent** with today's date. Click **Save** on the rental, and **Sent by** fills in with your name.
+
+If you haven't yet, also open the event in Google Calendar and delete "(hold)" from its title, now the rental is confirmed. The step reminds you.
 
 The combination comes from **Site settings → Rentals**. If it's missing there, the button is greyed out. Only schedulers and admins can see the combination; it never appears on the public website. Change it there whenever the box is reset.
 
@@ -196,15 +206,17 @@ On the dashboard, **Coming up** shows a tick when each rental is on the calendar
     key: 'rentals-after',
     title: 'Rentals: after the event and the deposit',
     audience: ['scheduler', 'treasurer'],
-    markdown: `After the event, open the rental's **Lock box and after** tab:
+    markdown: `Step 6, **After the event**. Until the event, it says **Not yet**. Once the date has passed, it says **Your turn**.
+
+Open step 6:
 
 - Tick **Key back in the lock box** and **Checklist returned** when they are.
 - Note anything broken, left behind or not cleaned under **Condition of the hall**.
 - Under **Deposit**, choose what happened to the deposit check: **Check shredded**, **Check mailed back**, **Part kept** or **Kept in full**. If any was kept, give the **Amount kept** and **Why it was kept**.
 
-When the key, the checklist and the deposit are all done, the stage changes to **Closed** by itself.
+Click **Save**. When the key, the checklist and the deposit are all done, the rental closes by itself, and the page says **All done**.
 
-The **Thank you** reply thanks the renter and asks only for whatever hasn't come back yet.`,
+The **Thank you** email in the step thanks the renter and asks only for whatever hasn't come back yet. The treasurer can fill in the deposit too.`,
   },
   {
     key: 'rentals-rent',
@@ -217,9 +229,9 @@ The **Thank you** reply thanks the renter and asks only for whatever hasn't come
 - **Full day**: the season's full-day rate.
 - Extras, such as the PA system, are added from **Other charges**.
 
-The **How the rent was worked out** box on the rental shows the working.
+The booking at the top of each rental shows the rent, the deposit and how the rent was worked out.
 
-To charge something different (for a recurring or low-impact discount, a sustaining member's free hours, or a cloakroom-only rental), tick **Set the rent by hand**, enter the **Agreed rent** and say **Why**. The **Deposit** starts at the amount in the rates; change it if needed.
+To charge something different (for a recurring or low-impact discount, a sustaining member's free hours, or a cloakroom-only rental), open **Details → Date, times and rent** on the rental, tick **Set the rent by hand**, enter the **Agreed rent** and say **Why**, then save. The **Deposit** starts at the amount in the rates; change it there if needed.
 
 ### Changing the rates (admins)
 

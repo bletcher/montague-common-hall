@@ -1,0 +1,147 @@
+/**
+ * The six steps a scheduler takes a rental through, and where a rental is among them, for the
+ * rental record in the admin. Pure (no React, no database), so it can be tested.
+ */
+import { formatDay as panelDay } from './rentalsPanel'
+
+export type StepKey = 'reply' | 'yes' | 'calendar' | 'paperwork' | 'lockbox' | 'after'
+export type StepState = 'done' | 'now' | 'later'
+/** Whose move it is at the current step: the scheduler's, or nobody's until something happens. */
+export type Turn = 'you' | 'renter' | 'wait'
+
+export const STEPS: { key: StepKey; title: string }[] = [
+  { key: 'reply', title: 'Check the date and reply' },
+  { key: 'yes', title: 'Hold the date when they say yes' },
+  { key: 'calendar', title: 'Put the hold on the calendar' },
+  { key: 'paperwork', title: 'Collect the agreement and checks' },
+  { key: 'lockbox', title: 'Send the lock box combination' },
+  { key: 'after', title: 'After the event' },
+]
+
+export type StepValues = {
+  status: string
+  /** YYYY-MM-DD: the booked date (or the requested one). */
+  day: string
+  onCalendar?: boolean | null
+  agreementReceived?: unknown
+  rentReceived?: unknown
+  depositReceived?: unknown
+  lockBoxCodeSent?: string | null
+  keyReturned?: boolean | null
+  checklistReturned?: boolean | null
+  depositOutcome?: string | null
+}
+
+export type Step = {
+  key: StepKey
+  n: number
+  title: string
+  state: StepState
+  /** For the current step: whose move it is. */
+  turn?: Turn
+  /** A few words on how the step stands, e.g. "2 of 3 in". */
+  summary?: string
+}
+
+export type Progress = {
+  /** The step to work on next, or null when the rental is closed or declined. */
+  current: StepKey | null
+  steps: Step[]
+  /** Closed or declined: the whole rental is finished. */
+  finished?: 'closed' | 'declined'
+}
+
+/** A week before the event is the time to send the lock box combination. */
+export const LOCKBOX_DAYS_BEFORE = 7
+
+const DAY = 86_400_000
+const dayNumber = (iso: string) =>
+  Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / DAY
+const shift = (day: string, n: number) =>
+  new Date((dayNumber(day) + n) * DAY).toISOString().slice(0, 10)
+
+const AFTER_REPLY = ['replied', 'held', 'confirmed', 'after', 'closed']
+const HELD = ['held', 'confirmed', 'after', 'closed']
+const CONFIRMED = ['confirmed', 'after', 'closed']
+
+export function rentalProgress(v: StepValues, today: string): Progress {
+  const status = v.status || 'new'
+  const hasDay = /^\d{4}-\d{2}-\d{2}/.test(v.day)
+  const when = (day: string) => panelDay(day, today)
+  const paperwork = [v.agreementReceived, v.rentReceived, v.depositReceived].filter(Boolean).length
+  const settled = [v.keyReturned, v.checklistReturned, v.depositOutcome].filter(Boolean).length
+  const eventPassed = hasDay && dayNumber(v.day) < dayNumber(today)
+
+  const done: Record<StepKey, boolean> = {
+    reply: AFTER_REPLY.includes(status),
+    yes: HELD.includes(status),
+    calendar: Boolean(v.onCalendar),
+    paperwork: CONFIRMED.includes(status) || paperwork === 3,
+    lockbox: Boolean(v.lockBoxCodeSent),
+    after: status === 'closed',
+  }
+  const summaries: Record<StepKey, string | undefined> = {
+    reply: done.reply ? 'Replied' : undefined,
+    yes: done.yes ? 'Date held' : undefined,
+    calendar: done.calendar ? 'On the calendar' : undefined,
+    paperwork: done.paperwork ? 'Agreement and both checks in' : `${paperwork} of 3 in`,
+    lockbox: v.lockBoxCodeSent ? `Sent ${when(v.lockBoxCodeSent.slice(0, 10))}` : undefined,
+    after:
+      status === 'closed'
+        ? 'Key, checklist and deposit done'
+        : settled
+          ? `${settled} of 3 done`
+          : hasDay
+            ? `On ${when(v.day)}`
+            : undefined,
+  }
+
+  const finished = status === 'closed' ? 'closed' : status === 'declined' ? 'declined' : undefined
+  const current = finished ? null : (STEPS.find((s) => !done[s.key])?.key ?? null)
+
+  let turn: Turn = 'you'
+  if (current === 'yes' || (current === 'paperwork' && status === 'held')) turn = 'renter'
+  if (current === 'lockbox' && hasDay) {
+    const from = shift(v.day, -LOCKBOX_DAYS_BEFORE)
+    if (dayNumber(from) > dayNumber(today)) {
+      turn = 'wait'
+      summaries.lockbox = `From ${when(from)}, a week before the event`
+    }
+  }
+  if (current === 'after' && hasDay && !eventPassed && status !== 'after') {
+    turn = 'wait'
+    summaries.after = `On ${when(v.day)}`
+  }
+  if (finished === 'declined') {
+    summaries.reply = 'Declined or withdrawn'
+  }
+
+  const at = current ? STEPS.findIndex((s) => s.key === current) : -1
+  return {
+    current,
+    finished,
+    steps: STEPS.map((s, i) => ({
+      ...s,
+      n: i + 1,
+      state:
+        finished === 'declined'
+          ? i === 0
+            ? 'done'
+            : 'later'
+          : done[s.key] || finished
+            ? 'done'
+            : i === at
+              ? 'now'
+              : 'later',
+      ...(i === at ? { turn } : {}),
+      summary: summaries[s.key],
+    })),
+  }
+}
+
+/** What the pill beside the current step says. */
+export const turnLabel: Record<Turn, string> = {
+  you: 'Your turn',
+  renter: 'Waiting for the renter',
+  wait: 'Not yet',
+}

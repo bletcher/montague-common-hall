@@ -4,7 +4,6 @@ import {
   gmailDraftLink,
   mailtoLink,
   rentalReply,
-  repliesForStage,
   type ReplyContext,
 } from '@/lib/rentalReplies'
 
@@ -29,12 +28,6 @@ const base: ReplyContext = {
 }
 
 describe('rental replies', () => {
-  it('suggests the replies that fit each stage', () => {
-    expect(repliesForStage('new')).toEqual(['available', 'taken'])
-    expect(repliesForStage('held')).toEqual(['paperwork'])
-    expect(repliesForStage('closed')).toEqual([])
-  })
-
   it('date available: price, agreement link and where to mail the checks', () => {
     const { subject, body } = rentalReply('available', base)
     expect(subject).toContain('available')

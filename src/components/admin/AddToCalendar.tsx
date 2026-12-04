@@ -1,19 +1,18 @@
 'use client'
 
-import { useAuth, useField, useFormFields } from '@payloadcms/ui'
+import { useField, useFormFields } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
 import { googleCalendarLink } from '@/lib/calendarLink'
-import type { SiteSetting, User } from '@/payload-types'
+import type { SiteSetting } from '@/payload-types'
 
-const muted = { color: 'var(--theme-elevation-500)', fontSize: '0.85em' } as const
+import { useCanSchedule } from './RentalReplies'
 
 /**
- * Opens Google Calendar with the rental already filled in, and ticks "On the Google Calendar"
- * (kept with Save). Shown once the date is held.
+ * Opens Google Calendar with the rental already filled in, and ticks "Added to the Google
+ * Calendar" (kept with Save). Shown in the rental's calendar step once the date is held.
  */
-export function AddToCalendar() {
-  const { user } = useAuth<User>()
+export function CalendarButton() {
   const v = useFormFields(([fields]) => {
     const get = (path: string) => fields[path]?.value as unknown
     return {
@@ -33,7 +32,7 @@ export function AddToCalendar() {
   const [clicked, setClicked] = useState(false)
   // The Google account that owns the hall calendar (Site settings → Calendar ID).
   const [calendarId, setCalendarId] = useState<string | null>(null)
-  const canAdd = Boolean(user?.roleAdmin || user?.roleScheduler)
+  const canAdd = useCanSchedule()
   useEffect(() => {
     if (!canAdd) return
     let active = true
@@ -47,11 +46,10 @@ export function AddToCalendar() {
   }, [canAdd])
 
   if (!canAdd) return null
-  if (!v.day || !['held', 'confirmed'].includes(v.status)) {
-    if (!['new', 'replied'].includes(v.status)) return null
+  if (!v.day || !['held', 'confirmed', 'after'].includes(v.status)) {
     return (
-      <p style={{ ...muted, margin: '0 0 calc(var(--base) * 1.5)' }}>
-        An <strong>Add to Google Calendar</strong> button appears here once the stage is Date held.
+      <p className="rs-text">
+        The <strong>Add to Google Calendar</strong> button appears here once the date is held.
       </p>
     )
   }
@@ -61,32 +59,32 @@ export function AddToCalendar() {
   const href = googleCalendarLink({ ...v, ...times, held: v.status === 'held' }, calendarId)
   const account = calendarId?.includes('@') ? calendarId : 'the hall’s account'
   return (
-    <div style={{ marginBottom: 'calc(var(--base) * 1.5)' }}>
-      <a
-        className={`btn btn--size-small ${onCalendar.value ? 'btn--style-secondary' : 'btn--style-primary'}`}
-        style={{ margin: 0 }}
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        onClick={() => {
-          onCalendar.setValue(true)
-          setClicked(true)
-        }}
-      >
-        {onCalendar.value ? 'Add to Google Calendar again' : 'Add to Google Calendar'}
-      </a>
-      <p style={{ ...muted, margin: '6px 0 0' }}>
+    <div className="rs-actions">
+      <div className="rs-buttons">
+        <a
+          className={`btn btn--size-small ${onCalendar.value ? 'btn--style-secondary' : 'btn--style-primary'}`}
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => {
+            onCalendar.setValue(true)
+            setClicked(true)
+          }}
+        >
+          {onCalendar.value ? 'Add to Google Calendar again' : 'Add to Google Calendar'}
+        </a>
+      </div>
+      <p className="rs-muted">
         {clicked ? (
           <>
             In Google Calendar, check the account at the top right is <strong>{account}</strong>,
-            then click <strong>Save</strong> there. Then click Save here to keep the tick.
+            then click <strong>Save</strong> there. Then save the rental here.
           </>
         ) : (
           <>
             Opens the hall’s Google Calendar as {account} (sign in to it if asked).{' '}
             <strong>Nothing is added until you click Save in Google Calendar.</strong>
-            {v.status === 'held' &&
-              ' It goes in as a hold: remove “(hold)” from the title once it’s confirmed.'}
+            {v.status === 'held' && ' It goes in as a hold, with “(hold)” at the end of the title.'}
           </>
         )}
       </p>

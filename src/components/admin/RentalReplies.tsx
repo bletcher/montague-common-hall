@@ -7,15 +7,12 @@ import { eventTypes } from '@/lib/options'
 import {
   gmailDraftLink,
   rentalReply,
-  repliesForStage,
   replyLabels,
   type ReplyContext,
   type ReplyKey,
 } from '@/lib/rentalReplies'
 import type { Rental, SiteSetting, User } from '@/payload-types'
 
-const ALL: ReplyKey[] = ['available', 'taken', 'paperwork', 'before', 'thanks']
-const muted = { color: 'var(--theme-elevation-500)', fontSize: '0.85em' } as const
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
 
 type Lookups = {
@@ -27,39 +24,57 @@ type Lookups = {
   docs: ReplyContext['docs']
 }
 
-async function loadLookups(): Promise<Lookups> {
-  const get = (path: string) =>
-    fetch(`/api/globals/${path}`, { credentials: 'include' }).then((r) => r.json())
-  const [settings, rentals] = (await Promise.all([
-    get('site-settings?depth=0'),
-    get('rentals?depth=1'),
-  ])) as [SiteSetting, Rental]
-  const doc = (pattern: RegExp) => {
-    const d = rentals.documents?.find((x) => pattern.test(x.label))
-    return d && typeof d.file === 'object' ? (d.file.url ?? undefined) : undefined
-  }
-  return {
-    siteUrl: window.location.origin,
-    hallEmail: settings.email,
-    mailingAddress: settings.mailingAddress,
-    lockBoxCode: settings.lockBoxCode,
-    docs: {
-      agreement: doc(/agreement/i),
-      checklist: doc(/checklist/i),
-      heating: doc(/heating/i),
-      cooling: doc(/cooling/i),
-    },
-  }
+/** Loaded once per page, however many steps show replies. */
+let lookupsOnce: Promise<Lookups> | null = null
+
+function loadLookups(): Promise<Lookups> {
+  const get = <T,>(path: string): Promise<T> =>
+    fetch(`/api/globals/${path}`, { credentials: 'include' }).then((r) => {
+      if (!r.ok) throw new Error(String(r.status))
+      return r.json()
+    })
+  lookupsOnce ??= Promise.all([
+    get<SiteSetting>('site-settings?depth=0'),
+    get<Rental>('rentals?depth=1'),
+  ]).then(([settings, rentals]) => {
+    const doc = (pattern: RegExp) => {
+      const d = rentals.documents?.find((x) => pattern.test(x.label))
+      return d && typeof d.file === 'object' ? (d.file.url ?? undefined) : undefined
+    }
+    return {
+      siteUrl: window.location.origin,
+      hallEmail: settings.email,
+      mailingAddress: settings.mailingAddress,
+      lockBoxCode: settings.lockBoxCode,
+      docs: {
+        agreement: doc(/agreement/i),
+        checklist: doc(/checklist/i),
+        heating: doc(/heating/i),
+        cooling: doc(/cooling/i),
+      },
+    }
+  })
+  lookupsOnce.catch(() => {
+    lookupsOnce = null
+  })
+  return lookupsOnce
+}
+
+/** Schedulers and admins write to renters and move rentals along. */
+export const useCanSchedule = () => {
+  const { user } = useAuth<User>()
+  return Boolean(user?.roleAdmin || user?.roleScheduler)
 }
 
 /**
- * Ready-written replies to the renter, in the rental record's sidebar. "Draft in Gmail" opens the
- * reply as a new message from the hall's info@ account in Gmail, to edit and send there; "Copy"
- * puts it on the clipboard instead. Using a reply also fills in the record (stage, lock box
- * combination sent), to be kept with Save.
+ * Ready-written replies to the renter, shown in the step they belong to. "Draft in Gmail" opens
+ * the reply as a new message from the hall's info@ account in Gmail, to edit and send there;
+ * "Copy" puts it on the clipboard instead. Using a reply also fills in the record (stage, lock
+ * box combination sent), to be kept with Save.
  */
-export function RentalReplies() {
+export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string }) {
   const { user } = useAuth<User>()
+  const canReply = useCanSchedule()
   const modified = useFormModified()
   const v = useFormFields(([fields]) => {
     const get = (path: string) => fields[path]?.value as unknown
@@ -89,9 +104,7 @@ export function RentalReplies() {
   const codeSent = useField<string>({ path: 'lockBoxCodeSent' })
   const [lookups, setLookups] = useState<Lookups | null>(null)
   const [note, setNote] = useState('')
-  const [showAll, setShowAll] = useState(false)
 
-  const canReply = Boolean(user?.roleAdmin || user?.roleScheduler)
   useEffect(() => {
     if (!canReply) return
     let active = true
@@ -104,11 +117,8 @@ export function RentalReplies() {
     }
   }, [canReply])
 
-  if (!canReply) return null
-  if (!v.email || !v.day) return null
-  if (!lookups) {
-    return <p style={muted}>{note || 'Loading the replies…'}</p>
-  }
+  if (!canReply || !v.email || !v.day) return null
+  if (!lookups) return <p className="rs-muted">{note || 'Loading the replies…'}</p>
 
   const context: ReplyContext = {
     ...v,
@@ -120,100 +130,70 @@ export function RentalReplies() {
     signer: user?.name,
   }
 
-  const suggested = repliesForStage(v.status)
-  const shown = showAll ? ALL : suggested
-
   /** What sending a reply records on the rental (kept when the scheduler saves). */
   const record = (key: ReplyKey) => {
     if (key === 'available' && v.status === 'new') {
       status.setValue('replied')
-      setNote('Stage set to Replied. Click Save to keep it.')
+      setNote('Marked as replied.')
     } else if (key === 'taken' && ['new', 'replied'].includes(v.status)) {
       status.setValue('declined')
-      setNote('Stage set to Declined. Click Save to keep it.')
+      setNote('Marked as declined.')
     } else if (key === 'before' && !codeSent.value) {
       codeSent.setValue(`${today()}T12:00:00.000Z`)
-      setNote('Lock box combination marked as sent today. Click Save to keep it.')
+      setNote('Lock box combination marked as sent today.')
     }
   }
 
   return (
-    <div style={{ marginBottom: 'calc(var(--base) * 1.5)' }}>
-      <div style={{ fontWeight: 600, marginBottom: 4 }}>Reply to the renter</div>
-      {modified && (
-        <p style={{ ...muted, color: 'var(--theme-warning-800)' }}>
-          You have unsaved changes. Save first if the reply should include them.
-        </p>
-      )}
-      <p style={{ ...muted, margin: '0 0 6px' }}>
-        “Draft in Gmail” asks Google for the {lookups.hallEmail} account (sign in to it if asked),
-        then opens the reply ready to edit.{' '}
-        <strong>Check the From line shows {lookups.hallEmail} before you send.</strong>
-      </p>
-      {shown.length === 0 && <p style={muted}>No reply is due at this stage.</p>}
-      {shown.map((key) => {
+    <div className="rs-replies">
+      {intro && <p className="rs-text">{intro}</p>}
+      {keys.map((key, i) => {
         const reply = rentalReply(key, context)
         const needsCode = key === 'before' && !lookups.lockBoxCode
         return (
-          <div
-            key={key}
-            style={{ padding: '6px 0', borderTop: '1px solid var(--theme-elevation-100)' }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <span style={{ flex: 1, minWidth: 120 }}>{replyLabels[key]}</span>
-              <a
-                className="btn btn--style-primary btn--size-small"
-                style={{
-                  margin: 0,
-                  pointerEvents: needsCode ? 'none' : undefined,
-                  opacity: needsCode ? 0.5 : 1,
-                }}
-                href={gmailDraftLink(lookups.hallEmail, v.email, reply)}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => record(key)}
-                aria-disabled={needsCode}
-                title={`Opens a draft from ${lookups.hallEmail} in Gmail, to edit and send`}
-              >
-                Draft in Gmail
-              </a>
-              <button
-                type="button"
-                className="btn btn--style-secondary btn--size-small"
-                style={{ margin: 0, opacity: needsCode ? 0.5 : 1 }}
-                disabled={needsCode}
-                onClick={async () => {
-                  await navigator.clipboard.writeText(`${reply.subject}\n\n${reply.body}`)
-                  record(key)
-                  setNote((n) => `${n ? `${n} ` : ''}Copied. Paste it into an email to ${v.email}.`)
-                }}
-              >
-                Copy
-              </button>
-            </div>
+          <div key={key} className="rs-reply">
+            <span className="rs-reply-name">{replyLabels[key]}</span>
+            <a
+              className={`btn btn--size-small ${i === 0 ? 'btn--style-primary' : 'btn--style-secondary'}`}
+              href={needsCode ? undefined : gmailDraftLink(lookups.hallEmail, v.email, reply)}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => record(key)}
+              aria-disabled={needsCode}
+              title={`Opens a draft from ${lookups.hallEmail} in Gmail, to edit and send`}
+            >
+              Draft in Gmail
+            </a>
+            <button
+              type="button"
+              className="btn btn--style-secondary btn--size-small"
+              disabled={needsCode}
+              onClick={async () => {
+                await navigator.clipboard.writeText(`${reply.subject}\n\n${reply.body}`)
+                record(key)
+                setNote((n) => `${n ? `${n} ` : ''}Copied. Paste it into an email to ${v.email}.`)
+              }}
+            >
+              Copy
+            </button>
             {needsCode && (
-              <p style={{ ...muted, margin: '4px 0 0' }}>
+              <p className="rs-muted rs-reply-note">
                 Add the lock box combination under Site settings → Rentals first.
               </p>
             )}
           </div>
         )
       })}
-      <button
-        type="button"
-        onClick={() => setShowAll((s) => !s)}
-        style={{
-          ...muted,
-          background: 'none',
-          border: 0,
-          padding: 0,
-          cursor: 'pointer',
-          textDecoration: 'underline',
-        }}
-      >
-        {showAll ? 'Show only the replies for this stage' : 'Show all replies'}
-      </button>
-      {note && <p style={{ ...muted, marginTop: 6 }}>{note}</p>}
+      <p className="rs-muted">
+        Gmail opens as {lookups.hallEmail} (sign in to it if asked).{' '}
+        <strong>Check the From line shows {lookups.hallEmail} before you send.</strong>
+        {modified && ' You have unsaved changes: save first if the reply should include them.'}
+      </p>
+      {note && (
+        <p className="rs-note" role="status">
+          {note}
+        </p>
+      )}
     </div>
   )
 }

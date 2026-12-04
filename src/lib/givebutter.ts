@@ -17,7 +17,6 @@ export function contactBody(email: string, name?: string | null) {
   return {
     ...splitName(name),
     primary_email: email,
-    emails: [email],
     email_subscription: true,
     tags: [SIGNUP_TAG],
   }

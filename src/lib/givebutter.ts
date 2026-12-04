@@ -42,18 +42,39 @@ export async function addToGivebutter(
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        'User-Agent': 'MontagueCommonHall-website/1.0',
       },
       body: JSON.stringify(contactBody(email, name)),
       signal: AbortSignal.timeout(8000),
     })
     if (!res.ok) {
-      // The status only: the body can echo the person's details back.
-      console.error(`Givebutter did not add a contact (HTTP ${res.status})`)
+      console.error(`Givebutter did not add a contact: ${await failureReason(res)}`)
       return false
     }
     return true
   } catch (error) {
-    console.error('Givebutter could not be reached', error instanceof Error ? error.name : '')
+    console.error(
+      'Givebutter could not be reached:',
+      error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+    )
     return false
   }
+}
+
+/**
+ * Why Givebutter said no, for the Worker log: the status, its message, and the names of the
+ * fields it objected to. Never the values, which are the person's details.
+ */
+export async function failureReason(res: Response): Promise<string> {
+  let detail = ''
+  try {
+    const body = (await res.json()) as { message?: unknown; errors?: unknown }
+    if (typeof body.message === 'string') detail = body.message.slice(0, 200)
+    if (body.errors && typeof body.errors === 'object') {
+      detail += ` (fields: ${Object.keys(body.errors).join(', ')})`
+    }
+  } catch {
+    detail = 'no JSON body'
+  }
+  return `HTTP ${res.status} ${detail}`.trim()
 }

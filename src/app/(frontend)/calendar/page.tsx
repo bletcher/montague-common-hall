@@ -39,6 +39,13 @@ function parseMonth(value?: string) {
   return m >= 1 && m <= 12 && y > 2000 && y < 2100 ? { y, m } : thisMonth()
 }
 
+/**
+ * Where an event's entry in the list below the grid is, so clicking it in the grid jumps there.
+ * (No links out to Google: its event page opens in whatever Google account the visitor is
+ * signed into, which confused even the board.)
+ */
+const eventAnchor = (e: HallEvent) => `event-${e.id.replace(/[^\w-]/g, '-')}`
+
 const pad = (n: number) => String(n).padStart(2, '0')
 const monthParam = (y: number, m: number) => {
   const d = new Date(Date.UTC(y, m - 1, 1))
@@ -132,10 +139,10 @@ export default async function CalendarPage({ searchParams }: Props) {
                       <>
                         <span className="cal-day">{Number(key.slice(8))}</span>
                         {byDay.get(key)?.map((e) => (
-                          <span key={e.id} className="cal-event">
+                          <a key={e.id} className="cal-event" href={`#${eventAnchor(e)}`}>
                             <span className="cal-event-time">{e.allDay ? '' : formatTimeRange(e).split(' – ')[0]}</span>{' '}
                             {e.title}
-                          </span>
+                          </a>
                         ))}
                       </>
                     )}
@@ -154,11 +161,9 @@ export default async function CalendarPage({ searchParams }: Props) {
               <h3>{formatDay(byDay.get(key)![0].start)}</h3>
               <ul>
                 {byDay.get(key)!.map((e) => (
-                  <li key={e.id}>
+                  <li key={e.id} id={eventAnchor(e)}>
                     <span className="event-time">{formatTimeRange(e)}</span>
-                    <span className="event-title">
-                      {e.googleLink ? <a href={e.googleLink}>{e.title}</a> : e.title}
-                    </span>
+                    <span className="event-title">{e.title}</span>
                     {hallInUseText(e) && (
                       <span className="event-inuse">Hall in use {hallInUseText(e)}</span>
                     )}

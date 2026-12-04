@@ -21,6 +21,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { NotShown as NotShown_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { RentalOverview as RentalOverview_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { RentalSection as RentalSection_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { LogOutButton as LogOutButton_f63b70984b6a90dd18bb3729f851cb6b } from '../../../components/admin/LogOutButton'
@@ -57,6 +58,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/RentalSteps#NotShown": NotShown_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/RentalSteps#RentalOverview": RentalOverview_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/RentalSteps#RentalSection": RentalSection_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/LogOutButton#LogOutButton": LogOutButton_f63b70984b6a90dd18bb3729f851cb6b,

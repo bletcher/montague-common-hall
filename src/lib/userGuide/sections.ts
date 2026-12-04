@@ -95,6 +95,7 @@ To give a task an owner, a due date or notes, or to see finished tasks, open **B
 
 - **The booking at a glance**: the date, the hall and event times, the kind of event, what the renter asked for, and the rent and deposit.
 - **Six numbered steps**, like the steps of the Rent the Hall form. The step the rental has reached is open and shaded, with its number filled in. Finished steps have a tick and fold away to one line. Click any step to open or close it.
+- **Board notes**, for anything the board should know. Any board member can add them, and renters never see them.
 - **Details**, at the bottom: everything the renter sent, and the agreed date, times and rent, to change if you need to.
 
 The steps are:
@@ -114,11 +115,14 @@ Beside the current step, a label says whose move it is:
 
 The buttons in the steps fill in the rental for you. When they do, a **Save** button appears in the step: click it to keep the change, and the rental moves on to the next step by itself.
 
-### The right-hand column
+### Who handles each step
 
-- **Stage** records where the rental is: New, Replied, Date held, Confirmed, After the event, Closed, or Declined or withdrawn. The buttons in the steps set it, and it moves on by itself as the paperwork, the event and the deposit are done. Change it by hand only to correct a mistake, or to take up a declined rental again.
-- **Handled by** fills itself in with the first scheduler who moves a request on from New.
-- **Board notes** are for anything the board should know. Any board member can add them, and renters never see them.
+Each step has a small **Handled by** choice at the right of its heading, so different schedulers can take different steps. Whoever does a step is filled in by itself (for example, the scheduler who sends the Date available reply), unless someone was already chosen. You can also choose someone ahead of time, such as whoever will send the lock box email. On the dashboard, each rental shows who's handling its current step.
+
+### Changing your mind
+
+- **The renter withdrew, or we said no**: click that link under the booking, then **Save**. The page then says **Declined or withdrawn**, with a **Take it up again** link if things change.
+- **Pressed a button by mistake?** A finished step 1 or 2 has a link to move the rental back to it. The paperwork and after-the-event steps follow their boxes, so clearing a date or unticking a box moves the rental back by itself.
 
 Each scheduler gets an email when a new request arrives (if no one is ticked as a scheduler, it goes to the site's notification address). The renter gets an email copy of what they sent.`,
   },
@@ -194,7 +198,7 @@ The treasurer can fill these in too.`,
 
 1. Open step 5 and click **Draft in Gmail** next to **Before your event**. The email gives the lock box combination, the heating instructions in winter (or the cooling instructions in summer), the renter checklist, and where to leave the checklist afterwards: the mailbox at 17 Main Street.
 2. Check the From line shows info@, and send it.
-3. Using the reply fills in **Lock box combination sent** with today's date. Click **Save** on the rental, and **Sent by** fills in with your name.
+3. Using the reply fills in **Lock box combination sent** with today's date. Click **Save** on the rental, and the step's **Handled by** fills in with your name if no one was chosen.
 
 If you haven't yet, also open the event in Google Calendar and delete "(hold)" from its title, now the rental is confirmed. The step reminds you.
 

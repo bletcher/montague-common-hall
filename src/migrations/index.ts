@@ -17,6 +17,8 @@ import * as migration_20261203_174807_rental_record from './20261203_174807_rent
 import * as migration_20261203_192051_calendar_check from './20261203_192051_calendar_check'
 import * as migration_20261203_203807_event_times from './20261203_203807_event_times'
 import * as migration_20261203_210938_full_day from './20261203_210938_full_day'
+import * as migration_20261204_031019_user_guide from './20261204_031019_user_guide'
+import * as migration_20261204_031100_user_guide_content from './20261204_031100_user_guide_content'
 
 export const migrations = [
   {
@@ -113,5 +115,15 @@ export const migrations = [
     up: migration_20261203_210938_full_day.up,
     down: migration_20261203_210938_full_day.down,
     name: '20261203_210938_full_day',
+  },
+  {
+    up: migration_20261204_031019_user_guide.up,
+    down: migration_20261204_031019_user_guide.down,
+    name: '20261204_031019_user_guide',
+  },
+  {
+    up: migration_20261204_031100_user_guide_content.up,
+    down: migration_20261204_031100_user_guide_content.down,
+    name: '20261204_031100_user_guide_content',
   },
 ]

@@ -24,6 +24,9 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { AddToCalendar as AddToCalendar_009e51c074d11de7a7ef65289f70dc37 } from '../../../components/admin/AddToCalendar'
 import { RentalReplies as RentalReplies_f6183fd1739a06ceda08499ff1bd858f } from '../../../components/admin/RentalReplies'
 import { LogOutButton as LogOutButton_f63b70984b6a90dd18bb3729f851cb6b } from '../../../components/admin/LogOutButton'
+import { UserGuideReader as UserGuideReader_77d7e2e081c885e77d67fe12b549fc42 } from '../../../components/admin/UserGuide'
+import { GuideRowLabel as GuideRowLabel_77d7e2e081c885e77d67fe12b549fc42 } from '../../../components/admin/UserGuide'
+import { GuideLink as GuideLink_4fb90ed0d5c4361867afc6db806c9cc4 } from '../../../components/admin/GuideLink'
 import { RentalsPanel as RentalsPanel_cdbeba1277d00c16f23043d9817249b9 } from '../../../components/admin/RentalsPanel'
 import { TodoDashboard as TodoDashboard_a0457c45b33277d593af0f71e2e2eb69 } from '../../../components/admin/TodoDashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -57,6 +60,9 @@ export const importMap = {
   "/components/admin/AddToCalendar#AddToCalendar": AddToCalendar_009e51c074d11de7a7ef65289f70dc37,
   "/components/admin/RentalReplies#RentalReplies": RentalReplies_f6183fd1739a06ceda08499ff1bd858f,
   "/components/admin/LogOutButton#LogOutButton": LogOutButton_f63b70984b6a90dd18bb3729f851cb6b,
+  "/components/admin/UserGuide#UserGuideReader": UserGuideReader_77d7e2e081c885e77d67fe12b549fc42,
+  "/components/admin/UserGuide#GuideRowLabel": GuideRowLabel_77d7e2e081c885e77d67fe12b549fc42,
+  "/components/admin/GuideLink#GuideLink": GuideLink_4fb90ed0d5c4361867afc6db806c9cc4,
   "/components/admin/RentalsPanel#RentalsPanel": RentalsPanel_cdbeba1277d00c16f23043d9817249b9,
   "/components/admin/TodoDashboard#TodoDashboard": TodoDashboard_a0457c45b33277d593af0f71e2e2eb69,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,

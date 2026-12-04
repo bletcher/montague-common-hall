@@ -23,7 +23,7 @@ const roles = [
     name: 'roleTreasurer',
     label: 'Treasurer',
     description:
-      'Rental money: will record rent and deposit checks and see the income summary once rental records are built. For now, the same as no role.',
+      'Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.',
   },
 ] as const
 

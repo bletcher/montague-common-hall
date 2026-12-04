@@ -67,6 +67,30 @@ calendar, donation button, news list, or form below it. The pages listed in
 links to them. New pages the board creates appear at `/<slug>` but aren't added to the menu
 automatically — the menu is in `src/components/Header.tsx`.
 
+## The User's guide
+
+The board's guide is the **Board → User's guide** global (`src/globals/UserGuide.ts`). Its Read
+tab lays the sections out with contents, a search box and role filters
+(`src/components/admin/UserGuide.tsx`). Editors and admins change it on the other tab, and
+every save is kept under Versions.
+
+The database copy is the guide. `src/lib/userGuide/sections.ts` is only the first edition,
+which migration `20261204_031100_user_guide_content` loaded. **When a change alters what board
+members see or do, update the guide in the same PR.**
+
+1. Write the new or changed sections in markdown, keeping each section's `key`. Use headings,
+   lists, bold and links. Indent nested bullets by 4 spaces, and only under a bullet: bullets
+   under a numbered step come out as a separate list. Don't use tables.
+2. Add a migration that calls `updateGuideSections(payload, [...], req)` from
+   `src/lib/userGuide/update.ts`. A section with an existing key is replaced; a new key is
+   inserted after the section named in `after`, or at the end. The board's own sections and
+   order are left alone.
+3. Because replacing a section overwrites any rewording the board made to it, check its live
+   text in the admin first and fold their changes in.
+
+Also update `sections.ts` with the same text, so that a fresh database starts with the current
+guide.
+
 ## Checks before merging
 
 CI runs on every pull request: type check, lint, the migration check, and a full Worker build.

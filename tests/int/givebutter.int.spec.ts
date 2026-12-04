@@ -33,6 +33,8 @@ describe('givebutter', () => {
       email_subscription: true,
       tags: ['Website signup'],
     })
+    // Givebutter refuses "emails" as a list of plain strings (HTTP 422), so only primary_email.
+    expect(JSON.parse(init.body)).not.toHaveProperty('emails')
   })
 
   it('reports failure without throwing', async () => {

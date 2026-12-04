@@ -244,7 +244,7 @@ export interface News {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Every rental, from the request on the Rent the Hall page to the deposit. Schedulers move each one through its stages; the treasurer can record checks; any board member can add notes.
+ * Every rental, from the request on the Rent the Hall page to the deposit. Schedulers take each one through its steps; the treasurer can record checks; any board member can add notes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rental-inquiries".
@@ -252,7 +252,7 @@ export interface News {
 export interface RentalInquiry {
   id: number;
   /**
-   * Moves to Confirmed by itself when the agreement and both checks are in, and to Closed when the key, checklist and deposit are done.
+   * Set by the buttons in the steps, and moves on by itself as the paperwork, the event and the deposit are done. Change it here only to correct a mistake, or to take up a declined rental again.
    */
   status: 'new' | 'replied' | 'held' | 'confirmed' | 'after' | 'closed' | 'declined';
   /**
@@ -260,17 +260,31 @@ export interface RentalInquiry {
    */
   handledBy?: (number | null) | User;
   /**
-   * A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button above does that, and ticks this for you.
-   */
-  onCalendar?: boolean | null;
-  /**
-   * Checked when the request arrives and whenever its date or times change.
-   */
-  calendarCheck?: string | null;
-  /**
    * Only board members see these notes.
    */
   boardNotes?: string | null;
+  calendarCheck?: string | null;
+  /**
+   * A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button does that, and ticks this for you.
+   */
+  onCalendar?: boolean | null;
+  agreementReceived?: string | null;
+  rentReceived?: string | null;
+  rentCheckNumber?: string | null;
+  rentAmountReceived?: number | null;
+  depositReceived?: string | null;
+  depositCheckNumber?: string | null;
+  lockBoxCodeSent?: string | null;
+  lockBoxCodeSentBy?: (number | null) | User;
+  keyReturned?: boolean | null;
+  checklistReturned?: boolean | null;
+  /**
+   * Anything broken, left behind or not cleaned.
+   */
+  hallCondition?: string | null;
+  depositOutcome?: ('shredded' | 'returned' | 'part-kept' | 'kept') | null;
+  depositKept?: number | null;
+  depositNote?: string | null;
   name: string;
   organization?: string | null;
   email: string;
@@ -318,23 +332,6 @@ export interface RentalInquiry {
   priceByHand?: boolean | null;
   agreedRent?: number | null;
   priceReason?: string | null;
-  agreementReceived?: string | null;
-  rentReceived?: string | null;
-  rentCheckNumber?: string | null;
-  rentAmountReceived?: number | null;
-  depositReceived?: string | null;
-  depositCheckNumber?: string | null;
-  lockBoxCodeSent?: string | null;
-  lockBoxCodeSentBy?: (number | null) | User;
-  keyReturned?: boolean | null;
-  checklistReturned?: boolean | null;
-  /**
-   * Anything broken, left behind or not cleaned.
-   */
-  hallCondition?: string | null;
-  depositOutcome?: ('shredded' | 'returned' | 'part-kept' | 'kept') | null;
-  depositKept?: number | null;
-  depositNote?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -586,9 +583,23 @@ export interface MediaSelect<T extends boolean = true> {
 export interface RentalInquiriesSelect<T extends boolean = true> {
   status?: T;
   handledBy?: T;
-  onCalendar?: T;
-  calendarCheck?: T;
   boardNotes?: T;
+  calendarCheck?: T;
+  onCalendar?: T;
+  agreementReceived?: T;
+  rentReceived?: T;
+  rentCheckNumber?: T;
+  rentAmountReceived?: T;
+  depositReceived?: T;
+  depositCheckNumber?: T;
+  lockBoxCodeSent?: T;
+  lockBoxCodeSentBy?: T;
+  keyReturned?: T;
+  checklistReturned?: T;
+  hallCondition?: T;
+  depositOutcome?: T;
+  depositKept?: T;
+  depositNote?: T;
   name?: T;
   organization?: T;
   email?: T;
@@ -618,20 +629,6 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   priceByHand?: T;
   agreedRent?: T;
   priceReason?: T;
-  agreementReceived?: T;
-  rentReceived?: T;
-  rentCheckNumber?: T;
-  rentAmountReceived?: T;
-  depositReceived?: T;
-  depositCheckNumber?: T;
-  lockBoxCodeSent?: T;
-  lockBoxCodeSentBy?: T;
-  keyReturned?: T;
-  checklistReturned?: T;
-  hallCondition?: T;
-  depositOutcome?: T;
-  depositKept?: T;
-  depositNote?: T;
   updatedAt?: T;
   createdAt?: T;
 }

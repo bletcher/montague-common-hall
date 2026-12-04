@@ -46,16 +46,6 @@ export const replyLabels: Record<ReplyKey, string> = {
   thanks: 'Thank you',
 }
 
-/** Which replies suit each stage, most likely first. */
-const byStage: Record<string, ReplyKey[]> = {
-  new: ['available', 'taken'],
-  replied: ['available', 'taken'],
-  held: ['paperwork'],
-  confirmed: ['before'],
-  after: ['thanks'],
-}
-export const repliesForStage = (stage: string): ReplyKey[] => byStage[stage] ?? []
-
 const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
 const link = (siteUrl: string, path?: string) =>
   path ? (/^https?:/.test(path) ? path : `${siteUrl.replace(/\/$/, '')}${path}`) : ''

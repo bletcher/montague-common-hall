@@ -4,6 +4,7 @@ import { isAdmin, isLoggedIn, isSchedulerField, isSchedulerOrTreasurerField } fr
 import { eventTypes, spaces } from '../lib/options'
 import { CHECK_FAILED, checkCalendar } from '../lib/calendarCheck'
 import { rentalPrice } from '../lib/rentalPrice'
+import type { StepKey } from '../lib/rentalSteps'
 import type { RentalInquiry } from '../payload-types'
 
 /** Restrict who can change these fields; any board member can still read them and add notes. */
@@ -15,6 +16,41 @@ const editableBy = (access: FieldAccess, fields: Field[]): Field[] =>
   )
 
 const dayOnly = { date: { pickerAppearance: 'dayOnly' as const, displayFormat: 'EEE d MMM yyyy' } }
+
+const SECTION = '/components/admin/RentalSteps#RentalSection'
+
+/** A numbered step of the rental, drawn like the steps of the Rent the Hall form. */
+const step = (key: StepKey, label: string, fields: Field[]): Field => ({
+  type: 'collapsible',
+  label,
+  fields,
+  admin: { components: { Field: { path: SECTION, clientProps: { step: key } } } },
+})
+
+/** A step that is all instructions and buttons, with no fields of its own. */
+const stepWithoutFields = (key: StepKey): Field => ({
+  name: `${key}Step`,
+  type: 'ui',
+  admin: { components: { Field: { path: SECTION, clientProps: { step: key } } } },
+})
+
+/** A folded section of Details, below the steps. */
+const details = (
+  id: string,
+  label: string,
+  fields: Field[],
+  options: { first?: boolean; description?: string } = {},
+): Field => ({
+  type: 'collapsible',
+  label,
+  fields,
+  admin: {
+    description: options.description,
+    components: {
+      Field: { path: SECTION, clientProps: { details: id, first: options.first } },
+    },
+  },
+})
 
 export const rentalStages = [
   { label: 'New', value: 'new' },
@@ -116,7 +152,7 @@ export const RentalInquiries: CollectionConfig = {
     defaultColumns: ['name', 'eventType', 'bookedDate', 'status', 'handledBy'],
     group: 'Inbox',
     description:
-      'Every rental, from the request on the Rent the Hall page to the deposit. Schedulers move each one through its stages; the treasurer can record checks; any board member can add notes.',
+      'Every rental, from the request on the Rent the Hall page to the deposit. Schedulers take each one through its steps; the treasurer can record checks; any board member can add notes.',
   },
   defaultSort: '-createdAt',
   access: {
@@ -139,7 +175,7 @@ export const RentalInquiries: CollectionConfig = {
         admin: {
           position: 'sidebar',
           description:
-            'Moves to Confirmed by itself when the agreement and both checks are in, and to Closed when the key, checklist and deposit are done.',
+            'Set by the buttons in the steps, and moves on by itself as the paperwork, the event and the deposit are done. Change it here only to correct a mistake, or to take up a declined rental again.',
         },
       },
       {
@@ -154,319 +190,309 @@ export const RentalInquiries: CollectionConfig = {
       },
     ]),
     {
-      name: 'calendarButton',
-      type: 'ui',
-      admin: {
-        position: 'sidebar',
-        components: { Field: '/components/admin/AddToCalendar#AddToCalendar' },
-      },
-    },
-    ...editableBy(isSchedulerField, [
-      {
-        name: 'onCalendar',
-        label: 'Added to the Google Calendar',
-        type: 'checkbox',
-        admin: {
-          position: 'sidebar',
-          description:
-            'A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button above does that, and ticks this for you.',
-        },
-      },
-    ]),
-    {
-      name: 'calendarCheck',
-      label: 'Hall calendar that day',
-      type: 'textarea',
-      // Written only by the check itself (collection hooks run after field access).
-      access: { create: () => false, update: () => false },
-      admin: {
-        position: 'sidebar',
-        readOnly: true,
-        description: 'Checked when the request arrives and whenever its date or times change.',
-      },
-    },
-    {
-      name: 'replies',
-      type: 'ui',
-      admin: {
-        position: 'sidebar',
-        components: { Field: '/components/admin/RentalReplies#RentalReplies' },
-      },
-    },
-    {
       name: 'boardNotes',
       type: 'textarea',
       admin: { position: 'sidebar', description: 'Only board members see these notes.' },
     },
     {
-      type: 'tabs',
-      tabs: [
+      name: 'calendarCheck',
+      label: 'Hall calendar that day',
+      type: 'textarea',
+      // Written only by the check itself (collection hooks run after field access), and shown
+      // in words in the first step.
+      access: { create: () => false, update: () => false },
+      admin: { hidden: true, readOnly: true },
+    },
+    {
+      name: 'overview',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/RentalSteps#RentalOverview' } },
+    },
+    stepWithoutFields('reply'),
+    stepWithoutFields('yes'),
+    step('calendar', 'Put the hold on the calendar', [
+      ...editableBy(isSchedulerField, [
         {
-          label: 'Request',
-          description: 'What the renter sent from the website.',
-          fields: editableBy(isSchedulerField, [
-            {
-              type: 'row',
-              fields: [
-                { name: 'name', type: 'text', required: true },
-                { name: 'organization', type: 'text' },
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                { name: 'email', type: 'email', required: true },
-                { name: 'phone', type: 'text' },
-              ],
-            },
-            { name: 'eventType', type: 'select', required: true, options: eventTypes },
-            { name: 'isPublic', label: 'Open to the public', type: 'checkbox' },
-            {
-              type: 'row',
-              fields: [
-                { name: 'preferredDate', type: 'date', required: true, admin: dayOnly },
-                {
-                  name: 'alternateDate',
-                  type: 'date',
-                  // The form no longer asks for one; kept for older requests.
-                  admin: { ...dayOnly, condition: (data) => Boolean(data?.alternateDate) },
-                },
-              ],
-            },
-            {
-              name: 'fullDay',
-              label: 'Full day (the full-day rate, no times needed)',
-              type: 'checkbox',
-            },
-            {
-              type: 'row',
-              fields: [
-                { name: 'startTime', label: 'Arrive (setup)', type: 'text' },
-                { name: 'eventStart', label: 'Event starts', type: 'text' },
-                { name: 'eventEnd', label: 'Event ends', type: 'text' },
-                { name: 'endTime', label: 'Leave (after cleanup)', type: 'text' },
-              ],
-            },
-            { name: 'attendance', label: 'Expected attendance', type: 'number', min: 0 },
-            { name: 'spaces', type: 'select', hasMany: true, options: spaces },
-            {
-              type: 'row',
-              fields: [
-                { name: 'needsPA', label: 'Wants the PA system', type: 'checkbox' },
-                {
-                  name: 'alcohol',
-                  label: 'Serving alcohol (needs an insurance rider)',
-                  type: 'checkbox',
-                },
-              ],
-            },
-            { name: 'message', type: 'textarea' },
-          ]),
+          name: 'onCalendar',
+          label: 'Added to the Google Calendar',
+          type: 'checkbox',
+          admin: {
+            description:
+              'A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button does that, and ticks this for you.',
+          },
+        },
+      ]),
+    ]),
+    step(
+      'paperwork',
+      'Collect the agreement and checks',
+      editableBy(isSchedulerOrTreasurerField, [
+        {
+          name: 'agreementReceived',
+          label: 'Signed agreement received',
+          type: 'date',
+          admin: dayOnly,
         },
         {
-          label: 'Booking and price',
-          description:
-            'The date and times agreed with the renter. They start as what was requested; change them here if the renter moves the date. The rent is worked out from the current rates.',
-          fields: editableBy(isSchedulerField, [
+          type: 'row',
+          fields: [
             {
-              type: 'row',
-              fields: [
-                { name: 'bookedDate', label: 'Date', type: 'date', admin: dayOnly },
-                {
-                  name: 'bookedStart',
-                  label: 'Hall from (setup)',
-                  type: 'text',
-                  admin: { description: '24-hour time, e.g. 14:00. The rent covers from here…' },
-                },
-                {
-                  name: 'bookedEnd',
-                  label: 'Hall until (cleanup done)',
-                  type: 'text',
-                  admin: { description: '…to here, e.g. 19:00' },
-                },
-              ],
+              name: 'rentReceived',
+              label: 'Rent check received',
+              type: 'date',
+              admin: dayOnly,
             },
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'bookedEventStart',
-                  label: 'Event starts',
-                  type: 'text',
-                  admin: { description: 'The event itself, as shown on the calendar, e.g. 15:00' },
-                },
-                {
-                  name: 'bookedEventEnd',
-                  label: 'Event ends',
-                  type: 'text',
-                  admin: { description: 'e.g. 18:00' },
-                },
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'rentDue',
-                  label: 'Rent ($)',
-                  type: 'number',
-                  admin: { readOnly: true },
-                },
-                {
-                  name: 'depositDue',
-                  label: 'Deposit ($)',
-                  type: 'number',
-                  admin: { description: 'Separate check. Starts at the amount in the rates.' },
-                },
-              ],
-            },
-            {
-              name: 'priceBreakdown',
-              label: 'How the rent was worked out',
-              type: 'text',
-              admin: { readOnly: true },
-            },
-            {
-              name: 'priceByHand',
-              label: 'Set the rent by hand',
-              type: 'checkbox',
-              admin: {
-                description:
-                  'For a recurring or low-impact discount, a sustaining member’s free hours, or a cloakroom-only rental.',
-              },
-            },
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'agreedRent',
-                  label: 'Agreed rent ($)',
-                  type: 'number',
-                  min: 0,
-                  admin: { condition: (_, s) => Boolean(s?.priceByHand) },
-                },
-                {
-                  name: 'priceReason',
-                  label: 'Why',
-                  type: 'text',
-                  admin: { condition: (_, s) => Boolean(s?.priceByHand) },
-                },
-              ],
-            },
-          ]),
+            { name: 'rentCheckNumber', label: 'Check #', type: 'text' },
+            { name: 'rentAmountReceived', label: 'Amount ($)', type: 'number', min: 0 },
+          ],
         },
         {
-          label: 'Paperwork and checks',
-          description:
-            'Fill in each date as the item arrives. When all three are in, the rental moves to Confirmed.',
-          fields: editableBy(isSchedulerOrTreasurerField, [
+          type: 'row',
+          fields: [
             {
-              name: 'agreementReceived',
-              label: 'Signed agreement received',
+              name: 'depositReceived',
+              label: 'Deposit check received',
+              type: 'date',
+              admin: dayOnly,
+            },
+            { name: 'depositCheckNumber', label: 'Check #', type: 'text' },
+          ],
+        },
+      ]),
+    ),
+    step(
+      'lockbox',
+      'Send the lock box combination',
+      editableBy(isSchedulerField, [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'lockBoxCodeSent',
+              label: 'Lock box combination sent',
               type: 'date',
               admin: dayOnly,
             },
             {
-              type: 'row',
-              fields: [
-                {
-                  name: 'rentReceived',
-                  label: 'Rent check received',
-                  type: 'date',
-                  admin: dayOnly,
-                },
-                { name: 'rentCheckNumber', label: 'Check #', type: 'text' },
-                { name: 'rentAmountReceived', label: 'Amount ($)', type: 'number', min: 0 },
+              name: 'lockBoxCodeSentBy',
+              label: 'Sent by',
+              type: 'relationship',
+              relationTo: 'users',
+              admin: { readOnly: true },
+            },
+          ],
+        },
+      ]),
+    ),
+    step('after', 'After the event', [
+      ...editableBy(isSchedulerField, [
+        {
+          type: 'row',
+          fields: [
+            { name: 'keyReturned', label: 'Key back in the lock box', type: 'checkbox' },
+            { name: 'checklistReturned', label: 'Checklist returned', type: 'checkbox' },
+          ],
+        },
+        {
+          name: 'hallCondition',
+          label: 'Condition of the hall',
+          type: 'textarea',
+          admin: { description: 'Anything broken, left behind or not cleaned.' },
+        },
+      ]),
+      ...editableBy(isSchedulerOrTreasurerField, [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'depositOutcome',
+              label: 'Deposit',
+              type: 'select',
+              options: [
+                { label: 'Check shredded', value: 'shredded' },
+                { label: 'Check mailed back', value: 'returned' },
+                { label: 'Part kept', value: 'part-kept' },
+                { label: 'Kept in full', value: 'kept' },
               ],
             },
             {
-              type: 'row',
-              fields: [
-                {
-                  name: 'depositReceived',
-                  label: 'Deposit check received',
-                  type: 'date',
-                  admin: dayOnly,
-                },
-                { name: 'depositCheckNumber', label: 'Check #', type: 'text' },
-              ],
+              name: 'depositKept',
+              label: 'Amount kept ($)',
+              type: 'number',
+              min: 0,
+              admin: { condition: (_, s) => s?.depositOutcome === 'part-kept' },
             },
-          ]),
-        },
-        {
-          label: 'Lock box and after',
-          description: 'When all of these are done, the rental moves to Closed.',
-          fields: [
-            ...editableBy(isSchedulerField, [
-              {
-                type: 'row',
-                fields: [
-                  {
-                    name: 'lockBoxCodeSent',
-                    label: 'Lock box combination sent',
-                    type: 'date',
-                    admin: dayOnly,
-                  },
-                  {
-                    name: 'lockBoxCodeSentBy',
-                    label: 'Sent by',
-                    type: 'relationship',
-                    relationTo: 'users',
-                    admin: { readOnly: true },
-                  },
-                ],
-              },
-              {
-                type: 'row',
-                fields: [
-                  { name: 'keyReturned', label: 'Key back in the lock box', type: 'checkbox' },
-                  { name: 'checklistReturned', label: 'Checklist returned', type: 'checkbox' },
-                ],
-              },
-              {
-                name: 'hallCondition',
-                label: 'Condition of the hall',
-                type: 'textarea',
-                admin: { description: 'Anything broken, left behind or not cleaned.' },
-              },
-            ]),
-            ...editableBy(isSchedulerOrTreasurerField, [
-              {
-                type: 'row',
-                fields: [
-                  {
-                    name: 'depositOutcome',
-                    label: 'Deposit',
-                    type: 'select',
-                    options: [
-                      { label: 'Check shredded', value: 'shredded' },
-                      { label: 'Check mailed back', value: 'returned' },
-                      { label: 'Part kept', value: 'part-kept' },
-                      { label: 'Kept in full', value: 'kept' },
-                    ],
-                  },
-                  {
-                    name: 'depositKept',
-                    label: 'Amount kept ($)',
-                    type: 'number',
-                    min: 0,
-                    admin: { condition: (_, s) => s?.depositOutcome === 'part-kept' },
-                  },
-                ],
-              },
-              {
-                name: 'depositNote',
-                label: 'Why it was kept',
-                type: 'text',
-                admin: {
-                  condition: (_, s) =>
-                    s?.depositOutcome === 'part-kept' || s?.depositOutcome === 'kept',
-                },
-              },
-            ]),
           ],
         },
-      ],
-    },
+        {
+          name: 'depositNote',
+          label: 'Why it was kept',
+          type: 'text',
+          admin: {
+            condition: (_, s) => s?.depositOutcome === 'part-kept' || s?.depositOutcome === 'kept',
+          },
+        },
+      ]),
+    ]),
+    details(
+      'details-request',
+      'What the renter asked for',
+      editableBy(isSchedulerField, [
+        {
+          type: 'row',
+          fields: [
+            { name: 'name', type: 'text', required: true },
+            { name: 'organization', type: 'text' },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'email', type: 'email', required: true },
+            { name: 'phone', type: 'text' },
+          ],
+        },
+        { name: 'eventType', type: 'select', required: true, options: eventTypes },
+        { name: 'isPublic', label: 'Open to the public', type: 'checkbox' },
+        {
+          type: 'row',
+          fields: [
+            { name: 'preferredDate', type: 'date', required: true, admin: dayOnly },
+            {
+              name: 'alternateDate',
+              type: 'date',
+              // The form no longer asks for one; kept for older requests.
+              admin: { ...dayOnly, condition: (data) => Boolean(data?.alternateDate) },
+            },
+          ],
+        },
+        {
+          name: 'fullDay',
+          label: 'Full day (the full-day rate, no times needed)',
+          type: 'checkbox',
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'startTime', label: 'Arrive (setup)', type: 'text' },
+            { name: 'eventStart', label: 'Event starts', type: 'text' },
+            { name: 'eventEnd', label: 'Event ends', type: 'text' },
+            { name: 'endTime', label: 'Leave (after cleanup)', type: 'text' },
+          ],
+        },
+        { name: 'attendance', label: 'Expected attendance', type: 'number', min: 0 },
+        { name: 'spaces', type: 'select', hasMany: true, options: spaces },
+        {
+          type: 'row',
+          fields: [
+            { name: 'needsPA', label: 'Wants the PA system', type: 'checkbox' },
+            {
+              name: 'alcohol',
+              label: 'Serving alcohol (needs an insurance rider)',
+              type: 'checkbox',
+            },
+          ],
+        },
+        { name: 'message', type: 'textarea' },
+      ]),
+      {
+        first: true,
+      },
+    ),
+    details(
+      'details-booking',
+      'Date, times and rent',
+      editableBy(isSchedulerField, [
+        {
+          type: 'row',
+          fields: [
+            { name: 'bookedDate', label: 'Date', type: 'date', admin: dayOnly },
+            {
+              name: 'bookedStart',
+              label: 'Hall from (setup)',
+              type: 'text',
+              admin: { description: '24-hour time, e.g. 14:00. The rent covers from here…' },
+            },
+            {
+              name: 'bookedEnd',
+              label: 'Hall until (cleanup done)',
+              type: 'text',
+              admin: { description: '…to here, e.g. 19:00' },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'bookedEventStart',
+              label: 'Event starts',
+              type: 'text',
+              admin: { description: 'The event itself, as shown on the calendar, e.g. 15:00' },
+            },
+            {
+              name: 'bookedEventEnd',
+              label: 'Event ends',
+              type: 'text',
+              admin: { description: 'e.g. 18:00' },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'rentDue',
+              label: 'Rent ($)',
+              type: 'number',
+              admin: { readOnly: true },
+            },
+            {
+              name: 'depositDue',
+              label: 'Deposit ($)',
+              type: 'number',
+              admin: { description: 'Separate check. Starts at the amount in the rates.' },
+            },
+          ],
+        },
+        {
+          name: 'priceBreakdown',
+          label: 'How the rent was worked out',
+          type: 'text',
+          admin: { readOnly: true },
+        },
+        {
+          name: 'priceByHand',
+          label: 'Set the rent by hand',
+          type: 'checkbox',
+          admin: {
+            description:
+              'For a recurring or low-impact discount, a sustaining member’s free hours, or a cloakroom-only rental.',
+          },
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'agreedRent',
+              label: 'Agreed rent ($)',
+              type: 'number',
+              min: 0,
+              admin: { condition: (_, s) => Boolean(s?.priceByHand) },
+            },
+            {
+              name: 'priceReason',
+              label: 'Why',
+              type: 'text',
+              admin: { condition: (_, s) => Boolean(s?.priceByHand) },
+            },
+          ],
+        },
+      ]),
+      {
+        description:
+          'The date and times agreed with the renter. They start as what was requested; change them here if the renter moves the date. The rent is worked out from the current rates when you save.',
+      },
+    ),
   ],
 }

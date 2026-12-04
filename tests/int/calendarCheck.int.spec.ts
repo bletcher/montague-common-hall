@@ -134,4 +134,17 @@ describe('Add to Google Calendar link', () => {
     const url = new URL(googleCalendarLink({ day: '2027-02-28' }))
     expect(url.searchParams.get('dates')).toBe('20270228/20270301')
   })
+
+  it('opens in the account that owns the hall calendar', () => {
+    const chooser = new URL(googleCalendarLink(rental, 'admin@montaguecommonhall.org'))
+    expect(chooser.origin + chooser.pathname).toBe('https://accounts.google.com/AccountChooser')
+    expect(chooser.searchParams.get('Email')).toBe('admin@montaguecommonhall.org')
+    const url = new URL(chooser.searchParams.get('continue')!)
+    expect(url.origin + url.pathname).toBe('https://calendar.google.com/calendar/render')
+    expect(url.searchParams.get('authuser')).toBe('admin@montaguecommonhall.org')
+    expect(url.searchParams.get('dates')).toBe('20270213T140000/20270213T190000')
+    // A shared calendar's ID is not a Google account.
+    const shared = googleCalendarLink(rental, 'abc123@group.calendar.google.com')
+    expect(shared.startsWith('https://calendar.google.com/calendar/render?')).toBe(true)
+  })
 })

@@ -13,7 +13,6 @@ export type HallEvent = {
   allDay: boolean
   description?: string
   location?: string
-  googleLink?: string
   /**
    * When the hall is occupied, if longer than the event itself (setup and cleanup). Read from a
    * "Hall in use: 5:30 pm – 10:30 pm" line in the event's description. Minutes after midnight.
@@ -122,7 +121,6 @@ export async function getEvents(
         allDay: Boolean(e.start.date),
         ...parseHallInUse(e.description),
         location: e.location,
-        googleLink: e.htmlLink,
       }))
     return { status: 'ok', events }
   } catch (err) {

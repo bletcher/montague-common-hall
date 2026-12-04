@@ -1024,6 +1024,12 @@ a:hover {
 .cal-event {
   display: block;
   margin-bottom: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.cal-event:hover,
+.cal-event:focus-visible {
+  text-decoration: underline;
 }
 .cal-event-time {
   color: var(--sage-deep);
@@ -1048,6 +1054,13 @@ a:hover {
   grid-template-columns: 9.5em 1fr;
   gap: 2px 12px;
   padding: 4px 0;
+  scroll-margin-top: 4.5rem; /* keeps the day heading in view */
+}
+/* The event just clicked in the grid. */
+.cal-list-day li:target {
+  background: var(--blush-light);
+  box-shadow: 0 0 0 6px var(--blush-light);
+  border-radius: 2px;
 }
 .event-desc,
 .event-inuse {

@@ -35,8 +35,8 @@ export async function addToGivebutter(
 ): Promise<boolean> {
   const apiKey = options.apiKey ?? process.env.GIVEBUTTER_API_KEY
   if (!apiKey) return false
-  try {
-    const res = await (options.fetch ?? fetch)(GIVEBUTTER_CONTACTS_URL, {
+  const send = () =>
+    (options.fetch ?? fetch)(GIVEBUTTER_CONTACTS_URL, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -47,6 +47,14 @@ export async function addToGivebutter(
       body: JSON.stringify(contactBody(email, name)),
       signal: AbortSignal.timeout(8000),
     })
+  try {
+    let res = await send()
+    // "Too many requests": wait as long as Givebutter asks (up to a few seconds) and try once more.
+    if (res.status === 429) {
+      console.error(`Givebutter asked us to slow down: ${await failureReason(res)}`)
+      await new Promise((r) => setTimeout(r, retryDelay(res.headers.get('Retry-After'))))
+      res = await send()
+    }
     if (!res.ok) {
       console.error(`Givebutter did not add a contact: ${await failureReason(res)}`)
       return false
@@ -59,6 +67,12 @@ export async function addToGivebutter(
     )
     return false
   }
+}
+
+/** Retry-After in seconds, as milliseconds, kept between 1 and 5 seconds. */
+export const retryDelay = (retryAfter: string | null) => {
+  const seconds = retryAfter ? Number(retryAfter) : NaN
+  return Math.min(Math.max(Number.isFinite(seconds) ? seconds : 2, 1), 5) * 1000
 }
 
 /**
@@ -76,5 +90,9 @@ export async function failureReason(res: Response): Promise<string> {
   } catch {
     detail = 'no JSON body'
   }
-  return `HTTP ${res.status} ${detail}`.trim()
+  const limits = ['Retry-After', 'X-RateLimit-Limit', 'X-RateLimit-Remaining', 'CF-Ray', 'Server']
+    .map((h) => (res.headers.get(h) ? `${h}=${res.headers.get(h)}` : ''))
+    .filter(Boolean)
+    .join(' ')
+  return `HTTP ${res.status} ${detail} ${limits}`.trim()
 }

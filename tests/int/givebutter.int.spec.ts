@@ -5,6 +5,7 @@ import {
   contactBody,
   failureReason,
   GIVEBUTTER_CONTACTS_URL,
+  retryDelay,
   splitName,
 } from '@/lib/givebutter'
 
@@ -65,5 +66,20 @@ describe('givebutter', () => {
     expect(await failureReason(new Response('<html>', { status: 403 }))).toBe(
       'HTTP 403 no JSON body',
     )
+  })
+
+  it('tries once more after a rate limit', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{}', { status: 429, headers: { 'Retry-After': '0' } }))
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }))
+    expect(await addToGivebutter('a@example.test', 'A', { apiKey: 'k', fetch })).toBe(true)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(error.mock.calls[0][0]).toContain('Retry-After=0')
+    error.mockRestore()
+    expect(retryDelay('3')).toBe(3000)
+    expect(retryDelay('60')).toBe(5000)
+    expect(retryDelay(null)).toBe(2000)
   })
 })

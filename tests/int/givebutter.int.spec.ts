@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { addToGivebutter, contactBody, GIVEBUTTER_CONTACTS_URL, splitName } from '@/lib/givebutter'
+import {
+  addToGivebutter,
+  contactBody,
+  failureReason,
+  GIVEBUTTER_CONTACTS_URL,
+  splitName,
+} from '@/lib/givebutter'
 
 describe('givebutter', () => {
   it('splits a name into first and last', () => {
@@ -43,5 +49,21 @@ describe('givebutter', () => {
     const fetch = vi.fn()
     expect(await addToGivebutter('a@example.test', 'A', { apiKey: '', fetch })).toBe(false)
     expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('explains a refusal without the person’s details', async () => {
+    const res = new Response(
+      JSON.stringify({
+        message: 'The given data was invalid.',
+        errors: { primary_email: ['jane@example.test is taken'] },
+      }),
+      { status: 422 },
+    )
+    const reason = await failureReason(res)
+    expect(reason).toBe('HTTP 422 The given data was invalid. (fields: primary_email)')
+    expect(reason).not.toContain('jane')
+    expect(await failureReason(new Response('<html>', { status: 403 }))).toBe(
+      'HTTP 403 no JSON body',
+    )
   })
 })

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ServerProps } from 'payload'
 
 import type { User } from '@/payload-types'
+import { currentHandler, readHandlers, rentalProgress } from '@/lib/rentalSteps'
 import {
   daysBefore,
   groupRentals,
@@ -112,17 +113,29 @@ export async function RentalsPanel({ payload, user }: ServerProps) {
   const { docs } = await payload.find({
     collection: 'rental-inquiries',
     where: { status: { not_in: ['closed', 'declined'] } },
-    depth: 1,
+    depth: 0,
     limit: 500,
     pagination: false,
     overrideAccess: false,
     user,
   })
-  const rentals: PanelRental[] = docs.map((d) => ({
-    ...d,
-    handledByName:
-      d.handledBy && typeof d.handledBy === 'object' ? d.handledBy.name || d.handledBy.email : null,
-  }))
+  // Who is handling each rental's current step, by name.
+  const board = await payload.find({
+    collection: 'users',
+    depth: 0,
+    limit: 500,
+    pagination: false,
+    select: { name: true, email: true },
+  })
+  const names = new Map(board.docs.map((u) => [u.id, u.name || u.email]))
+  const rentals: PanelRental[] = docs.map((d) => {
+    const progress = rentalProgress(
+      { ...d, day: (d.bookedDate || d.preferredDate).slice(0, 10) },
+      today,
+    )
+    const id = currentHandler(progress, readHandlers(d.stepHandlers))
+    return { ...d, handledByName: id ? (names.get(id) ?? null) : null }
+  })
   const groups = groupRentals(rentals, today)
 
   const u = user as Partial<User>

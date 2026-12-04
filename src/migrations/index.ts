@@ -1,25 +1,27 @@
-import * as migration_20260918_151419_initial from './20260918_151419_initial';
-import * as migration_20261006_154441_content_model from './20261006_154441_content_model';
-import * as migration_20261006_200758_donate_link from './20261006_200758_donate_link';
-import * as migration_20261006_215900_page_photo_size from './20261006_215900_page_photo_size';
-import * as migration_20261006_220000_system_pages from './20261006_220000_system_pages';
-import * as migration_20261007_133341_map_link_default from './20261007_133341_map_link_default';
-import * as migration_20261007_140000_fix_map_link from './20261007_140000_fix_map_link';
-import * as migration_20261116_210021_board_todo_list from './20261116_210021_board_todo_list';
-import * as migration_20261127_220000_parking_map from './20261127_220000_parking_map';
-import * as migration_20261130_193447_donate_options from './20261130_193447_donate_options';
-import * as migration_20261130_193529_drop_old_donate_fields from './20261130_193529_drop_old_donate_fields';
-import * as migration_20261202_200354_board_roles from './20261202_200354_board_roles';
-import * as migration_20261202_200433_drop_old_role from './20261202_200433_drop_old_role';
-import * as migration_20261202_210750_treasurer_role from './20261202_210750_treasurer_role';
-import * as migration_20261203_172350_lock_box_code from './20261203_172350_lock_box_code';
-import * as migration_20261203_174807_rental_record from './20261203_174807_rental_record';
-import * as migration_20261203_192051_calendar_check from './20261203_192051_calendar_check';
-import * as migration_20261203_203807_event_times from './20261203_203807_event_times';
-import * as migration_20261203_210938_full_day from './20261203_210938_full_day';
-import * as migration_20261204_031019_user_guide from './20261204_031019_user_guide';
-import * as migration_20261204_031100_user_guide_content from './20261204_031100_user_guide_content';
-import * as migration_20261204_142048_rental_steps_guide from './20261204_142048_rental_steps_guide';
+import * as migration_20260918_151419_initial from './20260918_151419_initial'
+import * as migration_20261006_154441_content_model from './20261006_154441_content_model'
+import * as migration_20261006_200758_donate_link from './20261006_200758_donate_link'
+import * as migration_20261006_215900_page_photo_size from './20261006_215900_page_photo_size'
+import * as migration_20261006_220000_system_pages from './20261006_220000_system_pages'
+import * as migration_20261007_133341_map_link_default from './20261007_133341_map_link_default'
+import * as migration_20261007_140000_fix_map_link from './20261007_140000_fix_map_link'
+import * as migration_20261116_210021_board_todo_list from './20261116_210021_board_todo_list'
+import * as migration_20261127_220000_parking_map from './20261127_220000_parking_map'
+import * as migration_20261130_193447_donate_options from './20261130_193447_donate_options'
+import * as migration_20261130_193529_drop_old_donate_fields from './20261130_193529_drop_old_donate_fields'
+import * as migration_20261202_200354_board_roles from './20261202_200354_board_roles'
+import * as migration_20261202_200433_drop_old_role from './20261202_200433_drop_old_role'
+import * as migration_20261202_210750_treasurer_role from './20261202_210750_treasurer_role'
+import * as migration_20261203_172350_lock_box_code from './20261203_172350_lock_box_code'
+import * as migration_20261203_174807_rental_record from './20261203_174807_rental_record'
+import * as migration_20261203_192051_calendar_check from './20261203_192051_calendar_check'
+import * as migration_20261203_203807_event_times from './20261203_203807_event_times'
+import * as migration_20261203_210938_full_day from './20261203_210938_full_day'
+import * as migration_20261204_031019_user_guide from './20261204_031019_user_guide'
+import * as migration_20261204_031100_user_guide_content from './20261204_031100_user_guide_content'
+import * as migration_20261204_142048_rental_steps_guide from './20261204_142048_rental_steps_guide'
+import * as migration_20261204_151507_step_handlers from './20261204_151507_step_handlers'
+import * as migration_20261204_151532_step_handlers_drop_columns from './20261204_151532_step_handlers_drop_columns'
 
 export const migrations = [
   {
@@ -130,6 +132,16 @@ export const migrations = [
   {
     up: migration_20261204_142048_rental_steps_guide.up,
     down: migration_20261204_142048_rental_steps_guide.down,
-    name: '20261204_142048_rental_steps_guide'
+    name: '20261204_142048_rental_steps_guide',
   },
-];
+  {
+    up: migration_20261204_151507_step_handlers.up,
+    down: migration_20261204_151507_step_handlers.down,
+    name: '20261204_151507_step_handlers',
+  },
+  {
+    up: migration_20261204_151532_step_handlers_drop_columns.up,
+    down: migration_20261204_151532_step_handlers_drop_columns.down,
+    name: '20261204_151532_step_handlers_drop_columns',
+  },
+]

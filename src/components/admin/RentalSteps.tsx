@@ -1,6 +1,13 @@
 'use client'
 
-import { RenderFields, useField, useForm, useFormFields, useFormModified } from '@payloadcms/ui'
+import {
+  RenderFields,
+  useAuth,
+  useField,
+  useForm,
+  useFormFields,
+  useFormModified,
+} from '@payloadcms/ui'
 import type { ClientField } from 'payload'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 
@@ -8,7 +15,15 @@ import { CHECK_FAILED } from '@/lib/calendarCheck'
 import { formatDay, formatTime } from '@/lib/confirmations'
 import { eventTypes, spaces } from '@/lib/options'
 import { hallToday } from '@/lib/rentalsPanel'
-import { rentalProgress, turnLabel, type Step, type StepKey } from '@/lib/rentalSteps'
+import {
+  readHandlers,
+  rentalProgress,
+  turnLabel,
+  type Step,
+  type StepHandlers,
+  type StepKey,
+} from '@/lib/rentalSteps'
+import type { User } from '@/payload-types'
 
 import { CalendarButton } from './AddToCalendar'
 import { ReplyButtons, useCanSchedule } from './RentalReplies'
@@ -57,6 +72,100 @@ function useRental() {
   })
 }
 type Rental = ReturnType<typeof useRental>
+
+/** For fields the steps show in their own way (the stage, who handled each step). */
+export const NotShown = (): null => null
+
+type BoardMember = Pick<
+  User,
+  'id' | 'name' | 'email' | 'roleAdmin' | 'roleScheduler' | 'roleTreasurer'
+>
+let boardOnce: Promise<BoardMember[]> | null = null
+const loadBoard = () => {
+  boardOnce ??= fetch(
+    '/api/users?limit=200&depth=0&sort=name&select[name]=true&select[email]=true&select[roleAdmin]=true&select[roleScheduler]=true&select[roleTreasurer]=true',
+    { credentials: 'include' },
+  )
+    .then((r) => {
+      if (!r.ok) throw new Error(String(r.status))
+      return r.json() as Promise<{ docs: BoardMember[] }>
+    })
+    .then((j) => j.docs)
+  boardOnce.catch(() => {
+    boardOnce = null
+  })
+  return boardOnce
+}
+const nameOf = (u?: BoardMember) => u?.name || u?.email || 'someone'
+
+/** The paperwork and the deposit are the treasurer's to record too. */
+const TREASURER_STEPS: StepKey[] = ['paperwork', 'after']
+
+/** A small "Handled by" choice in a step's heading. */
+function HandlerPicker({ step }: { step: StepKey }) {
+  const { user } = useAuth<User>()
+  const field = useField<StepHandlers | null>({ path: 'stepHandlers' })
+  const [board, setBoard] = useState<BoardMember[]>([])
+  useEffect(() => {
+    let active = true
+    loadBoard().then(
+      (b) => active && setBoard(b),
+      () => {},
+    )
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handlers = readHandlers(field.value)
+  const id = handlers[step] ?? null
+  const treasurerToo = TREASURER_STEPS.includes(step)
+  const canEdit = Boolean(
+    user?.roleAdmin || user?.roleScheduler || (treasurerToo && user?.roleTreasurer),
+  )
+  const chosen = board.find((u) => u.id === id)
+
+  if (!canEdit) {
+    return id ? <span className="rs-handler">Handled by {nameOf(chosen)}</span> : null
+  }
+  const suits = (u: BoardMember) =>
+    u.roleAdmin || u.roleScheduler || (treasurerToo && u.roleTreasurer)
+  const choices = board.some(suits) ? board.filter((u) => suits(u) || u.id === id) : board
+  return (
+    <label className="rs-handler">
+      <span>Handled by</span>
+      <select
+        value={id ?? ''}
+        onChange={(e) => {
+          const next = { ...handlers }
+          if (e.target.value) next[step] = Number(e.target.value)
+          else delete next[step]
+          field.setValue(next)
+        }}
+      >
+        <option value="">Nobody yet</option>
+        {id && !chosen && <option value={id}>Loading…</option>}
+        {choices.map((u) => (
+          <option key={u.id} value={u.id}>
+            {nameOf(u)}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+/** Moves the rental back a stage, to undo a button pressed by mistake. */
+function MoveBack({ to, children }: { to: string; children: ReactNode }) {
+  const status = useField<string>({ path: 'status' })
+  return (
+    <p className="rs-muted">
+      <button type="button" className="rs-link" onClick={() => status.setValue(to)}>
+        {children}
+      </button>
+    </p>
+  )
+}
 
 /** A Save button beside the steps, shown while there are unsaved changes. */
 function SaveNow() {
@@ -153,6 +262,9 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
             Changing the times, or setting the rent by hand? Do it in{' '}
             <DetailsLink>Details</DetailsLink> and save before you reply, so the reply has it.
           </p>
+          {canSchedule && r.status === 'replied' && (
+            <MoveBack to="new">Not replied after all? Move the rental back to this step.</MoveBack>
+          )}
         </>
       )
     case 'yes':
@@ -190,6 +302,9 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
             <p className="rs-note" role="status">
               {note}
             </p>
+          )}
+          {canSchedule && r.status === 'held' && (
+            <MoveBack to="replied">Not held after all? Move the rental back to this step.</MoveBack>
           )}
         </>
       )
@@ -348,23 +463,34 @@ export function RentalSection(props: SectionProps) {
           </span>
         )}
         <div className="rs-panel">
-          <button
-            type="button"
-            className="rs-head"
-            aria-expanded={open}
-            aria-controls={bodyId}
-            onClick={() => setOpen((o) => !o)}
-          >
-            <span className="rs-title">
-              {step && <span className="rs-visually-hidden">Step {step.n}: </span>}
-              {title}
-            </span>
-            {step?.turn && <span className="rs-pill">{turnLabel[step.turn]}</span>}
-            {step?.summary && <span className="rs-summary">{step.summary}</span>}
-            {step?.state === 'done' && <span className="rs-visually-hidden">(done)</span>}
-            {hasError && <span className="rs-error">Needs fixing</span>}
-            <span className="rs-chevron" aria-hidden="true" />
-          </button>
+          <div className="rs-head-row">
+            <button
+              type="button"
+              className="rs-head"
+              aria-expanded={open}
+              aria-controls={bodyId}
+              onClick={() => setOpen((o) => !o)}
+            >
+              <span className="rs-title">
+                {step && <span className="rs-visually-hidden">Step {step.n}: </span>}
+                {title}
+              </span>
+              {step?.turn && <span className="rs-pill">{turnLabel[step.turn]}</span>}
+              {step?.summary && <span className="rs-summary">{step.summary}</span>}
+              {step?.state === 'done' && <span className="rs-visually-hidden">(done)</span>}
+              {hasError && <span className="rs-error">Needs fixing</span>}
+            </button>
+            {step && <HandlerPicker step={step.key} />}
+            <button
+              type="button"
+              className="rs-toggle"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={() => setOpen((o) => !o)}
+            >
+              <span className="rs-chevron" />
+            </button>
+          </div>
           <div className="rs-body" id={bodyId} hidden={!open}>
             {step && <StepGuide step={step} r={r} />}
             {typeof field?.admin?.description === 'string' && (
@@ -385,6 +511,13 @@ export function RentalSection(props: SectionProps) {
  */
 export function RentalOverview() {
   const r = useRental()
+  const canSchedule = useCanSchedule()
+  const status = useField<string>({ path: 'status' })
+  const [changed, setChanged] = useState(false)
+  const setStatus = (to: string) => {
+    status.setValue(to)
+    setChanged(true)
+  }
   const progress = rentalProgress(r, hallToday())
   const type = eventTypes.find((t) => t.value === r.eventType)?.label
   const asked = [
@@ -403,10 +536,14 @@ export function RentalOverview() {
         </p>
       )}
       {progress.finished === 'declined' && (
-        <p className="rs-banner">
-          <strong>Declined or withdrawn.</strong> Nothing more to do. To take it up again, change
-          the Stage in the right-hand column.
-        </p>
+        <div className="rs-banner">
+          <strong>Declined or withdrawn.</strong> Nothing more to do.{' '}
+          {canSchedule && (
+            <button type="button" className="rs-link" onClick={() => setStatus('new')}>
+              Take it up again
+            </button>
+          )}
+        </div>
       )}
       <dl className="rs-glance">
         <div>
@@ -442,7 +579,13 @@ export function RentalOverview() {
       </dl>
       <p className="rs-glance-foot">
         <DetailsLink>Change the date, times, rent or request</DetailsLink>
+        {canSchedule && !progress.finished && (
+          <button type="button" className="rs-link" onClick={() => setStatus('declined')}>
+            The renter withdrew, or we said no
+          </button>
+        )}
       </p>
+      {changed && <SaveNow />}
     </div>
   )
 }

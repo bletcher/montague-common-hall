@@ -4,7 +4,7 @@ import { isAdmin, isLoggedIn, isSchedulerField, isSchedulerOrTreasurerField } fr
 import { eventTypes, spaces } from '../lib/options'
 import { CHECK_FAILED, checkCalendar } from '../lib/calendarCheck'
 import { rentalPrice } from '../lib/rentalPrice'
-import type { StepKey } from '../lib/rentalSteps'
+import { readHandlers, type StepKey } from '../lib/rentalSteps'
 import type { RentalInquiry } from '../payload-types'
 
 /** Restrict who can change these fields; any board member can still read them and add notes. */
@@ -33,6 +33,8 @@ const stepWithoutFields = (key: StepKey): Field => ({
   type: 'ui',
   admin: { components: { Field: { path: SECTION, clientProps: { step: key } } } },
 })
+
+const NOT_SHOWN = '/components/admin/RentalSteps#NotShown'
 
 /** A folded section of Details, below the steps. */
 const details = (
@@ -66,9 +68,10 @@ export const rentalStages = [
  * Fills in what the record can work out for itself:
  * - the booking starts as the requested date and times;
  * - the rent and deposit come from the rates (unless a scheduler set the rent by hand);
- * - the first scheduler to move a request on from New is recorded as handling it;
- * - agreement, rent check and deposit check all in → Confirmed;
- * - key and checklist back and the deposit settled → Closed.
+ * - whoever does a step is recorded as handling it, unless someone was already chosen;
+ * - agreement, rent check and deposit check all in → Confirmed (and back to Date held if one
+ *   is taken out);
+ * - key and checklist back and the deposit settled → Closed (and back if one is undone).
  */
 const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, originalDoc, req }) => {
   const doc = { ...originalDoc, ...data } as Partial<RentalInquiry>
@@ -119,28 +122,40 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
   if (doc.depositDue == null && price.deposit != null) data.depositDue = price.deposit
 
   const status = doc.status ?? 'new'
-  if (originalDoc?.status === 'new' && status !== 'new' && !doc.handledBy && userId) {
-    data.handledBy = userId
-  }
-  if (doc.lockBoxCodeSent && !originalDoc?.lockBoxCodeSent && userId)
-    data.lockBoxCodeSentBy = userId
+  const was = originalDoc ?? ({} as Partial<RentalInquiry>)
+  const paperworkIn = Boolean(doc.agreementReceived && doc.rentReceived && doc.depositReceived)
+  const afterDone = Boolean(doc.keyReturned && doc.checklistReturned && doc.depositOutcome)
 
-  if (
-    ['new', 'replied', 'held'].includes(status) &&
-    doc.agreementReceived &&
-    doc.rentReceived &&
-    doc.depositReceived
-  ) {
-    data.status = 'confirmed'
+  // Whoever does a step is recorded as handling it, unless someone was already chosen.
+  const handlers = readHandlers(doc.stepHandlers)
+  const handled = (step: StepKey, didIt: unknown) => {
+    if (didIt && userId && !handlers[step]) handlers[step] = userId
   }
-  if (
-    ['confirmed', 'after'].includes(data.status ?? status) &&
-    doc.keyReturned &&
-    doc.checklistReturned &&
-    doc.depositOutcome
-  ) {
-    data.status = 'closed'
-  }
+  const HELD = ['held', 'confirmed', 'after', 'closed']
+  handled('reply', was.status === 'new' && status !== 'new')
+  handled('yes', originalDoc && HELD.includes(status) && !HELD.includes(was.status ?? ''))
+  handled('calendar', doc.onCalendar && !was.onCalendar)
+  handled(
+    'paperwork',
+    (doc.agreementReceived && !was.agreementReceived) ||
+      (doc.rentReceived && !was.rentReceived) ||
+      (doc.depositReceived && !was.depositReceived),
+  )
+  handled('lockbox', doc.lockBoxCodeSent && !was.lockBoxCodeSent)
+  handled(
+    'after',
+    (doc.keyReturned && !was.keyReturned) ||
+      (doc.checklistReturned && !was.checklistReturned) ||
+      (doc.depositOutcome && !was.depositOutcome),
+  )
+  data.stepHandlers = handlers
+
+  // The stage follows the paperwork and the after-event items, both ways, so unticking one by
+  // mistake puts the rental back where it was.
+  if (['new', 'replied', 'held'].includes(status) && paperworkIn) data.status = 'confirmed'
+  if (status === 'confirmed' && !paperworkIn) data.status = 'held'
+  if (['confirmed', 'after'].includes(data.status ?? status) && afterDone) data.status = 'closed'
+  if (status === 'closed' && !afterDone) data.status = 'after'
   return data
 }
 
@@ -149,7 +164,7 @@ export const RentalInquiries: CollectionConfig = {
   labels: { singular: 'Rental', plural: 'Rentals' },
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['name', 'eventType', 'bookedDate', 'status', 'handledBy'],
+    defaultColumns: ['name', 'eventType', 'bookedDate', 'status'],
     group: 'Inbox',
     description:
       'Every rental, from the request on the Rent the Hall page to the deposit. Schedulers take each one through its steps; the treasurer can record checks; any board member can add notes.',
@@ -172,28 +187,21 @@ export const RentalInquiries: CollectionConfig = {
         required: true,
         defaultValue: 'new',
         options: rentalStages,
-        admin: {
-          position: 'sidebar',
-          description:
-            'Set by the buttons in the steps, and moves on by itself as the paperwork, the event and the deposit are done. Change it here only to correct a mistake, or to take up a declined rental again.',
-        },
-      },
-      {
-        name: 'handledBy',
-        label: 'Handled by',
-        type: 'relationship',
-        relationTo: 'users',
-        admin: {
-          position: 'sidebar',
-          description: 'Filled in with the first scheduler to move the request on from New.',
-        },
+        // Not shown on the rental itself: the steps show where it is, and their buttons set it.
+        admin: { components: { Field: NOT_SHOWN } },
       },
     ]),
-    {
-      name: 'boardNotes',
-      type: 'textarea',
-      admin: { position: 'sidebar', description: 'Only board members see these notes.' },
-    },
+    // Who handled each step, by user ID ({ reply: 3, calendar: 5, … }): chosen in each step's
+    // heading, and filled in with whoever does the step. One field, not one per step, because
+    // the rentals table is at the database's column limit.
+    ...editableBy(isSchedulerOrTreasurerField, [
+      {
+        name: 'stepHandlers',
+        label: 'Who handled each step',
+        type: 'json',
+        admin: { components: { Field: NOT_SHOWN } },
+      },
+    ]),
     {
       name: 'calendarCheck',
       label: 'Hall calendar that day',
@@ -265,22 +273,10 @@ export const RentalInquiries: CollectionConfig = {
       'Send the lock box combination',
       editableBy(isSchedulerField, [
         {
-          type: 'row',
-          fields: [
-            {
-              name: 'lockBoxCodeSent',
-              label: 'Lock box combination sent',
-              type: 'date',
-              admin: dayOnly,
-            },
-            {
-              name: 'lockBoxCodeSentBy',
-              label: 'Sent by',
-              type: 'relationship',
-              relationTo: 'users',
-              admin: { readOnly: true },
-            },
-          ],
+          name: 'lockBoxCodeSent',
+          label: 'Lock box combination sent',
+          type: 'date',
+          admin: dayOnly,
         },
       ]),
     ),
@@ -334,6 +330,15 @@ export const RentalInquiries: CollectionConfig = {
         },
       ]),
     ]),
+    {
+      name: 'boardNotes',
+      label: 'Board notes',
+      type: 'textarea',
+      admin: {
+        className: 'rs-board-notes',
+        description: 'Anything the board should know. Only board members see these notes.',
+      },
+    },
     details(
       'details-request',
       'What the renter asked for',

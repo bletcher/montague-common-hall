@@ -18,6 +18,40 @@ export const STEPS: { key: StepKey; title: string }[] = [
   { key: 'after', title: 'After the event' },
 ]
 
+/**
+ * Who handled each step, by user ID, kept together in one field (stepHandlers) because the
+ * rentals table is at the database's column limit (see tests/int/rentalColumns.int.spec.ts).
+ */
+export type StepHandlers = Partial<Record<StepKey, number>>
+
+/** Reads stepHandlers as stored, ignoring anything that isn't a step and a user ID. */
+export function readHandlers(value: unknown): StepHandlers {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      ([k, v]) => STEPS.some((s) => s.key === k) && typeof v === 'number' && v > 0,
+    ),
+  ) as StepHandlers
+}
+
+/**
+ * Who is handling a rental now: whoever is down for the current step, or else the last person
+ * to handle an earlier one.
+ */
+export function currentHandler<T>(
+  progress: Progress,
+  handlers: Partial<Record<StepKey, T | null | undefined>>,
+): T | null {
+  const upTo = progress.current
+    ? STEPS.findIndex((s) => s.key === progress.current)
+    : STEPS.length - 1
+  for (let i = upTo; i >= 0; i--) {
+    const who = handlers[STEPS[i].key]
+    if (who) return who
+  }
+  return null
+}
+
 export type StepValues = {
   status: string
   /** YYYY-MM-DD: the booked date (or the requested one). */

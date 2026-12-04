@@ -107,8 +107,15 @@ html[data-theme='dark'] {
   line-height: 1.4;
 }
 .rs-glance-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 20px;
   margin: 8px 0 0;
   font-size: 0.9em;
+}
+.rs-banner .rs-link {
+  margin-left: 6px;
 }
 
 /* ---- The steps -------------------------------------------------------------------------- */
@@ -198,12 +205,18 @@ html[data-theme='dark'] {
   border-color: color-mix(in srgb, var(--rs-terra) 35%, transparent);
 }
 
-.rs-head {
+.rs-head-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
-  width: 100%;
+}
+.rs-head {
+  display: flex;
+  flex: 1 1 320px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
   min-height: 44px;
   padding: 6px 0;
   border: 0;
@@ -252,16 +265,26 @@ html[data-theme='dark'] {
   font-size: 0.9em;
   font-weight: 600;
 }
+.rs-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
 .rs-chevron {
   width: 9px;
   height: 9px;
-  margin: 0 4px 3px auto;
+  margin-bottom: 3px;
   border-right: 2px solid var(--theme-elevation-400);
   border-bottom: 2px solid var(--theme-elevation-400);
   transform: rotate(45deg);
   transition: transform 0.15s ease;
 }
-.rs-open > .rs-panel > .rs-head .rs-chevron {
+.rs-open > .rs-panel > .rs-head-row .rs-chevron {
   transform: rotate(225deg);
   margin-bottom: -3px;
 }
@@ -285,6 +308,34 @@ html[data-theme='dark'] {
 /* Payload's own field spacing, tightened to sit inside a step. */
 .rs-body > .render-fields {
   margin: 0;
+}
+
+/* Who handled a step: a small choice at the right of its heading. */
+.rs-handler {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-elevation-500);
+  font-size: 0.85rem;
+}
+.rs-handler select {
+  max-width: 170px;
+  padding: 3px 6px;
+  border: 1px solid var(--rs-rule);
+  border-radius: 6px;
+  background: var(--theme-elevation-0);
+  color: var(--theme-elevation-800);
+  font: inherit;
+  cursor: pointer;
+}
+.rs-handler select:focus-visible {
+  outline: 2px solid var(--rs-sage);
+  outline-offset: 2px;
+}
+
+/* Board notes sit between the steps and Details. */
+.rs-board-notes {
+  margin-top: calc(var(--base) * 1.5) !important;
 }
 
 /* What the hall calendar has that day. */

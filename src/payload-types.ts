@@ -251,18 +251,16 @@ export interface News {
  */
 export interface RentalInquiry {
   id: number;
-  /**
-   * Set by the buttons in the steps, and moves on by itself as the paperwork, the event and the deposit are done. Change it here only to correct a mistake, or to take up a declined rental again.
-   */
   status: 'new' | 'replied' | 'held' | 'confirmed' | 'after' | 'closed' | 'declined';
-  /**
-   * Filled in with the first scheduler to move the request on from New.
-   */
-  handledBy?: (number | null) | User;
-  /**
-   * Only board members see these notes.
-   */
-  boardNotes?: string | null;
+  stepHandlers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   calendarCheck?: string | null;
   /**
    * A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button does that, and ticks this for you.
@@ -275,7 +273,6 @@ export interface RentalInquiry {
   depositReceived?: string | null;
   depositCheckNumber?: string | null;
   lockBoxCodeSent?: string | null;
-  lockBoxCodeSentBy?: (number | null) | User;
   keyReturned?: boolean | null;
   checklistReturned?: boolean | null;
   /**
@@ -285,6 +282,10 @@ export interface RentalInquiry {
   depositOutcome?: ('shredded' | 'returned' | 'part-kept' | 'kept') | null;
   depositKept?: number | null;
   depositNote?: string | null;
+  /**
+   * Anything the board should know. Only board members see these notes.
+   */
+  boardNotes?: string | null;
   name: string;
   organization?: string | null;
   email: string;
@@ -334,50 +335,6 @@ export interface RentalInquiry {
   priceReason?: string | null;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  /**
-   * Everything, including settings, rates and board members.
-   */
-  roleAdmin?: boolean | null;
-  /**
-   * Website content: pages, news, the home page, photos, messages and the newsletter list.
-   */
-  roleEditor?: boolean | null;
-  /**
-   * Rental requests: gets the email alerts, and approves or declines.
-   */
-  roleScheduler?: boolean | null;
-  /**
-   * Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.
-   */
-  roleTreasurer?: boolean | null;
-  roles?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
 }
 /**
  * Notes sent from the Contact page.
@@ -430,6 +387,50 @@ export interface Task {
   completedOn?: string | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  /**
+   * Everything, including settings, rates and board members.
+   */
+  roleAdmin?: boolean | null;
+  /**
+   * Website content: pages, news, the home page, photos, messages and the newsletter list.
+   */
+  roleEditor?: boolean | null;
+  /**
+   * Rental requests: gets the email alerts, and approves or declines.
+   */
+  roleScheduler?: boolean | null;
+  /**
+   * Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.
+   */
+  roleTreasurer?: boolean | null;
+  roles?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -582,8 +583,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface RentalInquiriesSelect<T extends boolean = true> {
   status?: T;
-  handledBy?: T;
-  boardNotes?: T;
+  stepHandlers?: T;
   calendarCheck?: T;
   onCalendar?: T;
   agreementReceived?: T;
@@ -593,13 +593,13 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   depositReceived?: T;
   depositCheckNumber?: T;
   lockBoxCodeSent?: T;
-  lockBoxCodeSentBy?: T;
   keyReturned?: T;
   checklistReturned?: T;
   hallCondition?: T;
   depositOutcome?: T;
   depositKept?: T;
   depositNote?: T;
+  boardNotes?: T;
   name?: T;
   organization?: T;
   email?: T;

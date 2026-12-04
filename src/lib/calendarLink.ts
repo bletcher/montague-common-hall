@@ -57,7 +57,23 @@ export function hallInUseLine(r: CalendarLinkInput) {
   return `Hall in use: ${from} – ${to}`
 }
 
-export function googleCalendarLink(r: CalendarLinkInput) {
+/**
+ * Sends the link through Google's account chooser for the account that owns the hall calendar,
+ * so the event lands on the hall's calendar and not on whichever personal account the browser
+ * is signed in to. A shared calendar's ID (…@group.calendar.google.com) is not an account, so
+ * the plain link is kept for one of those.
+ */
+export function inGoogleAccount(account: string | null | undefined, url: string) {
+  if (!account || !account.includes('@') || account.endsWith('calendar.google.com')) return url
+  const target = new URL(url)
+  target.searchParams.set('authuser', account)
+  return (
+    `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(account)}` +
+    `&continue=${encodeURIComponent(target.toString())}`
+  )
+}
+
+export function googleCalendarLink(r: CalendarLinkInput, calendarAccount?: string | null) {
   const hasEventTimes = Boolean(stamp(r.eventStart) && stamp(r.eventEnd))
   const start = stamp(hasEventTimes ? r.eventStart : r.start)
   const end = stamp(hasEventTimes ? r.eventEnd : r.end)
@@ -78,5 +94,5 @@ export function googleCalendarLink(r: CalendarLinkInput) {
     location: HALL_LOCATION,
     details: details.join('\n'),
   })
-  return `https://calendar.google.com/calendar/render?${params}`
+  return inGoogleAccount(calendarAccount, `https://calendar.google.com/calendar/render?${params}`)
 }

@@ -1,10 +1,10 @@
 'use client'
 
 import { useAuth, useField, useFormFields } from '@payloadcms/ui'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { googleCalendarLink } from '@/lib/calendarLink'
-import type { User } from '@/payload-types'
+import type { SiteSetting, User } from '@/payload-types'
 
 const muted = { color: 'var(--theme-elevation-500)', fontSize: '0.85em' } as const
 
@@ -31,8 +31,22 @@ export function AddToCalendar() {
   })
   const onCalendar = useField<boolean>({ path: 'onCalendar' })
   const [clicked, setClicked] = useState(false)
+  // The Google account that owns the hall calendar (Site settings → Calendar ID).
+  const [calendarId, setCalendarId] = useState<string | null>(null)
+  const canAdd = Boolean(user?.roleAdmin || user?.roleScheduler)
+  useEffect(() => {
+    if (!canAdd) return
+    let active = true
+    fetch('/api/globals/site-settings?depth=0', { credentials: 'include' })
+      .then((r) => r.json() as Promise<SiteSetting>)
+      .then((s) => active && setCalendarId(s.googleCalendarId ?? null))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [canAdd])
 
-  if (!(user?.roleAdmin || user?.roleScheduler)) return null
+  if (!canAdd) return null
   if (!v.day || !['held', 'confirmed'].includes(v.status)) {
     if (!['new', 'replied'].includes(v.status)) return null
     return (
@@ -44,7 +58,8 @@ export function AddToCalendar() {
 
   // A full-day rental goes on the calendar as an all-day event.
   const times = v.fullDay ? { start: null, end: null, eventStart: null, eventEnd: null } : {}
-  const href = googleCalendarLink({ ...v, ...times, held: v.status === 'held' })
+  const href = googleCalendarLink({ ...v, ...times, held: v.status === 'held' }, calendarId)
+  const account = calendarId?.includes('@') ? calendarId : 'the hall’s account'
   return (
     <div style={{ marginBottom: 'calc(var(--base) * 1.5)' }}>
       <a
@@ -61,11 +76,19 @@ export function AddToCalendar() {
         {onCalendar.value ? 'Add to Google Calendar again' : 'Add to Google Calendar'}
       </a>
       <p style={{ ...muted, margin: '6px 0 0' }}>
-        {clicked
-          ? 'In Google Calendar, check the calendar is the hall’s (admin@), then Save there. Then click Save here to keep the tick.'
-          : v.status === 'held'
-            ? 'Adds it as a hold. Remove “(hold)” from the title once it’s confirmed.'
-            : 'Opens Google Calendar with the event times, the hall-in-use times and a title filled in.'}
+        {clicked ? (
+          <>
+            In Google Calendar, check the account at the top right is <strong>{account}</strong>,
+            then click <strong>Save</strong> there. Then click Save here to keep the tick.
+          </>
+        ) : (
+          <>
+            Opens the hall’s Google Calendar as {account} (sign in to it if asked).{' '}
+            <strong>Nothing is added until you click Save in Google Calendar.</strong>
+            {v.status === 'held' &&
+              ' It goes in as a hold: remove “(hold)” from the title once it’s confirmed.'}
+          </>
+        )}
       </p>
     </div>
   )

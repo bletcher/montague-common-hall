@@ -103,11 +103,13 @@ export interface Config {
     home: Home;
     rentals: Rental;
     'site-settings': SiteSetting;
+    'user-guide': UserGuide;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
     rentals: RentalsSelect<false> | RentalsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'user-guide': UserGuideSelect<false> | UserGuideSelect<true>;
   };
   locale: null;
   widgets: {
@@ -356,7 +358,7 @@ export interface User {
    */
   roleScheduler?: boolean | null;
   /**
-   * Rental money: will record rent and deposit checks and see the income summary once rental records are built. For now, the same as no role.
+   * Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.
    */
   roleTreasurer?: boolean | null;
   roles?: string | null;
@@ -891,6 +893,41 @@ export interface SiteSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-guide".
+ */
+export interface UserGuide {
+  id: number;
+  sections?:
+    | {
+        title: string;
+        audience?: ('everyone' | 'editor' | 'scheduler' | 'treasurer' | 'admin')[] | null;
+        body?: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        } | null;
+        /**
+         * Lets the maintainers update this section when the website changes. Leave it as it is; leave it empty on a section you add.
+         */
+        key?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home_select".
  */
 export interface HomeSelect<T extends boolean = true> {
@@ -1007,6 +1044,24 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   announcementText?: T;
   announcementLink?: T;
   lockBoxCode?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-guide_select".
+ */
+export interface UserGuideSelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        title?: T;
+        audience?: T;
+        body?: T;
+        key?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

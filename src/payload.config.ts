@@ -17,6 +17,7 @@ import { RentalInquiries } from './collections/RentalInquiries'
 import { Messages } from './collections/Messages'
 import { Subscribers } from './collections/Subscribers'
 import { SiteSettings } from './globals/SiteSettings'
+import { UserGuide } from './globals/UserGuide'
 import { Home } from './globals/Home'
 import { Rentals } from './globals/Rentals'
 
@@ -80,13 +81,14 @@ export default buildConfig({
     },
     components: {
       beforeDashboard: [
+        '/components/admin/GuideLink#GuideLink',
         '/components/admin/RentalsPanel#RentalsPanel',
         '/components/admin/TodoDashboard#TodoDashboard',
       ],
     },
   },
   collections: [Pages, News, Media, RentalInquiries, Messages, Subscribers, Tasks, Users],
-  globals: [Home, Rentals, SiteSettings],
+  globals: [Home, Rentals, SiteSettings, UserGuide],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

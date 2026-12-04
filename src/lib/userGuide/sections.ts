@@ -1,0 +1,413 @@
+/**
+ * The first edition of the board's User's guide (Board → User's guide in the admin).
+ *
+ * After it is loaded, the guide lives in the database and the board edits it in the admin. When
+ * the website changes, a migration updates the matching sections by key with
+ * `updateGuideSections` (see RUNBOOK.md, "The User's guide"). Write for board members, not
+ * developers: plain words, the names of buttons as they appear on screen.
+ *
+ * Markdown: headings (###), lists, **bold**, [links](/admin/...). No tables (the editor has none).
+ */
+
+import type { Audience } from './audiences'
+
+export type GuideSection = {
+  /** Stable name for code updates. Never change one once it is published. */
+  key: string
+  title: string
+  audience: Audience[]
+  markdown: string
+}
+
+export const GUIDE_SECTIONS: GuideSection[] = [
+  {
+    key: 'getting-started',
+    title: 'Getting started',
+    audience: ['everyone'],
+    markdown: `This guide explains how the board runs the website and the hall's rentals. Use the buttons above to show only the parts for your role, or search for a word.
+
+### Signing in
+
+- Click **Board login** at the bottom of any page on the website, or go to the website address followed by **/admin**.
+- Sign in with your email address and the password an admin gave you.
+- To change your password, name or email, open your account: the round icon at the top right of every admin page. Then click **Save**.
+- Forgot your password? The "Forgot password?" link doesn't send an email yet. Ask an admin to set a new one for you.
+- To sign out, or to sign in as someone else, click **Log out** on your account page.
+
+### Finding your way around
+
+The menu on the left has four groups:
+
+- **Inbox**: what arrives from the website: Rentals, Messages and Mailing list signups.
+- **Content**: what visitors see: Pages, News, Photos & files, the Home page, and Rental rates & FAQ.
+- **Board**: the shared To-do list and this guide.
+- **Admin**: Board members and Site settings.
+
+The **dashboard** (the first page after you sign in, or click the logo at the top left) shows the Rentals panel and the To-do list.
+
+### Saving
+
+Nothing changes until you click **Save**, or **Publish changes** on pages and news. If you try to leave a page with unsaved changes, the admin warns you first.`,
+  },
+  {
+    key: 'roles',
+    title: 'Who can do what',
+    audience: ['everyone'],
+    markdown: `Each board member has tick boxes for their roles, set by an admin under **Admin → Board members**. A member can have several.
+
+- **No role ticked**: can sign in, see everything, use the To-do list, add board notes to rentals, and change their own account.
+- **Editor**: the website's content: pages, news, the home page, photos and files, contact messages, the mailing list, and this guide.
+- **Scheduler**: rentals. Gets an email for each new rental request, replies to renters, holds dates, puts rentals on the calendar, records paperwork, and sends the lock box combination. Schedulers can see and change the lock box combination.
+- **Treasurer**: records the rent and deposit checks on each rental, settles deposits, and sees the income summary on the dashboard.
+- **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.`,
+  },
+  {
+    key: 'dashboard',
+    title: 'The dashboard',
+    audience: ['everyone'],
+    markdown: `### The Rentals panel
+
+The Rentals panel lists every rental that needs something done, in coloured groups:
+
+- **Needs a reply**: new requests, oldest first. Someone should answer within a day or two.
+- **Waiting to hear back**: the renter has been told the date is free; waiting for them to say yes.
+- **Waiting on paperwork**: the date is held. Ticks show whether the agreement, the rent check and the deposit check have arrived.
+- **Coming up (next 30 days)**: confirmed rentals. Ticks show whether each is on the Google Calendar and whether the lock box combination has been sent.
+- **After the event**: ticks show whether the key is back, the checklist is returned, and the deposit is settled.
+
+A request whose time overlaps something already on the hall calendar is marked **Clashes with something on the hall calendar**.
+
+Click a rental to open it, or **All rentals** to see the full list. Schedulers, the treasurer and admins also see a summary of the last 12 months: the number of rentals, the rent received, and the deposit checks being held.
+
+Opening the dashboard also moves confirmed rentals whose date has passed to **After the event**.
+
+### The To-do list
+
+The board's shared list. Type in **Add a task** and click **Add**. Tick a task to mark it done.
+
+To give a task an owner, a due date or notes, or to see finished tasks, open **Board → To-do list**.`,
+  },
+  {
+    key: 'rentals-overview',
+    title: 'Rentals: how a rental moves along',
+    audience: ['scheduler', 'treasurer'],
+    markdown: `Every rental is a record under **Inbox → Rentals**, from the request to the returned deposit. Each one moves through these stages (the **Stage** box in the right-hand column):
+
+1. **New**: the request has arrived from the Rent the Hall page. Each scheduler gets an email about it (if no one is ticked as a scheduler, it goes to the site's notification address). The renter gets an email copy of what they sent.
+2. **Replied**: you've told the renter the date is available. The **Date available** reply sets this.
+3. **Date held**: the renter said yes. Set this yourself, then put the hold on the calendar.
+4. **Confirmed**: set automatically when the signed agreement, the rent check and the deposit check are all recorded.
+5. **After the event**: set automatically once the date has passed.
+6. **Closed**: set automatically when the key is back, the checklist is returned and the deposit is settled.
+
+**Declined or withdrawn** is for a date that isn't free, or a renter who changes their mind. The **Date taken** reply sets it.
+
+**Handled by** fills itself in with the first scheduler who moves a request on from New.
+
+**Board notes**, in the right-hand column, are for anything the board should know. Any board member can add them, and renters never see them.
+
+A rental has four tabs:
+
+- **Request**: what the renter sent.
+- **Booking and price**: the agreed date and times, and the rent.
+- **Paperwork and checks**: the agreement and the checks.
+- **Lock box and after**: the combination, the key, the checklist and the deposit.`,
+  },
+  {
+    key: 'rentals-form',
+    title: 'Rentals: what renters fill in',
+    audience: ['scheduler'],
+    markdown: `The **Rent the Hall** page asks renters, in four steps:
+
+1. **Private or public** event. Private events show as "Private event" on the public calendar, without the renter's name.
+2. **By the hour or full day**. A full day uses the full-day rate and needs no times.
+3. **The date**. When they pick a date, the form lists what's already on the hall calendar that day and marks anything that overlaps.
+4. **The times**, in 15-minute steps. For a private event they give only when they arrive and leave. For a public event they also give when the event starts and ends, so the calendar can show the event time and the time the hall is in use.
+
+They also say which spaces they need, the expected attendance, whether they want the PA system, and whether alcohol will be served. Serving alcohol needs an insurance rider, and the form tells them to contact us about it. The form shows an estimate of the rent as they go.`,
+  },
+  {
+    key: 'rentals-reply',
+    title: 'Rentals: answering a new request',
+    audience: ['scheduler'],
+    markdown: `1. Open the request from the link in the alert email, or from **Needs a reply** on the dashboard.
+2. Look at **Hall calendar that day** in the right-hand column. It lists what's already on the calendar that day and marks anything that overlaps. It's checked when the request arrives and again whenever the date or times change.
+3. Read the **Request** tab: date, times, public or private, spaces, attendance, PA, alcohol.
+4. Look at the **Booking and price** tab to see the rent and how it was worked out.
+5. Under **Reply to the renter**, click **Draft in Gmail** next to **Date available** (or **Date taken**). Google asks for the hall's info@ account first: choose it, or sign in to it if asked.
+6. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. Change anything you like. **Check that the From line shows info@ before you send.**
+7. Using a reply also moves the rental on: **Date available** sets the stage to Replied, and **Date taken** sets it to Declined. Click **Save** on the rental to keep that.
+
+**Copy**, next to **Draft in Gmail**, puts the same reply on your clipboard instead, to paste into any email.
+
+Each stage shows the replies that usually fit it. **Show all replies** lists every reply, whatever the stage. If you've changed the rental without saving, save first, so the reply includes your changes.`,
+  },
+  {
+    key: 'rentals-hold',
+    title: 'Rentals: holding the date and adding it to the calendar',
+    audience: ['scheduler'],
+    markdown: `When the renter says yes:
+
+1. Set **Stage** to **Date held** and click **Save**.
+2. If they've changed the date or times, change them on the **Booking and price** tab. Times are 24-hour, e.g. 14:00 for 2 pm. **Hall from** and **Hall until** are the whole booking, including setup and cleanup; **Event starts** and **Event ends** are the event itself. The rent and the calendar check update when you save.
+3. Click **Add to Google Calendar** in the right-hand column. Google asks for the hall calendar's account (admin@): choose it, or sign in to it if asked. Check that the account shown at the top right of Google Calendar is admin@.
+4. The event is filled in: the title, the times, and the hall's address. **Nothing is added until you click Save in Google Calendar.**
+5. Clicking the button also ticked **Added to the Google Calendar** on the rental. That tick is only a record; it doesn't add anything itself. Click **Save** on the rental to keep it.
+
+### About the calendar entry
+
+- Private events are titled **Private event**. Never put a renter's name in a title, because the calendar is public. Public events are titled with the group's name.
+- While the date is held, the title ends in **(hold)**. Once the rental is confirmed, open the event in Google Calendar and delete "(hold)" from the title.
+- When setup or cleanup runs beyond the event, the description has a line like **Hall in use: 5:30 pm – 10:30 pm**. The website uses it to show when the hall is busy and to spot clashes, so leave it in.
+
+Holding the date also starts the paperwork. Use the **Paperwork reminder** reply if anything is slow to arrive.`,
+  },
+  {
+    key: 'rentals-paperwork',
+    title: 'Rentals: paperwork and checks',
+    audience: ['scheduler', 'treasurer'],
+    markdown: `A rental is confirmed once three things arrive: the signed rental agreement, the rent check and the deposit check. They're two separate checks, both payable to **Friends of the Montague Common Hall**, mailed to the hall's mailing address (from Site settings).
+
+As each one arrives, open the rental's **Paperwork and checks** tab and fill in:
+
+- **Signed agreement received**: the date it came.
+- **Rent check received**: the date, the check number and the amount.
+- **Deposit check received**: the date and the check number.
+
+Click **Save**. When all three are in, the stage changes to **Confirmed** by itself.
+
+The **Paperwork reminder** reply lists only what's still missing, with a link to the agreement and the mailing address.`,
+  },
+  {
+    key: 'rentals-before',
+    title: 'Rentals: before the event (the lock box)',
+    audience: ['scheduler'],
+    markdown: `The hall key is in a combination lock box, so there's no key to hand over. A week or so before the event:
+
+1. Open the rental and click **Draft in Gmail** next to **Before your event**. The email gives the lock box combination, the heating instructions in winter (or the cooling instructions in summer), the renter checklist, and where to leave the checklist afterwards: the mailbox at 17 Main Street.
+2. Check the From line shows info@, and send it.
+3. Using the reply fills in **Lock box combination sent** with today's date, and **Sent by** with your name. Click **Save** on the rental.
+
+The combination comes from **Site settings → Rentals**. If it's missing there, the button is greyed out. Only schedulers and admins can see the combination; it never appears on the public website. Change it there whenever the box is reset.
+
+On the dashboard, **Coming up** shows a tick when each rental is on the calendar and its combination has been sent.`,
+  },
+  {
+    key: 'rentals-after',
+    title: 'Rentals: after the event and the deposit',
+    audience: ['scheduler', 'treasurer'],
+    markdown: `After the event, open the rental's **Lock box and after** tab:
+
+- Tick **Key back in the lock box** and **Checklist returned** when they are.
+- Note anything broken, left behind or not cleaned under **Condition of the hall**.
+- Under **Deposit**, choose what happened to the deposit check: **Check shredded**, **Check mailed back**, **Part kept** or **Kept in full**. If any was kept, give the **Amount kept** and **Why it was kept**.
+
+When the key, the checklist and the deposit are all done, the stage changes to **Closed** by itself.
+
+The **Thank you** reply thanks the renter and asks only for whatever hasn't come back yet.`,
+  },
+  {
+    key: 'rentals-rent',
+    title: 'Rentals: how the rent is worked out, and changing the rates',
+    audience: ['scheduler', 'treasurer', 'admin'],
+    markdown: `The rent is worked out from **Content → Rental rates & FAQ**:
+
+- The **season** is the one whose dates include the rental's date.
+- **By the hour**: the hours from arrival to leaving (setup and cleanup are included) at the season's hourly rate, with a 2-hour minimum. A booking longer than the season's hourly limit (6 hours unless the rates say otherwise) is charged the full-day rate.
+- **Full day**: the season's full-day rate.
+- Extras, such as the PA system, are added from **Other charges**.
+
+The **How the rent was worked out** box on the rental shows the working.
+
+To charge something different (for a recurring or low-impact discount, a sustaining member's free hours, or a cloakroom-only rental), tick **Set the rent by hand**, enter the **Agreed rent** and say **Why**. The **Deposit** starts at the amount in the rates; change it if needed.
+
+### Changing the rates (admins)
+
+Open **Content → Rental rates & FAQ**:
+
+- **Rates** tab: each season's name and dates (written like "October 2 – April 30"), the hourly rate, how many hours the hourly rate applies for, and the full-day rate. Also the **Other charges** and **Rate notes**.
+- **FAQ** tab: the questions and answers on the Rent the Hall page.
+- **Documents** tab: the rental agreement, the renter checklist, and the heating and cooling instructions. The replies to renters find these by their labels, so keep the words "agreement", "checklist", "heating" and "cooling" in the labels. To replace one, upload the new PDF under Photos & files first, then choose it here.
+
+The Rent the Hall page's title, introduction and photo are under **Pages → Rent the Hall**.`,
+  },
+  {
+    key: 'calendar',
+    title: 'The hall calendar',
+    audience: ['everyone'],
+    markdown: `The hall's events live in the Google Calendar of the **admin@** account. The website's Calendar page, the "Coming up at the hall" list on the home page, the rental form's date check and the clash warnings all read from it.
+
+- **To add a public event** (a concert, a dance, a class), add it in that Google Calendar. The website shows it within about 5 minutes. Put the event's own times in the event. If the hall is in use for longer, for setup or cleanup, add a line to the description like **Hall in use: 5:30 pm – 10:30 pm**.
+- **Rentals** are added from each rental record with the **Add to Google Calendar** button; see "Rentals: holding the date".
+- The calendar is **public**. Use "Private event" for private bookings, and never put renters' names or contact details in it.
+- Visitors can subscribe to the calendar from the Calendar page.
+- The calendar the website uses is set under **Site settings → Calendar** (admins only).`,
+  },
+  {
+    key: 'pages',
+    title: 'Editing website pages',
+    audience: ['editor'],
+    markdown: `Every page except the home page is under **Content → Pages**. Each page has:
+
+- **Title**.
+- **Introduction**: shown in larger type under the title, and used by search engines.
+- **Photo** and **Photo size**: beside the text, or wide above it (wide suits landscape photos).
+- **Page text**.
+
+On **Rent the Hall**, **Calendar**, **Donate**, **News** and **Contact**, your text appears at the top, and the rates, calendar, donation buttons, news list or form are added below it automatically.
+
+The site's main pages (About, Rent the Hall, Calendar, Donate, News, Directions, Contact and Get Involved) can be edited but not deleted, and their web addresses can't change. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
+
+### Drafts and publishing
+
+- **Save draft** keeps your changes without showing them to visitors.
+- **Publish changes** puts them on the website.
+- The **Versions** tab keeps the last 25 versions of each page. Open one to compare it or restore it.
+
+### Writing page text
+
+- Use **headings** to break up long pages. Each heading can be linked to directly: a heading "Parking" on the Directions page can be linked as /directions#parking.
+- A link to **Google Maps** shows a small map of the hall.
+- A **PDF** added to the text is shown on the page, with a link to open it.`,
+  },
+  {
+    key: 'home-page',
+    title: 'The home page',
+    audience: ['editor'],
+    markdown: `Open **Content → Home page**.
+
+- **Welcome** tab: the big heading and text at the top, the photo, and the "What the hall offers" list.
+- **Fundraising campaign** tab:
+    - whether to show the campaign
+    - its heading, text and photo
+    - the goal
+    - **Raised so far**
+    - what the money pays for
+    - the donor recognition text
+
+**Raised so far** doesn't update by itself. Copy the total from the Givebutter dashboard now and then.
+
+The "Coming up at the hall" list comes from the hall calendar, and the latest news from News.`,
+  },
+  {
+    key: 'news',
+    title: 'News posts',
+    audience: ['editor'],
+    markdown: `Open **Content → News** and click **Create new**.
+
+- **Title** and **Published date**.
+- **Excerpt**: a short summary shown on the News page and the home page.
+- **Photo or PDF**: shown above the post. A PDF, such as a flyer, is shown on the page with a link to open it.
+- The post's text.
+
+**Save draft** and **Publish changes** work as they do for pages.`,
+  },
+  {
+    key: 'media',
+    title: 'Photos and files',
+    audience: ['editor'],
+    markdown: `**Content → Photos & files** holds every photo and PDF used on the site.
+
+- Upload images or PDFs. Each needs a **Description**: say what the photo shows for visitors who use screen readers (e.g. "The hall seen from the common in spring"). For a PDF, use the document's title.
+- The site can't crop photos, so crop them before uploading and keep them a sensible size (a few megabytes at most).
+- To use a photo, choose it in a page, a news post or the home page. You can also upload one from there directly.`,
+  },
+  {
+    key: 'messages',
+    title: 'Messages from the Contact page',
+    audience: ['editor'],
+    markdown: `Notes sent from the **Contact** page are kept under **Inbox → Messages**. Each one is also emailed to the address in **Site settings → Contact details → Send website form submissions to** (info@). The sender gets an email copy of what they sent.
+
+- To answer, reply to the alert email. The reply goes to the person who wrote, not to the website.
+- Then set the message's **Status** to **Answered** and click **Save**.
+- If they ticked the box to join the mailing list, they're added to **Mailing list signups** automatically.`,
+  },
+  {
+    key: 'newsletter',
+    title: 'The mailing list and Givebutter',
+    audience: ['editor'],
+    markdown: `**Inbox → Mailing list signups** lists everyone who asked for news by email, from the signup box at the bottom of every page or the tick box on the Contact form.
+
+- Each new signup is added to **Givebutter's contacts** automatically. It gets the tag **Website signup** and is marked as subscribed to email. Its **Added to Givebutter** box is then ticked.
+- If the person is already in Givebutter, their existing contact just gets the tag, with no duplicate.
+- A signup left **unticked** couldn't be added (Givebutter was busy, for example). Add them in Givebutter by hand, then tick the box and click **Save**.
+- The 696 contacts from the old website were imported in December 2026, and show **Imported** as their source.
+
+Newsletters are written and sent in Givebutter, to all contacts or to a tag such as Website signup. Givebutter handles unsubscribes. To remove someone completely, remove them in Givebutter, and ask an admin to delete them here.`,
+  },
+  {
+    key: 'donations',
+    title: 'Donations and the fundraising campaign',
+    audience: ['editor', 'admin'],
+    markdown: `Donations go through **Givebutter**. Nothing about donors is stored on the website.
+
+- The **Donate** page's two options (a one-time gift and a sustaining membership) are set in **Site settings → Donations** (admins). Each has a heading, text, small print, a button label and its Givebutter campaign link. The optional widget ID makes the button open Givebutter's checkout in a pop-up.
+- The home page's campaign progress is updated by hand: **Content → Home page → Fundraising campaign → Raised so far** (editors).`,
+  },
+  {
+    key: 'site-settings',
+    title: 'Site settings',
+    audience: ['admin'],
+    markdown: `**Admin → Site settings** has these tabs:
+
+- **Contact details**:
+    - the hall's street address and mailing address (the mailing address is used in the replies to renters)
+    - the public email address
+    - **Send website form submissions to**, where contact messages go
+    - the Facebook link and the map link
+- **Calendar**: the Google Calendar ID the website reads from.
+- **Donations**: the Donate page's options; see "Donations".
+- **Announcement bar**: a short notice at the top of every page, with an optional link. Tick **Show announcement** to turn it on, and untick it to take it down.
+- **Rentals**: the lock box combination. Schedulers can change this tab too.`,
+  },
+  {
+    key: 'board-members',
+    title: 'Adding board members and setting roles',
+    audience: ['admin'],
+    markdown: `Board members are under **Admin → Board members**.
+
+- **To add someone**: click **Create new**, enter their name, email and a password, tick their roles, and click **Save**. Tell them their password; they can change it from their account.
+- **To change roles**: open the member, tick or untick the boxes, and click **Save**. Members can change their own name, email and password, but not their own roles.
+- **To reset a forgotten password**: open the member and use **Change password**.
+- **To remove someone**: open them and delete them.
+- At least one member must stay an admin. The site won't let you remove or untick the last one.
+
+Schedulers get an email for every rental request, so keep the scheduler ticks up to date.`,
+  },
+  {
+    key: 'email-accounts',
+    title: 'Email and Google accounts',
+    audience: ['everyone'],
+    markdown: `The hall's email and calendar are in **Google Workspace**:
+
+- **info@montaguecommonhall.org** is the hall's main mailbox. Replies to renters and to messages are sent from here.
+- **admin@montaguecommonhall.org** owns the hall's Google Calendar and runs Google Workspace. Keep its password safe.
+- Emails from the website (new rental requests, contact messages, copies to visitors) come from **website@mail.montaguecommonhall.org**. Replying to one goes to the person who wrote.
+
+### Using more than one Google account
+
+If your browser is also signed in to a personal Google account, it's easy to send from the wrong one. The **Draft in Gmail** and **Add to Google Calendar** buttons ask Google for the right account first, but always check before you send or save:
+
+- in Gmail, the **From** line should show info@
+- in Google Calendar, the account at the top right should be admin@
+
+A separate browser profile for the hall's accounts makes this easier.`,
+  },
+  {
+    key: 'help',
+    title: 'Getting help and keeping this guide up to date',
+    audience: ['everyone'],
+    markdown: `If something on the website doesn't work, tell the board's technical maintainers. Say what you were doing, which page you were on, and what you saw.
+
+### Editing this guide
+
+Editors and admins can change this guide on the **Change the guide** tab:
+
+- Each section has a **title**, **who it's for**, and its text.
+- Drag sections to reorder them, or click **Add section** at the bottom.
+- Click **Save** when you're done.
+- Earlier versions are kept; open **Versions** at the top of the page to see or restore one.
+
+When the website gets new features, the maintainers update the matching sections here. Each section's **Key** lets them find it, so leave the keys as they are. If you've rewritten a section, tell the maintainers, so an update doesn't overwrite your wording.`,
+  },
+]

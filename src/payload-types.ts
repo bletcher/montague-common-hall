@@ -398,7 +398,7 @@ export interface Message {
   createdAt: string;
 }
 /**
- * People who asked for news by email. Copy new signups into Givebutter Contacts, then tick "Added to Givebutter".
+ * People who asked for news by email. New signups are added to Givebutter Contacts automatically, tagged "Website signup", and ticked "Added to Givebutter". One left unticked could not be added: add it in Givebutter by hand, then tick it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "subscribers".
@@ -408,6 +408,9 @@ export interface Subscriber {
   email: string;
   name?: string | null;
   source?: ('footer' | 'contact' | 'import') | null;
+  /**
+   * Ticked by the website when it adds the signup to Givebutter.
+   */
   addedToGivebutter?: boolean | null;
   updatedAt: string;
   createdAt: string;

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 
 import { submitMessage, subscribe, type FormState } from '@/app/(frontend)/actions'
 import { Turnstile } from './Turnstile'
@@ -71,13 +71,22 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
 }
 
 export function SubscribeForm({ siteKey }: { siteKey: string }) {
+  // A new key starts a fresh form, with a fresh spam check, for another address.
+  const [round, setRound] = useState(0)
+  return <SubscribeRound key={round} siteKey={siteKey} again={() => setRound((r) => r + 1)} />
+}
+
+function SubscribeRound({ siteKey, again }: { siteKey: string; again: () => void }) {
   const [state, action, pending] = useActionState(subscribe, initial)
 
   if (state.status === 'sent') {
     return (
       <p className="subscribe-done" role="status">
         You&apos;re on the list. Thank you! Want to do more?{' '}
-        <Link href="/donate">Support the hall</Link>
+        <Link href="/donate">Support the hall</Link>{' '}
+        <button type="button" className="subscribe-again" onClick={again}>
+          Sign up another address
+        </button>
       </p>
     )
   }

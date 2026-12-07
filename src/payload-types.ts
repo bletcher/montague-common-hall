@@ -279,7 +279,7 @@ export interface RentalInquiry {
    * Anything broken, left behind or not cleaned.
    */
   hallCondition?: string | null;
-  depositOutcome?: ('shredded' | 'returned' | 'part-kept' | 'kept') | null;
+  depositOutcome?: ('shredded' | 'destroyed' | 'returned' | 'part-kept' | 'kept') | null;
   depositKept?: number | null;
   depositNote?: string | null;
   /**

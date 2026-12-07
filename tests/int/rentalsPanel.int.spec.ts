@@ -110,7 +110,7 @@ describe('rentals panel', () => {
           {
             status: 'closed',
             depositReceived: '2026-05-01',
-            depositOutcome: 'shredded',
+            depositOutcome: 'destroyed',
             depositDue: 100,
           },
         ],

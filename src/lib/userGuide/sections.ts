@@ -219,7 +219,7 @@ Open step 6:
 
 - Tick **Key back in the lock box** and **Checklist returned** when they are.
 - Note anything broken, left behind or not cleaned under **Condition of the hall**.
-- Under **Deposit**, choose what happened to the deposit check: **Check shredded**, **Check destroyed**, **Check mailed back**, **Part kept** or **Kept in full**. If any was kept, give the **Amount kept** and **Why it was kept**.
+- Under **Deposit**, choose what happened to the deposit check: **Check destroyed**, **Check mailed back**, **Part kept** or **Kept in full**. If any was kept, give the **Amount kept** and **Why it was kept**.
 
 Click **Save**. When the key, the checklist and the deposit are all done, the rental closes by itself, and the page says **All done**.
 

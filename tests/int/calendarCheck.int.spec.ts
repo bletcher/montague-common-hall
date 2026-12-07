@@ -76,22 +76,39 @@ describe('hall in use (setup and cleanup)', () => {
     )
   })
 
-  it('puts the event times on the calendar and the hall times in the description', () => {
+  it('puts a public event’s times on the calendar and the hall times in the description', () => {
     const r = {
       day: '2027-02-13',
       start: '14:00',
       end: '19:30',
       eventStart: '15:00',
       eventEnd: '18:00',
+      isPublic: true,
     }
     const url = new URL(googleCalendarLink(r))
     expect(url.searchParams.get('dates')).toBe('20270213T150000/20270213T180000')
-    expect(url.searchParams.get('details')).toBe('Hall rental.\nHall in use: 2 pm – 7:30 pm')
+    expect(url.searchParams.get('details')).toBe('Hall in use: 2 pm – 7:30 pm')
     expect(hallInUseLine({ ...r, start: '15:00', end: '18:00' })).toBeNull()
     expect(parseHallInUse(url.searchParams.get('details')!).hallInUse).toMatchObject({
       from: 14 * 60,
       to: 19 * 60 + 30,
     })
+  })
+})
+
+describe('private events on the calendar', () => {
+  it('span the whole time the hall is booked, setup and cleanup included', () => {
+    const url = new URL(
+      googleCalendarLink({
+        day: '2027-02-13',
+        start: '14:30',
+        end: '18:30',
+        eventStart: '15:00',
+        eventEnd: '18:00',
+      }),
+    )
+    expect(url.searchParams.get('dates')).toBe('20270213T143000/20270213T183000')
+    expect(url.searchParams.get('details')).toBe('Hall rental.')
   })
 })
 

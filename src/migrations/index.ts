@@ -23,6 +23,7 @@ import * as migration_20261204_142048_rental_steps_guide from './20261204_142048
 import * as migration_20261204_151507_step_handlers from './20261204_151507_step_handlers';
 import * as migration_20261204_151532_step_handlers_drop_columns from './20261204_151532_step_handlers_drop_columns';
 import * as migration_20261207_015001_setup_times_guide from './20261207_015001_setup_times_guide';
+import * as migration_20261207_024041_pa_question_guide from './20261207_024041_pa_question_guide';
 
 export const migrations = [
   {
@@ -149,5 +150,10 @@ export const migrations = [
     up: migration_20261207_015001_setup_times_guide.up,
     down: migration_20261207_015001_setup_times_guide.down,
     name: '20261207_015001_setup_times_guide',
+  },
+  {
+    up: migration_20261207_024041_pa_question_guide.up,
+    down: migration_20261207_024041_pa_question_guide.down,
+    name: '20261207_024041_pa_question_guide'
   },
 ];

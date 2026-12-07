@@ -112,6 +112,47 @@ function TimeSelect({
   )
 }
 
+/**
+ * A question answered No or Yes, starting at No: two radio buttons drawn as one switch, so the
+ * answer is always visible and never set by a stray click.
+ */
+function YesNo({
+  name,
+  question,
+  detail,
+  value,
+  onChange,
+}: {
+  name: string
+  question: string
+  detail?: string
+  value: boolean
+  onChange: (value: boolean) => void
+}) {
+  return (
+    <fieldset className="rf-yesno">
+      <legend>
+        {question}
+        {detail && <span className="rf-yesno-detail">{detail}</span>}
+      </legend>
+      <div className="rf-switch">
+        {(['no', 'yes'] as const).map((v) => (
+          <label key={v}>
+            <input
+              type="radio"
+              name={name}
+              value={v}
+              checked={value === (v === 'yes')}
+              onChange={() => onChange(v === 'yes')}
+            />
+            <span>{v === 'yes' ? 'Yes' : 'No'}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 function PrepSelect({
   label,
   name,
@@ -394,38 +435,19 @@ export function RentalInquiryForm({
 
       <Step n={3} title="Anything else">
         <div className="rf-checks">
-          <label className="check">
-            <input
-              type="checkbox"
-              name="needsPA"
-              checked={needsPA}
-              onChange={(e) => setNeedsPA(e.target.checked)}
-            />{' '}
-            Use the PA system{paPrice ? ` (${money(paPrice)})` : ''}
-          </label>
-          <fieldset className="rf-yesno">
-            <legend>Will alcohol be served?</legend>
-            <label className="check">
-              <input
-                type="radio"
-                name="alcohol"
-                value="no"
-                checked={!alcohol}
-                onChange={() => setAlcohol(false)}
-              />{' '}
-              No
-            </label>
-            <label className="check">
-              <input
-                type="radio"
-                name="alcohol"
-                value="yes"
-                checked={alcohol}
-                onChange={() => setAlcohol(true)}
-              />{' '}
-              Yes
-            </label>
-          </fieldset>
+          <YesNo
+            name="needsPA"
+            question="Will you use the PA system?"
+            detail={paPrice ? `${money(paPrice)} extra` : undefined}
+            value={needsPA}
+            onChange={setNeedsPA}
+          />
+          <YesNo
+            name="alcohol"
+            question="Will alcohol be served?"
+            value={alcohol}
+            onChange={setAlcohol}
+          />
           {alcohol && (
             <p className="rf-notice">
               Events serving alcohol require an insurance rider.{' '}

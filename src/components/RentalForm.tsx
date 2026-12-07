@@ -7,6 +7,7 @@ import { submitRentalInquiry, type FormState } from '@/app/(frontend)/actions'
 import { formatTime } from '@/lib/confirmations'
 import { eventTypes } from '@/lib/options'
 import { rentalPrice, seasonFor, type Rates } from '@/lib/rentalPrice'
+import { DEFAULT_PREP, hallTimes, PREP_CHOICES, prepLabel } from '@/lib/rentalTimes'
 import { HallCalendarDay } from './HallCalendarDay'
 import { Turnstile } from './Turnstile'
 
@@ -24,9 +25,12 @@ const later = (t: string, hours: number) => {
   const m = Math.min(toMinutes(t) + hours * 60, toMinutes(LAST))
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 }
+/** "3 hours", "2 hours 45 minutes". */
 const hoursBetween = (a: string, b: string) => {
-  const h = (toMinutes(b) - toMinutes(a)) / 60
-  return `${Number.isInteger(h) ? h : h.toFixed(2).replace(/0$/, '')} ${h === 1 ? 'hour' : 'hours'}`
+  const total = toMinutes(b) - toMinutes(a)
+  const h = Math.floor(total / 60)
+  const m = total % 60
+  return [h && `${h} ${h === 1 ? 'hour' : 'hours'}`, m && `${m} minutes`].filter(Boolean).join(' ')
 }
 const short = (t: string) => formatTime(t).replace(':00', '')
 const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
@@ -108,43 +112,73 @@ function TimeSelect({
   )
 }
 
+function PrepSelect({
+  label,
+  name,
+  value,
+  onChange,
+}: {
+  label: string
+  name: string
+  value: number
+  onChange: (value: number) => void
+}) {
+  return (
+    <label>
+      {label}
+      <select name={name} value={value} onChange={(e) => onChange(Number(e.target.value))}>
+        {PREP_CHOICES.map((m) => (
+          <option key={m} value={m}>
+            {prepLabel(m)}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 /**
- * The day at a glance: the bar is the time the renter has the hall; the darker part is the event.
+ * The renter's time in the hall, to scale: setup, the event, cleanup. Each part is named with
+ * its times underneath, so the bar never has to fit words into a sliver.
  */
 function TimeBar({
   arrive,
+  eventStart,
+  eventEnd,
   leave,
-  event,
 }: {
   arrive: string
+  eventStart: string
+  eventEnd: string
   leave: string
-  event?: [string, string]
 }) {
-  const from = toMinutes(arrive)
-  const span = Math.max(toMinutes(leave) - from, 1)
-  const at = (t: string) => `${Math.min(Math.max(((toMinutes(t) - from) / span) * 100, 0), 100)}%`
+  const parts = [
+    { key: 'setup', label: 'Setup', from: arrive, to: eventStart },
+    { key: 'event', label: 'Event', from: eventStart, to: eventEnd },
+    { key: 'cleanup', label: 'Cleanup', from: eventEnd, to: leave },
+  ].filter((p) => toMinutes(p.to) > toMinutes(p.from))
   return (
-    <div className="rf-bar" aria-hidden="true">
-      <div className="rf-bar-track">
-        {event && (
+    <div className="rf-bar">
+      <div className="rf-bar-track" aria-hidden="true">
+        {parts.map((p) => (
           <span
-            className="rf-bar-event"
-            style={{ left: at(event[0]), right: `calc(100% - ${at(event[1])})` }}
+            key={p.key}
+            className={`rf-bar-part rf-bar-${p.key}`}
+            style={{ flexGrow: toMinutes(p.to) - toMinutes(p.from) }}
           />
-        )}
+        ))}
       </div>
-      <div className="rf-bar-labels">
-        <span>{short(arrive)}</span>
-        <span>{short(leave)}</span>
+      <div className="rf-bar-ends" aria-hidden="true">
+        <span>Arrive {short(arrive)}</span>
+        <span>Leave {short(leave)}</span>
       </div>
-      <div className="rf-bar-key">
-        <span className="rf-key rf-key-hall">Hall booked</span>
-        {event && (
-          <span className="rf-key rf-key-event">
-            Event {short(event[0])}–{short(event[1])}
-          </span>
-        )}
-      </div>
+      <ul className="rf-bar-key">
+        {parts.map((p) => (
+          <li key={p.key} className={`rf-key rf-key-${p.key}`}>
+            <strong>{p.label}</strong> {short(p.from)} to {short(p.to)}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -165,30 +199,21 @@ export function RentalInquiryForm({
   const [needsPA, setNeedsPA] = useState(false)
   const [alcohol, setAlcohol] = useState(false)
 
-  // Times start at 7 pm. Until changed by hand, each one follows the others: the event ends two
-  // hours after it starts, and arrival and leaving match the event (or two hours, if private).
-  const [set, setSet] = useState<{
-    eventStart: string
-    eventEnd?: string
-    arrive?: string
-    leave?: string
-  }>({ eventStart: '19:00' })
+  // The event starts at 7 pm and, until its end is changed by hand, lasts two hours. The renter
+  // arrives half an hour before to set up and leaves half an hour after to clean up, unless they
+  // choose otherwise.
+  const [eventStart, setEventStart] = useState('19:00')
+  const [endChosen, setEventEnd] = useState<string>()
+  const [setup, setSetup] = useState(DEFAULT_PREP)
+  const [cleanup, setCleanup] = useState(DEFAULT_PREP)
   const isPublic = audience === 'public'
-  const eventStart = set.eventStart
-  const eventEnd = set.eventEnd ?? later(eventStart, 2)
-  const arrive = set.arrive ?? (isPublic ? eventStart : '19:00')
-  const leave = set.leave ?? (isPublic ? eventEnd : later(arrive, 2))
-  const change = (key: keyof typeof set) => (value: string) =>
-    setSet((s) => ({ ...s, [key]: value }))
+  const eventEnd = endChosen ?? later(eventStart, 2)
+  const hall = hallTimes(eventStart, eventEnd, setup, cleanup)
+  const arrive = hall.ok ? hall.arrive : eventStart
+  const leave = hall.ok ? hall.leave : eventEnd
 
   const fullDay = length === 'full'
-  const timesWrong = !fullDay && toMinutes(leave) <= toMinutes(arrive)
-  const eventOutside =
-    !fullDay &&
-    isPublic &&
-    (toMinutes(arrive) > toMinutes(eventStart) ||
-      toMinutes(leave) < toMinutes(eventEnd) ||
-      toMinutes(eventEnd) <= toMinutes(eventStart))
+  const timesWrong = !fullDay && !hall.ok
 
   const season = seasonFor(rates, day)
   const seasons = season ? [season] : (rates.seasons ?? [])
@@ -311,57 +336,45 @@ export function RentalInquiryForm({
 
         {!fullDay && (
           <div className="rf-times">
-            {isPublic && (
-              <div className="form-row">
-                <TimeSelect
-                  label="Event starts"
-                  name="eventStart"
-                  value={eventStart}
-                  onChange={change('eventStart')}
-                />
-                <TimeSelect
-                  label="Event ends"
-                  name="eventEnd"
-                  value={eventEnd}
-                  onChange={change('eventEnd')}
-                />
-              </div>
-            )}
             <div className="form-row">
               <TimeSelect
-                label={isPublic ? 'Arrive for setup' : 'Arrive'}
-                name="startTime"
-                value={arrive}
-                onChange={change('arrive')}
+                label="Event starts"
+                name="eventStart"
+                value={eventStart}
+                onChange={setEventStart}
               />
-              <TimeSelect
-                label={isPublic ? 'Leave after cleanup' : 'Leave'}
-                name="endTime"
-                value={leave}
-                onChange={change('leave')}
+              <TimeSelect label="Event ends" name="eventEnd" value={eventEnd} onChange={setEventEnd} />
+            </div>
+            <div className="form-row">
+              <PrepSelect
+                label="Setup before the event"
+                name="setupMinutes"
+                value={setup}
+                onChange={setSetup}
+              />
+              <PrepSelect
+                label="Cleanup after the event"
+                name="cleanupMinutes"
+                value={cleanup}
+                onChange={setCleanup}
               />
             </div>
-            {timesWrong ? (
+            {!hall.ok ? (
               <p className="rf-warning" role="alert">
-                Leaving has to be after arriving.
+                {hall.problem === 'order'
+                  ? 'The event has to end after it starts.'
+                  : 'Cleanup would run past midnight. Choose an earlier end or less cleanup time.'}
               </p>
             ) : (
               <>
-                <TimeBar
-                  arrive={arrive}
-                  leave={leave}
-                  event={isPublic ? [eventStart, eventEnd] : undefined}
-                />
+                <TimeBar arrive={arrive} eventStart={eventStart} eventEnd={eventEnd} leave={leave} />
                 <p className="rf-summary">
-                  You have the hall from {formatTime(arrive)} to {formatTime(leave)} (
-                  {hoursBetween(arrive, leave)}), including setup and cleanup.
-                  {isPublic && ' The calendar shows the event times.'}
+                  You have the hall from {formatTime(arrive)} to {formatTime(leave)},{' '}
+                  {hoursBetween(arrive, leave)} in all. The rent covers setup and cleanup.{' '}
+                  {isPublic
+                    ? `The hall calendar lists your event from ${short(eventStart)} to ${short(eventEnd)}, and notes that the hall is in use from ${short(arrive)} to ${short(leave)}.`
+                    : `The hall calendar shows “Private event” from ${short(arrive)} to ${short(leave)}.`}
                 </p>
-                {eventOutside && (
-                  <p className="rf-warning" role="alert">
-                    The event should start after you arrive and end before you leave.
-                  </p>
-                )}
               </>
             )}
           </div>
@@ -390,15 +403,29 @@ export function RentalInquiryForm({
             />{' '}
             Use the PA system{paPrice ? ` (${money(paPrice)})` : ''}
           </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              name="alcohol"
-              checked={alcohol}
-              onChange={(e) => setAlcohol(e.target.checked)}
-            />{' '}
-            Alcohol
-          </label>
+          <fieldset className="rf-yesno">
+            <legend>Will alcohol be served?</legend>
+            <label className="check">
+              <input
+                type="radio"
+                name="alcohol"
+                value="no"
+                checked={!alcohol}
+                onChange={() => setAlcohol(false)}
+              />{' '}
+              No
+            </label>
+            <label className="check">
+              <input
+                type="radio"
+                name="alcohol"
+                value="yes"
+                checked={alcohol}
+                onChange={() => setAlcohol(true)}
+              />{' '}
+              Yes
+            </label>
+          </fieldset>
           {alcohol && (
             <p className="rf-notice">
               Events serving alcohol require an insurance rider.{' '}

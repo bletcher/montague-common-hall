@@ -5,6 +5,7 @@ import { dayEntries, dayWindow, type DayEntry } from '@/lib/calendarCheck'
 import { getClient, getSettings } from '@/lib/payload'
 import { sendMail } from '@/lib/email'
 import { formatTime, messageConfirmation, rentalConfirmation } from '@/lib/confirmations'
+import { hallTimes, readPrep } from '@/lib/rentalTimes'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { eventTypes, spaces } from '@/lib/options'
 import type { RentalInquiry } from '@/payload-types'
@@ -46,33 +47,55 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     }
   }
 
-  // Full day (the day rate, no times) or by the hour. By the hour, the hall is booked from
-  // arrival to leaving; public events also give their own start and end for the calendar.
+  // Full day (the day rate, no times) or by the hour. By the hour, the renter gives the event's
+  // times and how long they need to set up before and clean up after; the hall is booked, and
+  // the rent charged, from arrival to leaving.
   const fullDay = form.get('length') === 'full'
   const isPublic = form.get('audience') === 'public'
   const clockTime = (key: string) => {
     const t = text(form, key, 5)
     return !fullDay && /^\d{2}:\d{2}$/.test(t) ? t : ''
   }
-  const eventStart = isPublic ? clockTime('eventStart') : ''
-  const eventEnd = isPublic ? clockTime('eventEnd') : ''
-  const startTime = clockTime('startTime') || eventStart
-  const endTime = clockTime('endTime') || eventEnd
-  if (!fullDay && (!startTime || !endTime || endTime <= startTime)) {
-    return {
-      status: 'error',
-      message: 'Please choose when you arrive and when you leave, or choose a full day.',
-    }
-  }
-  if (
-    eventStart &&
-    eventEnd &&
-    (eventEnd <= eventStart || startTime > eventStart || endTime < eventEnd)
-  ) {
-    return {
-      status: 'error',
-      message:
-        'Please check the times: arrive at or before the event starts, and leave at or after it ends.',
+  let eventStart = clockTime('eventStart')
+  let eventEnd = clockTime('eventEnd')
+  let startTime = ''
+  let endTime = ''
+  if (!fullDay) {
+    if (form.has('setupMinutes')) {
+      const hall = hallTimes(
+        eventStart,
+        eventEnd,
+        readPrep(form.get('setupMinutes')),
+        readPrep(form.get('cleanupMinutes')),
+      )
+      if (!hall.ok) {
+        return {
+          status: 'error',
+          message:
+            hall.problem === 'order'
+              ? 'Please check the times: the event has to end after it starts.'
+              : 'Please check the times: cleanup would run past midnight.',
+        }
+      }
+      startTime = hall.arrive
+      endTime = hall.leave
+    } else {
+      // A page loaded before the form asked for setup and cleanup sends arrival and leaving
+      // (and, for a public event, the event's own times).
+      if (!isPublic) eventStart = eventEnd = ''
+      startTime = clockTime('startTime') || eventStart
+      endTime = clockTime('endTime') || eventEnd
+      if (
+        !startTime ||
+        !endTime ||
+        endTime <= startTime ||
+        (eventStart && eventEnd && (eventStart < startTime || eventEnd > endTime))
+      ) {
+        return {
+          status: 'error',
+          message: 'Please check the times: arrive before the event starts and leave after it ends.',
+        }
+      }
     }
   }
 
@@ -97,7 +120,8 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     attendance: Number.isFinite(attendance) && attendance > 0 ? attendance : undefined,
     spaces: chosenSpaces as RentalInquiry['spaces'],
     needsPA: form.get('needsPA') === 'on',
-    alcohol: form.get('alcohol') === 'on',
+    // Only a definite yes: the form's answer defaults to no.
+    alcohol: ['yes', 'on'].includes(String(form.get('alcohol'))),
     message: text(form, 'message', 3000),
   }
 

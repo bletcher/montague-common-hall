@@ -2,9 +2,13 @@
  * A Google Calendar "new event" link for a rental, already filled in. Private rentals are titled
  * "Private event" with no personal details, because the hall calendar is public.
  *
- * The calendar entry spans the event itself. When the renter has the hall for longer (setup and
- * cleanup), a "Hall in use: …" line goes in the description; the website reads it back to show
- * both times and to check new requests against the whole time the hall is busy.
+ * A public event's calendar entry spans the event itself, which is what people coming to it need.
+ * When the renter has the hall for longer (setup and cleanup), a "Hall in use: …" line goes in the
+ * description; the website reads it back to show both times and to check new requests against
+ * the whole time the hall is busy.
+ *
+ * A private event's entry spans the whole time the hall is booked, setup and cleanup included:
+ * no one else comes to it, so all the calendar needs to say is when the hall is taken.
  */
 import { eventTypes } from './options'
 
@@ -73,7 +77,8 @@ export function inGoogleAccount(account: string | null | undefined, url: string)
   )
 }
 
-export function googleCalendarLink(r: CalendarLinkInput, calendarAccount?: string | null) {
+export function googleCalendarLink(input: CalendarLinkInput, calendarAccount?: string | null) {
+  const r = input.isPublic ? input : { ...input, eventStart: null, eventEnd: null }
   const hasEventTimes = Boolean(stamp(r.eventStart) && stamp(r.eventEnd))
   const start = stamp(hasEventTimes ? r.eventStart : r.start)
   const end = stamp(hasEventTimes ? r.eventEnd : r.end)

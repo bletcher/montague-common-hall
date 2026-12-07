@@ -165,7 +165,9 @@ export default async function CalendarPage({ searchParams }: Props) {
                     <span className="event-time">{formatTimeRange(e)}</span>
                     <span className="event-title">{e.title}</span>
                     {hallInUseText(e) && (
-                      <span className="event-inuse">Hall in use {hallInUseText(e)}</span>
+                      <span className="event-inuse">
+                        Hall in use {hallInUseText(e)}, for setup and cleanup
+                      </span>
                     )}
                     {e.description && <span className="event-desc">{e.description.replace(/<[^>]+>/g, ' ')}</span>}
                   </li>

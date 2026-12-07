@@ -39,7 +39,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
 The menu on the left has four groups:
 
 - **Inbox**: what arrives from the website: Rentals, Messages and Mailing list signups.
-- **Content**: what visitors see: Pages, News, Photos & files, the Home page, and Rental rates & FAQ.
+- **Content**: what visitors see: the Home page, Pages, News, Photos & files, and Rental rates & FAQ.
 - **Board**: the shared To-do list and this guide.
 - **Admin**: Board members and Site settings.
 
@@ -135,9 +135,11 @@ Each scheduler gets an email when a new request arrives (if no one is ticked as 
 1. **Private or public** event. Private events show as "Private event" on the public calendar, without the renter's name.
 2. **By the hour or full day**. A full day uses the full-day rate and needs no times.
 3. **The date**. When they pick a date, the form lists what's already on the hall calendar that day and marks anything that overlaps.
-4. **The times**, in 15-minute steps. For a private event they give only when they arrive and leave. For a public event they also give when the event starts and ends, so the calendar can show the event time and the time the hall is in use.
+4. **The times**. They give when the event starts and ends (in 15-minute steps), and how long they need before it to set up and after it to clean up: half an hour each unless they change it. The form works out when they arrive and leave, and shows the setup, the event and the cleanup on a bar. The rent covers the whole time, from arriving to leaving.
 
-They also say which spaces they need, the expected attendance, whether they want the PA system, and whether alcohol will be served. Serving alcohol needs an insurance rider, and the form tells them to contact us about it. The form shows an estimate of the rent as they go.`,
+They also say which spaces they need, the expected attendance, whether they want the PA system, and whether alcohol will be served (the answer starts at **No**). Serving alcohol needs an insurance rider, and the form tells them to contact us about it. The form shows an estimate of the rent as they go.
+
+On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole booking; **Event starts** and **Event ends** are the event itself.`,
   },
   {
     key: 'rentals-reply',
@@ -170,7 +172,8 @@ To change the times, or set the rent by hand, before you reply: click **Details*
 
 - Private events are titled **Private event**. Never put a renter's name in a title, because the calendar is public. Public events are titled with the group's name.
 - While the date is held, the title ends in **(hold)**. Once the rental is confirmed, open the event in Google Calendar and delete "(hold)" from the title. Step 5 reminds you.
-- When setup or cleanup runs beyond the event, the description has a line like **Hall in use: 5:30 pm – 10:30 pm**. The website uses it to show when the hall is busy and to spot clashes, so leave it in.`,
+- A **private** event goes on the calendar for the whole time the hall is booked, setup and cleanup included, since no one else comes to it.
+- A **public** event goes on the calendar at the event's own times, so people coming know when it starts. When setup or cleanup runs beyond the event, the description has a line like **Hall in use: 5:30 pm – 10:30 pm**. The website shows it under the event ("Hall in use 5:30 pm – 10:30 pm, for setup and cleanup") and uses it to spot clashes, so leave it in.`,
   },
   {
     key: 'rentals-paperwork',
@@ -282,6 +285,7 @@ The site's main pages (About, Rent the Hall, Calendar, Donate, News, Directions,
 
 ### Writing page text
 
+- To link to another page of the site, select the words, click the link button, and choose **Internal link**, then the page (or news post). Or choose **Custom URL** and type the page's address, such as /contact.
 - Use **headings** to break up long pages. Each heading can be linked to directly: a heading "Parking" on the Directions page can be linked as /directions#parking.
 - A link to **Google Maps** shows a small map of the hall.
 - A **PDF** added to the text is shown on the page, with a link to open it.`,

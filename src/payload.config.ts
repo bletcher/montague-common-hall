@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { LinkFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
@@ -89,7 +89,13 @@ export default buildConfig({
   },
   collections: [Pages, News, Media, RentalInquiries, Messages, Subscribers, Tasks, Users],
   globals: [Home, Rentals, SiteSettings, UserGuide],
-  editor: lexicalEditor(),
+  editor: lexicalEditor({
+    // Internal links can point only to things the public website shows.
+    features: ({ defaultFeatures }) => [
+      ...defaultFeatures.filter((f) => f.key !== 'link'),
+      LinkFeature({ enabledCollections: ['pages', 'news'] }),
+    ],
+  }),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

@@ -404,3 +404,13 @@ html[data-theme='dark'] {
   border: 1px solid var(--rs-rule);
   font-weight: 600;
 }
+
+/* Sidebar: Home page first under Content. Payload lists a group's collections before its
+   globals, so the order is set here. */
+.nav-group :has(> #nav-global-home) {
+  display: flex;
+  flex-direction: column;
+}
+#nav-global-home {
+  order: -1;
+}

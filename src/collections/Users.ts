@@ -1,6 +1,12 @@
 import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { isAdmin, isAdminField, isAdminOrSelf, isLoggedIn } from '../access'
+import {
+  RESET_LINK_HOURS,
+  RESET_SUBJECT,
+  resetEmailHTML,
+  resetLink,
+} from '../lib/passwordReset'
 
 const roles = [
   {
@@ -48,7 +54,19 @@ export const Users: CollectionConfig = {
     defaultColumns: ['name', 'email', 'roles'],
     group: 'Admin',
   },
-  auth: true,
+  auth: {
+    forgotPassword: {
+      expiration: RESET_LINK_HOURS * 60 * 60 * 1000,
+      // One email a minute per person, however often the button is clicked.
+      minRequestInterval: 60 * 1000,
+      generateEmailSubject: () => RESET_SUBJECT,
+      generateEmailHTML: (args) =>
+        resetEmailHTML({
+          name: (args?.user as { name?: string } | undefined)?.name,
+          url: resetLink(args?.token ?? ''),
+        }),
+    },
+  },
   access: {
     read: isLoggedIn,
     create: isAdmin,

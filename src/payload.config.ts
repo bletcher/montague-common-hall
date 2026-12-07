@@ -20,6 +20,7 @@ import { SiteSettings } from './globals/SiteSettings'
 import { UserGuide } from './globals/UserGuide'
 import { Home } from './globals/Home'
 import { Rentals } from './globals/Rentals'
+import { payloadEmailAdapter } from './lib/email'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -96,6 +97,8 @@ export default buildConfig({
       LinkFeature({ enabledCollections: ['pages', 'news'] }),
     ],
   }),
+  // Payload's own emails, such as "Forgot password?", go out like the rest of the site's.
+  email: payloadEmailAdapter,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

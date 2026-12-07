@@ -306,6 +306,7 @@ export const RentalInquiries: CollectionConfig = {
               type: 'select',
               options: [
                 { label: 'Check shredded', value: 'shredded' },
+                { label: 'Check destroyed', value: 'destroyed' },
                 { label: 'Check mailed back', value: 'returned' },
                 { label: 'Part kept', value: 'part-kept' },
                 { label: 'Kept in full', value: 'kept' },

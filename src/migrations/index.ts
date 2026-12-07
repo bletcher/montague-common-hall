@@ -24,6 +24,7 @@ import * as migration_20261204_151507_step_handlers from './20261204_151507_step
 import * as migration_20261204_151532_step_handlers_drop_columns from './20261204_151532_step_handlers_drop_columns';
 import * as migration_20261207_015001_setup_times_guide from './20261207_015001_setup_times_guide';
 import * as migration_20261207_024041_pa_question_guide from './20261207_024041_pa_question_guide';
+import * as migration_20261207_144627_forgot_password_guide from './20261207_144627_forgot_password_guide';
 
 export const migrations = [
   {
@@ -154,6 +155,11 @@ export const migrations = [
   {
     up: migration_20261207_024041_pa_question_guide.up,
     down: migration_20261207_024041_pa_question_guide.down,
-    name: '20261207_024041_pa_question_guide'
+    name: '20261207_024041_pa_question_guide',
+  },
+  {
+    up: migration_20261207_144627_forgot_password_guide.up,
+    down: migration_20261207_144627_forgot_password_guide.down,
+    name: '20261207_144627_forgot_password_guide'
   },
 ];

@@ -31,7 +31,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
 - Click **Board login** at the bottom of any page on the website, or go to the website address followed by **/admin**.
 - Sign in with your email address and the password an admin gave you.
 - To change your password, name or email, open your account: the round icon at the top right of every admin page. Then click **Save**.
-- Forgot your password? The "Forgot password?" link doesn't send an email yet. Ask an admin to set a new one for you.
+- Forgot your password? Click **Forgot password?** on the sign-in page and enter your email. You'll get an email from website@mail.montaguecommonhall.org with a link to choose a new password. The link works for an hour. No email after a few minutes? Check your spam folder, or ask an admin to set a new password for you.
 - To sign out, or to sign in as someone else, click **Log out** on your account page.
 
 ### Finding your way around
@@ -388,7 +388,7 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
 
 - **To add someone**: click **Create new**, enter their name, email and a password, tick their roles, and click **Save**. Tell them their password; they can change it from their account.
 - **To change roles**: open the member, tick or untick the boxes, and click **Save**. Members can change their own name, email and password, but not their own roles.
-- **To reset a forgotten password**: open the member and use **Change password**.
+- **To reset a forgotten password**: the member can click **Forgot password?** on the sign-in page to get an email with a link. Or open the member, use **Change password**, and tell them the new one.
 - **To remove someone**: open them and delete them.
 - At least one member must stay an admin. The site won't let you remove or untick the last one.
 

@@ -948,20 +948,88 @@ a:hover {
 .rf-checks {
   display: grid;
   gap: 8px;
+  max-width: 34rem;
 }
+/* Yes/no questions: the question on the left, a two-part switch on the right. */
 .form fieldset.rf-yesno {
   border: 0;
-  padding: 0;
+  padding: 10px 0;
   margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 20px;
+  justify-content: space-between;
+  gap: 8px 16px;
+  border-bottom: 1px solid var(--rule);
 }
 .rf-yesno legend {
   float: left;
   padding: 0;
-  margin-right: 8px;
+  font-weight: 500;
+}
+.rf-yesno-detail {
+  display: block;
+  font-weight: 400;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.rf-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  background: var(--sage-light);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.form .rf-switch label {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+}
+.rf-switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.rf-switch span {
+  display: block;
+  min-width: 4.5rem;
+  padding: 8px 18px;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.rf-switch label:hover span {
+  color: var(--ink);
+}
+.rf-switch input:checked + span {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 1px 2px rgb(47 47 47 / 0.18),
+    0 0 0 1px var(--rule);
+}
+/* A yes stands out: it adds something to the booking. */
+.rf-switch input[value='yes']:checked + span {
+  background: var(--sage-deep);
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(47 47 47 / 0.25);
+}
+.rf-switch input:focus-visible + span {
+  outline: 3px solid var(--sage-deep);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-switch span {
+    transition: none;
+  }
 }
 .rf-notice {
   margin: 0;

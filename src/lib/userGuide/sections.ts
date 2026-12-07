@@ -137,7 +137,7 @@ Each scheduler gets an email when a new request arrives (if no one is ticked as 
 3. **The date**. When they pick a date, the form lists what's already on the hall calendar that day and marks anything that overlaps.
 4. **The times**. They give when the event starts and ends (in 15-minute steps), and how long they need before it to set up and after it to clean up: half an hour each unless they change it. The form works out when they arrive and leave, and shows the setup, the event and the cleanup on a bar. The rent covers the whole time, from arriving to leaving.
 
-They also say which spaces they need, the expected attendance, whether they want the PA system, and whether alcohol will be served (the answer starts at **No**). Serving alcohol needs an insurance rider, and the form tells them to contact us about it. The form shows an estimate of the rent as they go.
+They also say which spaces they need, the expected attendance, and answer two No/Yes questions: whether they'll use the PA system and whether alcohol will be served. Both start at **No**. Serving alcohol needs an insurance rider, and the form tells them to contact us about it. The form shows an estimate of the rent as they go.
 
 On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole booking; **Event starts** and **Event ends** are the event itself.`,
   },

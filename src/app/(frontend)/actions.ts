@@ -119,7 +119,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     endTime,
     attendance: Number.isFinite(attendance) && attendance > 0 ? attendance : undefined,
     spaces: chosenSpaces as RentalInquiry['spaces'],
-    needsPA: form.get('needsPA') === 'on',
+    needsPA: ['yes', 'on'].includes(String(form.get('needsPA'))),
     // Only a definite yes: the form's answer defaults to no.
     alcohol: ['yes', 'on'].includes(String(form.get('alcohol'))),
     message: text(form, 'message', 3000),

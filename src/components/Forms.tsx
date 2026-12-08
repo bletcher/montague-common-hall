@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useActionState, useState } from 'react'
 
 import { submitMessage, subscribe, type FormState } from '@/app/(frontend)/actions'
-import { Turnstile } from './Turnstile'
+import { keepFormOnSubmit, Turnstile } from './Turnstile'
 
 const initial: FormState = { status: 'idle' }
 
@@ -32,7 +32,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
   }
 
   return (
-    <form action={action} className="form">
+    <form onSubmit={keepFormOnSubmit(action)} className="form">
       <div className="form-row">
         <label>
           <span className="label-text">
@@ -61,7 +61,7 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
         <input type="checkbox" name="wantsNewsletter" /> Send me occasional news and event
         announcements
       </label>
-      <Turnstile siteKey={siteKey} />
+      <Turnstile siteKey={siteKey} resetOn={state} />
       <Status state={state} />
       <button type="submit" className="button" disabled={pending}>
         {pending ? 'Sending…' : 'Send message'}

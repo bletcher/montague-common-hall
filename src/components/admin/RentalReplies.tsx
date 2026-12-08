@@ -4,6 +4,7 @@ import { useAuth, useField, useFormFields, useFormModified } from '@payloadcms/u
 import { useEffect, useState } from 'react'
 
 import { eventTypes } from '@/lib/options'
+import { alcoholPolicy } from '@/lib/rentalRules'
 import {
   gmailDraftLink,
   rentalReply,
@@ -21,6 +22,7 @@ type Lookups = {
   hallEmail: string
   mailingAddress: string
   lockBoxCode?: string | null
+  alcoholPolicy: string
   docs: ReplyContext['docs']
 }
 
@@ -46,6 +48,7 @@ function loadLookups(): Promise<Lookups> {
       hallEmail: settings.email,
       mailingAddress: settings.mailingAddress,
       lockBoxCode: settings.lockBoxCode,
+      alcoholPolicy: alcoholPolicy(settings.alcoholPolicy),
       docs: {
         agreement: doc(/agreement/i),
         checklist: doc(/checklist/i),
@@ -87,6 +90,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       start: (get('bookedStart') || get('startTime')) as string | undefined,
       end: (get('bookedEnd') || get('endTime')) as string | undefined,
       fullDay: Boolean(get('fullDay')),
+      alcohol: Boolean(get('alcohol')),
       eventStart: (get('bookedEventStart') || get('eventStart')) as string | undefined,
       eventEnd: (get('bookedEventEnd') || get('eventEnd')) as string | undefined,
       rent: get('rentDue') as number | null,
@@ -125,6 +129,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
     eventTypeLabel: eventTypes.find((t) => t.value === v.eventType)?.label ?? 'event',
     mailingAddress: lookups.mailingAddress,
     lockBoxCode: lookups.lockBoxCode,
+    alcoholPolicy: lookups.alcoholPolicy,
     siteUrl: lookups.siteUrl,
     docs: lookups.docs,
     signer: user?.name,

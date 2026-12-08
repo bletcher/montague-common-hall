@@ -7,6 +7,13 @@
 export const PREP_CHOICES = [0, 15, 30, 45, 60, 90, 120, 180] as const
 /** Half an hour each side, unless the renter says otherwise. */
 export const DEFAULT_PREP = 30
+/** Cleanup takes at least half an hour. */
+export const CLEANUP_CHOICES = PREP_CHOICES.filter((m) => m >= 30)
+
+/** A full-day rental: the hall from 8 am to 11 pm, with no loud music or noise after 10 pm. */
+export const FULL_DAY = { from: '08:00', to: '23:00', quietFrom: '22:00' } as const
+export const FULL_DAY_HOURS = '8 am to 11 pm'
+export const QUIET_RULE = 'No loud music or noise after 10 pm.'
 
 export const prepLabel = (minutes: number) =>
   minutes === 0
@@ -18,10 +25,10 @@ export const prepLabel = (minutes: number) =>
         : `${minutes % 60 ? `${Math.floor(minutes / 60)}½` : minutes / 60} hours`
 
 /** A setup or cleanup choice from a form, or the default for anything not on the list. */
-export const readPrep = (value: unknown) => {
+export const readPrep = (value: unknown, choices: readonly number[] = PREP_CHOICES) => {
   if (typeof value !== 'string' || value.trim() === '') return DEFAULT_PREP
   const n = Number(value)
-  return (PREP_CHOICES as readonly number[]).includes(n) ? n : DEFAULT_PREP
+  return choices.includes(n) ? n : DEFAULT_PREP
 }
 
 /** "19:30" → 1170. Null for anything that isn't a time of day. */

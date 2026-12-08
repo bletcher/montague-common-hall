@@ -52,9 +52,18 @@ describe('rental replies', () => {
     )
   })
 
-  it('says all day for a full-day rental', () => {
+  it('gives the full-day hours and the noise rule for a full-day rental', () => {
     const { body } = rentalReply('available', { ...base, fullDay: true })
-    expect(body).toContain('Saturday, February 13, 2027, all day.')
+    expect(body).toContain('Saturday, February 13, 2027, full day (8 am to 11 pm).')
+    expect(body).toContain('A full day means 8 am to 11 pm. No loud music or noise after 10 pm.')
+    expect(rentalReply('available', base).body).not.toContain('noise')
+  })
+
+  it('includes the alcohol policy when alcohol will be served', () => {
+    const policy = 'Wine and beer only, with an insurance rider.'
+    const { body } = rentalReply('available', { ...base, alcohol: true, alcoholPolicy: policy })
+    expect(body).toContain(`About serving alcohol: ${policy}`)
+    expect(rentalReply('available', { ...base, alcoholPolicy: policy }).body).not.toContain(policy)
   })
 
   it('leaves out the working when the rent was set by hand', () => {

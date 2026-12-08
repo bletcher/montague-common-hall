@@ -7,9 +7,18 @@ import { submitRentalInquiry, type FormState } from '@/app/(frontend)/actions'
 import { formatTime } from '@/lib/confirmations'
 import { eventTypes } from '@/lib/options'
 import { rentalPrice, seasonFor, type Rates } from '@/lib/rentalPrice'
-import { DEFAULT_PREP, hallTimes, PREP_CHOICES, prepLabel } from '@/lib/rentalTimes'
+import {
+  CLEANUP_CHOICES,
+  DEFAULT_PREP,
+  FULL_DAY,
+  FULL_DAY_HOURS,
+  hallTimes,
+  PREP_CHOICES,
+  prepLabel,
+  QUIET_RULE,
+} from '@/lib/rentalTimes'
 import { HallCalendarDay } from './HallCalendarDay'
-import { Turnstile } from './Turnstile'
+import { keepFormOnSubmit, Turnstile } from './Turnstile'
 
 const initial: FormState = { status: 'idle' }
 
@@ -158,17 +167,19 @@ function PrepSelect({
   name,
   value,
   onChange,
+  choices = PREP_CHOICES,
 }: {
   label: string
   name: string
   value: number
   onChange: (value: number) => void
+  choices?: readonly number[]
 }) {
   return (
     <label>
       {label}
       <select name={name} value={value} onChange={(e) => onChange(Number(e.target.value))}>
-        {PREP_CHOICES.map((m) => (
+        {choices.map((m) => (
           <option key={m} value={m}>
             {prepLabel(m)}
           </option>
@@ -228,10 +239,16 @@ export function RentalInquiryForm({
   siteKey,
   email,
   rates,
+  maxAttendance,
+  alcoholPolicy,
 }: {
   siteKey: string
   email: string
   rates: Rates
+  /** The most people allowed in the hall (Site settings → Rentals). */
+  maxAttendance: number
+  /** Shown when the renter says alcohol will be served (Site settings → Rentals). */
+  alcoholPolicy: string
 }) {
   const [state, action, pending] = useActionState(submitRentalInquiry, initial)
   const [audience, setAudience] = useState<'private' | 'public'>('private')
@@ -286,7 +303,7 @@ export function RentalInquiryForm({
   }
 
   return (
-    <form action={action} className="form rental-form">
+    <form onSubmit={keepFormOnSubmit(action)} className="form rental-form">
       <Step n={1} title="Your event">
         <div className="form-row">
           <label>
@@ -305,8 +322,10 @@ export function RentalInquiryForm({
             </select>
           </label>
           <label>
-            Expected attendance
-            <input name="attendance" type="number" min={1} max={500} inputMode="numeric" />
+            <span className="label-text">
+              Expected attendance <span className="rf-hint">up to {maxAttendance}</span>
+            </span>
+            <input name="attendance" type="number" min={1} max={maxAttendance} inputMode="numeric" />
           </label>
         </div>
         <fieldset className="rf-choices">
@@ -345,8 +364,8 @@ export function RentalInquiryForm({
           </label>
           <HallCalendarDay
             day={day}
-            start={fullDay ? '00:00' : arrive}
-            end={fullDay ? '24:00' : leave}
+            start={fullDay ? FULL_DAY.from : arrive}
+            end={fullDay ? FULL_DAY.to : leave}
           />
         </div>
 
@@ -368,7 +387,7 @@ export function RentalInquiryForm({
             onChange={() => setLength('full')}
             title="Full day"
             price={dayRate && `${dayRate} for the day`}
-            detail="The hall is yours for the whole day."
+            detail={`The hall is yours from ${FULL_DAY_HOURS}. ${QUIET_RULE}`}
           />
         </fieldset>
         {!season && rates.seasons && rates.seasons.length > 1 && (
@@ -398,6 +417,7 @@ export function RentalInquiryForm({
                 name="cleanupMinutes"
                 value={cleanup}
                 onChange={setCleanup}
+                choices={CLEANUP_CHOICES}
               />
             </div>
             {!hall.ok ? (
@@ -450,8 +470,7 @@ export function RentalInquiryForm({
           />
           {alcohol && (
             <p className="rf-notice">
-              Events serving alcohol require an insurance rider.{' '}
-              <a href={`mailto:${email}`}>Contact us</a> for more information.
+              {alcoholPolicy} <a href={`mailto:${email}`}>Contact us</a> with any questions.
             </p>
           )}
         </div>
@@ -482,14 +501,16 @@ export function RentalInquiryForm({
             <input name="email" type="email" required autoComplete="email" />
           </label>
           <label>
-            Phone
-            <input name="phone" type="tel" autoComplete="tel" />
+            <span className="label-text">
+              Phone <span className="req">required</span>
+            </span>
+            <input name="phone" type="tel" required autoComplete="tel" />
           </label>
         </div>
       </Step>
 
       <div className="rf-send">
-        <Turnstile siteKey={siteKey} />
+        <Turnstile siteKey={siteKey} resetOn={state} />
         {state.status === 'error' && (
           <p className="form-error" role="alert">
             {state.message}

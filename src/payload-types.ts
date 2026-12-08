@@ -885,6 +885,14 @@ export interface SiteSetting {
    * The combination for the key lock box at the hall. Schedulers give it to renters once a rental is confirmed. Change it here whenever the box is reset.
    */
   lockBoxCode?: string | null;
+  /**
+   * The Rent the Hall form won’t accept a larger expected attendance, and says what the limit is.
+   */
+  maxAttendance?: number | null;
+  /**
+   * Sent to renters who say alcohol will be served: in the automatic email after they send the form, and in the “Date available” reply.
+   */
+  alcoholPolicy?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1041,6 +1049,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   announcementText?: T;
   announcementLink?: T;
   lockBoxCode?: T;
+  maxAttendance?: T;
+  alcoholPolicy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

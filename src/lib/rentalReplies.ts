@@ -4,6 +4,7 @@
  * Pure: the admin button component gathers the details and calls these.
  */
 import { formatDay, formatTime, greeting } from './confirmations'
+import { FULL_DAY_HOURS, QUIET_RULE } from './rentalTimes'
 
 export type ReplyKey = 'available' | 'taken' | 'paperwork' | 'before' | 'thanks'
 
@@ -17,6 +18,10 @@ export type ReplyContext = {
   eventStart?: string | null
   eventEnd?: string | null
   fullDay?: boolean
+  /** The renter said alcohol will be served. */
+  alcohol?: boolean
+  /** Site settings → Rentals. */
+  alcoholPolicy?: string | null
   rent?: number | null
   priceBreakdown?: string | null
   priceByHand?: boolean | null
@@ -55,7 +60,7 @@ const link = (siteUrl: string, path?: string) =>
  * hall is booked for longer: "… 2:00 pm to 7:00 pm (the event itself 3:00 pm to 6:00 pm)".
  */
 const when = (c: ReplyContext) => {
-  if (c.fullDay) return `${formatDay(c.day)}, all day`
+  if (c.fullDay) return `${formatDay(c.day)}, full day (${FULL_DAY_HOURS})`
   const start = formatTime(c.start ?? '')
   const end = formatTime(c.end ?? '')
   const eventStart = formatTime(c.eventStart ?? '')
@@ -102,6 +107,10 @@ export function rentalReply(key: ReplyKey, c: ReplyContext): { subject: string; 
         mailTo(c),
         '',
         'The date is yours once the signed agreement and both checks arrive.',
+        ...(c.fullDay ? ['', `A full day means ${FULL_DAY_HOURS}. ${QUIET_RULE}`] : []),
+        ...(c.alcohol && c.alcoholPolicy?.trim()
+          ? ['', `About serving alcohol: ${c.alcoholPolicy.trim()}`]
+          : []),
         ...(checklist
           ? ['', `Please also look over the renter checklist before your event: ${checklist}`]
           : []),

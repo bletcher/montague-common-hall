@@ -4,6 +4,7 @@ import { RentalInquiryForm } from '@/components/Forms'
 import { PageIntro } from '@/components/PageIntro'
 import { getPage, pageMetadata } from '@/lib/pages'
 import { getClient, getSettings } from '@/lib/payload'
+import { alcoholPolicy, attendanceLimit } from '@/lib/rentalRules'
 import { turnstileSiteKey } from '@/lib/turnstile'
 
 export const generateMetadata = (): Promise<Metadata> =>
@@ -117,6 +118,8 @@ export default async function RentPage() {
             siteKey={turnstileSiteKey()}
             email={settings.email}
             rates={{ seasons: rentals.seasons, extras: rentals.extras }}
+            maxAttendance={attendanceLimit(settings.maxAttendance)}
+            alcoholPolicy={alcoholPolicy(settings.alcoholPolicy)}
           />
         </div>
       </section>

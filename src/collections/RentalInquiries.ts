@@ -4,6 +4,7 @@ import { isAdmin, isLoggedIn, isSchedulerField, isSchedulerOrTreasurerField } fr
 import { eventTypes, spaces } from '../lib/options'
 import { CHECK_FAILED, checkCalendar } from '../lib/calendarCheck'
 import { rentalPrice } from '../lib/rentalPrice'
+import { FULL_DAY } from '../lib/rentalTimes'
 import { readHandlers, type StepKey } from '../lib/rentalSteps'
 import type { RentalInquiry } from '../payload-types'
 
@@ -86,9 +87,9 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
   // What the hall calendar has that day: checked on arrival, and again when the date or times
   // change (not on every save, or a rental would soon find its own calendar entry).
   const day = (data.bookedDate ?? doc.bookedDate)?.slice(0, 10)
-  // A full-day rental keeps the hall busy all day.
-  const start = doc.fullDay ? '00:00' : (data.bookedStart ?? doc.bookedStart)
-  const end = doc.fullDay ? '24:00' : (data.bookedEnd ?? doc.bookedEnd)
+  // A full-day rental has the hall from 8 am to 11 pm.
+  const start = doc.fullDay ? FULL_DAY.from : (data.bookedStart ?? doc.bookedStart)
+  const end = doc.fullDay ? FULL_DAY.to : (data.bookedEnd ?? doc.bookedEnd)
   const moved =
     !originalDoc ||
     day !== originalDoc.bookedDate?.slice(0, 10) ||

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { DEFAULT_PREP, hallTimes, prepLabel, readPrep } from '@/lib/rentalTimes'
+import { CLEANUP_CHOICES, DEFAULT_PREP, hallTimes, prepLabel, readPrep } from '@/lib/rentalTimes'
 
 describe('setup and cleanup around the event', () => {
   it('gives half an hour each side unless the renter chooses otherwise', () => {
@@ -25,6 +25,13 @@ describe('setup and cleanup around the event', () => {
     expect(readPrep('0')).toBe(0)
     expect(readPrep('17')).toBe(DEFAULT_PREP)
     expect(readPrep(null)).toBe(DEFAULT_PREP)
+  })
+
+  it('allows at least half an hour of cleanup', () => {
+    expect(CLEANUP_CHOICES[0]).toBe(30)
+    expect(readPrep('0', CLEANUP_CHOICES)).toBe(DEFAULT_PREP)
+    expect(readPrep('15', CLEANUP_CHOICES)).toBe(DEFAULT_PREP)
+    expect(readPrep('60', CLEANUP_CHOICES)).toBe(60)
   })
 
   it('names the choices plainly', () => {

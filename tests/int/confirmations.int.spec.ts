@@ -62,11 +62,15 @@ describe('visitor confirmation emails', () => {
       spaceLabels: [],
       needsPA: false,
       alcohol: true,
+      alcoholPolicy: 'Wine and beer only, with an insurance rider.',
       contactEmail: 'info@montaguecommonhall.org',
     })
-    expect(text).toContain('  Time: full day')
+    expect(text).toContain('  Time: full day, 8 am to 11 pm. No loud music or noise after 10 pm.')
     expect(text).not.toContain('Time in the hall')
-    expect(text).toContain('serving alcohol, which needs an insurance rider')
+    expect(text).toContain('serving alcohol (see the alcohol policy below)')
+    expect(text).toContain(
+      ['Alcohol policy', '', 'Wine and beer only, with an insurance rider.', ''].join('\n'),
+    )
   })
 
   it('confirms a contact message without repeating it', () => {

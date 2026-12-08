@@ -27,6 +27,7 @@ import * as migration_20261207_024041_pa_question_guide from './20261207_024041_
 import * as migration_20261207_144627_forgot_password_guide from './20261207_144627_forgot_password_guide';
 import * as migration_20261207_194347_check_destroyed_option from './20261207_194347_check_destroyed_option';
 import * as migration_20261207_201619_merge_check_destroyed from './20261207_201619_merge_check_destroyed';
+import * as migration_20261208_224543_rental_rules from './20261208_224543_rental_rules';
 
 export const migrations = [
   {
@@ -172,6 +173,11 @@ export const migrations = [
   {
     up: migration_20261207_201619_merge_check_destroyed.up,
     down: migration_20261207_201619_merge_check_destroyed.down,
-    name: '20261207_201619_merge_check_destroyed'
+    name: '20261207_201619_merge_check_destroyed',
+  },
+  {
+    up: migration_20261208_224543_rental_rules.up,
+    down: migration_20261208_224543_rental_rules.down,
+    name: '20261208_224543_rental_rules'
   },
 ];

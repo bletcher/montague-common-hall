@@ -23,6 +23,7 @@ import {
   type StepHandlers,
   type StepKey,
 } from '@/lib/rentalSteps'
+import { FULL_DAY_HOURS } from '@/lib/rentalTimes'
 import type { User } from '@/payload-types'
 
 import { CalendarButton } from './AddToCalendar'
@@ -525,7 +526,7 @@ export function RentalOverview() {
     r.needsPA && 'The PA system',
     r.alcohol && 'Alcohol (needs an insurance rider)',
   ].filter(Boolean) as string[]
-  const hall = r.fullDay ? 'All day' : span(r.hallFrom, r.hallTo)
+  const hall = r.fullDay ? `Full day, ${FULL_DAY_HOURS}` : span(r.hallFrom, r.hallTo)
   const event = r.fullDay ? '' : span(r.eventFrom, r.eventTo)
 
   return (

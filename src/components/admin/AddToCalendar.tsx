@@ -4,6 +4,7 @@ import { useField, useFormFields } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
 import { googleCalendarLink } from '@/lib/calendarLink'
+import { FULL_DAY } from '@/lib/rentalTimes'
 import type { SiteSetting } from '@/payload-types'
 
 import { useCanSchedule } from './RentalReplies'
@@ -54,8 +55,10 @@ export function CalendarButton() {
     )
   }
 
-  // A full-day rental goes on the calendar as an all-day event.
-  const times = v.fullDay ? { start: null, end: null, eventStart: null, eventEnd: null } : {}
+  // A full-day rental has the hall from 8 am to 11 pm.
+  const times = v.fullDay
+    ? { start: FULL_DAY.from, end: FULL_DAY.to, eventStart: null, eventEnd: null }
+    : {}
   const href = googleCalendarLink({ ...v, ...times, held: v.status === 'held' }, calendarId)
   const account = calendarId?.includes('@') ? calendarId : 'the hall’s account'
   return (

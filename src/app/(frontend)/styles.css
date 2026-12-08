@@ -694,6 +694,11 @@ a:hover {
   font-size: var(--step--1);
   color: var(--terra-text);
 }
+.rf-hint {
+  font-weight: 400;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
 .form-error {
   color: #9b1c1c;
   font-weight: 500;

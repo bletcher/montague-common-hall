@@ -7,6 +7,8 @@
  * lists) are repeated back.
  */
 
+import { FULL_DAY_HOURS, QUIET_RULE } from './rentalTimes'
+
 const SITE = 'https://montaguecommonhall.org'
 
 /** "Hello Jane," using the first name, or plain "Hello," if the name looks like a link or address. */
@@ -53,6 +55,8 @@ type RentalCopy = {
   spaceLabels: string[]
   needsPA: boolean
   alcohol: boolean
+  /** Sent when alcohol will be served (Site settings → Rentals). */
+  alcoholPolicy?: string
   contactEmail: string
 }
 
@@ -73,7 +77,7 @@ export function rentalConfirmation(r: RentalCopy): { subject: string; text: stri
   const eventTime = span(r.eventStart ?? '', r.eventEnd ?? '')
   const extras = [
     r.needsPA && 'the PA system',
-    r.alcohol && 'serving alcohol, which needs an insurance rider',
+    r.alcohol && 'serving alcohol (see the alcohol policy below)',
   ].filter(Boolean)
 
   const lines = [
@@ -84,7 +88,7 @@ export function rentalConfirmation(r: RentalCopy): { subject: string; text: stri
     `  Event: ${r.eventTypeLabel}${r.isPublic ? ' (open to the public)' : ''}`,
     `  Date: ${formatDay(r.preferredDate)}${r.alternateDate ? `, or ${formatDay(r.alternateDate)}` : ''}`,
     ...(r.fullDay
-      ? ['  Time: full day']
+      ? [`  Time: full day, ${FULL_DAY_HOURS}. ${QUIET_RULE}`]
       : [
           ...(eventTime !== 'not given' && eventTime !== time
             ? [`  Event time: ${eventTime}`]
@@ -95,6 +99,7 @@ export function rentalConfirmation(r: RentalCopy): { subject: string; text: stri
     ...(r.spaceLabels.length ? [`  Spaces: ${r.spaceLabels.join(', ')}`] : []),
     ...(extras.length ? [`  Also: ${extras.join('; ')}`] : []),
     '',
+    ...(r.alcohol && r.alcoholPolicy ? ['Alcohol policy', '', r.alcoholPolicy, ''] : []),
     'What happens next',
     '',
     'This request does not reserve the date yet. A board member will check the calendar and reply by',

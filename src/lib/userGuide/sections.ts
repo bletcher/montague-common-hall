@@ -57,7 +57,7 @@ Nothing changes until you click **Save**, or **Publish changes** on pages and ne
 
 - **No role ticked**: can sign in, see everything, use the To-do list, add board notes to rentals, and change their own account.
 - **Editor**: the website's content: pages, news, the home page, photos and files, contact messages, the mailing list, and this guide.
-- **Scheduler**: rentals. Gets an email for each new rental request, replies to renters, holds dates, puts rentals on the calendar, records paperwork, and sends the lock box combination. Schedulers can see and change the lock box combination.
+- **Scheduler**: rentals. Gets an email for each new rental request, replies to renters, holds dates, puts rentals on the calendar, records paperwork, and sends the lock box combination. Schedulers can see and change the lock box combination, the attendance limit and the alcohol policy, under **Admin → Site settings → Rentals**.
 - **Treasurer**: records the rent and deposit checks on each rental, settles deposits, and sees the income summary on the dashboard.
 - **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.`,
   },
@@ -133,11 +133,11 @@ Each scheduler gets an email when a new request arrives (if no one is ticked as 
     markdown: `The **Rent the Hall** page asks renters, in four steps:
 
 1. **Private or public** event. Private events show as "Private event" on the public calendar, without the renter's name.
-2. **By the hour or full day**. A full day uses the full-day rate and needs no times.
+2. **By the hour or full day**. A full day is **8 am to 11 pm**, with no loud music or noise after 10 pm. It uses the full-day rate and needs no times.
 3. **The date**. When they pick a date, the form lists what's already on the hall calendar that day and marks anything that overlaps.
-4. **The times**. They give when the event starts and ends (in 15-minute steps), and how long they need before it to set up and after it to clean up: half an hour each unless they change it. The form works out when they arrive and leave, and shows the setup, the event and the cleanup on a bar. The rent covers the whole time, from arriving to leaving.
+4. **The times**. They give when the event starts and ends (in 15-minute steps), and how long they need before it to set up and after it to clean up: half an hour each unless they change it. Cleanup can't be less than half an hour. The form works out when they arrive and leave, and shows the setup, the event and the cleanup on a bar. The rent covers the whole time, from arriving to leaving.
 
-They also say which spaces they need, the expected attendance, and answer two No/Yes questions: whether they'll use the PA system and whether alcohol will be served. Both start at **No**. Serving alcohol needs an insurance rider, and the form tells them to contact us about it. The form shows an estimate of the rent as they go.
+They also say which spaces they need and the expected attendance (no more than the limit in **Site settings → Rentals**, 120 to start with), and answer two No/Yes questions: whether they'll use the PA system and whether alcohol will be served. Both start at **No**. If they answer **Yes** to alcohol, the form shows the alcohol policy, and the automatic email they get after sending the form includes it. The form shows an estimate of the rent as they go. A phone number is required.
 
 On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole booking; **Event starts** and **Event ends** are the event itself.`,
   },
@@ -149,7 +149,7 @@ On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole bo
 2. The first box in the step says what's on the hall calendar that day: nothing, other things that don't overlap, or something that **overlaps** the requested times (marked with a red bar). It's checked when the request arrives and again whenever the date or times change. If it says the calendar couldn't be checked, look at the hall calendar yourself.
 3. Read the booking at the top of the page, and what the renter wrote, which is shown in the step.
 4. If the date is free, click **Draft in Gmail** next to **Date available**. If it isn't, use **Date taken**. Google asks for the hall's info@ account first: choose it, or sign in to it if asked.
-5. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. Change anything you like. **Check that the From line shows info@ before you send.**
+5. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. For a full day it gives the hours (8 am to 11 pm) and the noise rule, and if the renter said alcohol will be served it includes the alcohol policy. Change anything you like. **Check that the From line shows info@ before you send.**
 6. Back on the rental, click **Save** in the step. **Date available** marks the rental as replied and moves it on to step 2. **Date taken** marks it as declined.
 
 **Copy**, next to **Draft in Gmail**, puts the same reply on your clipboard instead, to paste into any email.
@@ -378,7 +378,7 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
 - **Calendar**: the Google Calendar ID the website reads from.
 - **Donations**: the Donate page's options; see "Donations".
 - **Announcement bar**: a short notice at the top of every page, with an optional link. Tick **Show announcement** to turn it on, and untick it to take it down.
-- **Rentals**: the lock box combination. Schedulers can change this tab too.`,
+- **Rentals**: the lock box combination, the most people allowed in the hall (the Rent the Hall form won't take a larger attendance), and the alcohol policy sent to renters who serve alcohol. Schedulers can change this tab too.`,
   },
   {
     key: 'board-members',

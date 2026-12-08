@@ -5,7 +5,8 @@ import { dayEntries, dayWindow, type DayEntry } from '@/lib/calendarCheck'
 import { getClient, getSettings } from '@/lib/payload'
 import { sendMail } from '@/lib/email'
 import { formatTime, messageConfirmation, rentalConfirmation } from '@/lib/confirmations'
-import { hallTimes, readPrep } from '@/lib/rentalTimes'
+import { alcoholPolicy, attendanceLimit } from '@/lib/rentalRules'
+import { CLEANUP_CHOICES, FULL_DAY_HOURS, hallTimes, readPrep } from '@/lib/rentalTimes'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { eventTypes, spaces } from '@/lib/options'
 import type { RentalInquiry } from '@/payload-types'
@@ -35,15 +36,28 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   const email = text(form, 'email', 200)
   const preferredDate = text(form, 'preferredDate', 20)
   const eventType = text(form, 'eventType', 40)
+  const phone = text(form, 'phone', 40)
   if (
     !name ||
     !isEmail(email) ||
+    // A phone number: at least seven digits, however it is written.
+    phone.replace(/\D/g, '').length < 7 ||
     !preferredDate ||
     !eventTypes.some((t) => t.value === eventType)
   ) {
     return {
       status: 'error',
-      message: 'Please fill in your name, a valid email, the type of event, and a preferred date.',
+      message:
+        'Please fill in your name, a valid email, a phone number, the type of event, and a preferred date.',
+    }
+  }
+  const settings = await getSettings()
+  const maxAttendance = attendanceLimit(settings.maxAttendance)
+  const attendance = Number(text(form, 'attendance', 6))
+  if (Number.isFinite(attendance) && attendance > maxAttendance) {
+    return {
+      status: 'error',
+      message: `The hall holds at most ${maxAttendance} people. Please check the expected attendance.`,
     }
   }
 
@@ -66,7 +80,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
         eventStart,
         eventEnd,
         readPrep(form.get('setupMinutes')),
-        readPrep(form.get('cleanupMinutes')),
+        readPrep(form.get('cleanupMinutes'), CLEANUP_CHOICES),
       )
       if (!hall.ok) {
         return {
@@ -99,7 +113,6 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     }
   }
 
-  const attendance = Number(text(form, 'attendance', 6))
   const chosenSpaces = form
     .getAll('spaces')
     .filter((s): s is string => typeof s === 'string' && spaces.some((o) => o.value === s))
@@ -110,7 +123,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     eventType: eventType as RentalInquiry['eventType'],
     preferredDate: atNoon(preferredDate),
     organization: text(form, 'organization', 200),
-    phone: text(form, 'phone', 40),
+    phone,
     isPublic,
     fullDay,
     startTime,
@@ -129,7 +142,6 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   const doc = await payload.create({ collection: 'rental-inquiries', data, overrideAccess: true })
 
   const typeLabel = eventTypes.find((t) => t.value === eventType)?.label ?? eventType
-  const settings = await getSettings()
   const alert = sendMail({
     to: await rentalAlertRecipients(),
     replyTo: email,
@@ -137,7 +149,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     text: [
       `${name}${data.organization ? ` (${data.organization})` : ''} <${email}>${data.phone ? `, ${data.phone}` : ''}`,
       `Event: ${typeLabel}${data.isPublic ? ' (public)' : ''}`,
-      `Date: ${preferredDate}${fullDay ? ', full day' : ''}`,
+      `Date: ${preferredDate}${fullDay ? `, full day (${FULL_DAY_HOURS})` : ''}`,
       ...(eventStart ? [`Event: ${formatTime(eventStart)} to ${formatTime(eventEnd)}`] : []),
       ...(fullDay
         ? []
@@ -173,6 +185,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       spaceLabels: chosenSpaces.map((v) => spaces.find((o) => o.value === v)?.label ?? v),
       needsPA: data.needsPA,
       alcohol: data.alcohol,
+      alcoholPolicy: alcoholPolicy(settings.alcoholPolicy),
       contactEmail: settings.notificationEmail,
     }),
   })

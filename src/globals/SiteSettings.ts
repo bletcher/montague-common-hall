@@ -1,6 +1,7 @@
 import type { Field, GlobalConfig } from 'payload'
 
 import { anyone, isAdminField, isScheduler, isSchedulerField } from '../access'
+import { ALCOHOL_POLICY, MAX_ATTENDANCE } from '../lib/rentalRules'
 
 /** Everything except the Rentals tab: only admins can change it. */
 const adminsOnly = (fields: Field[]): Field[] =>
@@ -160,7 +161,7 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Rentals',
           description:
-            'Only schedulers and admins can see or change this tab. Nothing here is shown on the public website.',
+            'Schedulers and admins can change this tab. The lock box combination is never shown on the public website; the attendance limit and alcohol policy are.',
           fields: [
             {
               name: 'lockBoxCode',
@@ -170,6 +171,27 @@ export const SiteSettings: GlobalConfig = {
               admin: {
                 description:
                   'The combination for the key lock box at the hall. Schedulers give it to renters once a rental is confirmed. Change it here whenever the box is reset.',
+              },
+            },
+            {
+              name: 'maxAttendance',
+              label: 'Most people allowed in the hall',
+              type: 'number',
+              min: 1,
+              defaultValue: MAX_ATTENDANCE,
+              admin: {
+                description:
+                  'The Rent the Hall form won’t accept a larger expected attendance, and says what the limit is.',
+              },
+            },
+            {
+              name: 'alcoholPolicy',
+              label: 'Alcohol policy',
+              type: 'textarea',
+              defaultValue: ALCOHOL_POLICY,
+              admin: {
+                description:
+                  'Sent to renters who say alcohol will be served: in the automatic email after they send the form, and in the “Date available” reply.',
               },
             },
           ],

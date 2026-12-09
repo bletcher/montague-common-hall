@@ -140,12 +140,14 @@ Each scheduler gets an email when a new request arrives (if no one is ticked as 
     audience: ['scheduler'],
     markdown: `The **Rent the Hall** page asks renters, in four steps:
 
-1. **Private or public** event. Private events show as "Private event" on the public calendar, without the renter's name.
+1. **Private or public** event. Private events show as "Private event" on the public calendar, without the renter's name. For a **public** event the form also asks, in a box marked as going on the public calendar, for a few words **about the event** and whether they'll **sell tickets**. If they will, it asks the ticket price and a web address where people can buy them.
 2. **By the hour or full day**. A full day is **8 am to 11 pm**, with no loud music or noise after 10 pm. It uses the full-day rate and needs no times.
 3. **The date**. When they pick a date, the form lists what's already on the hall calendar that day and marks anything that overlaps.
 4. **The times**. They give when the event starts and ends (in 15-minute steps), and how long they need before it to set up and after it to clean up: half an hour each unless they change it. Cleanup can't be less than half an hour. The form works out when they arrive and leave, and shows the setup, the event and the cleanup on a bar. The rent covers the whole time, from arriving to leaving.
 
-They also say which spaces they need and the expected attendance (no more than the limit in **Site settings → Rentals**, 120 to start with), and answer two No/Yes questions: whether they'll use the PA system and whether alcohol will be served. Both start at **No**. If they answer **Yes** to alcohol, the form shows the alcohol policy, and the automatic email they get after sending the form includes it. The form shows an estimate of the rent as they go. A phone number is required.
+They also say which spaces they need and the expected attendance (no more than the limit in **Site settings → Rentals**, 120 to start with), and answer two No/Yes questions: whether they'll use the PA system and whether alcohol will be served. Both start at **No**. If they answer **Yes** to alcohol, the form shows the alcohol policy, and the automatic email they get after sending the form includes it. The form shows an estimate of the rent as they go. A phone number is required. The last box, **Notes for the board**, is for questions and anything the board should know; only the board sees it.
+
+On the rental, what they wrote for the calendar and the tickets are under **Details → What the renter asked for → For the public calendar**, where you can tidy them. Step 1 shows them under what they wrote.
 
 On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole booking; **Event starts** and **Event ends** are the event itself.`,
   },
@@ -157,7 +159,7 @@ On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole bo
 2. The first box in the step says what's on the hall calendar that day: nothing, other things that don't overlap, or something that **overlaps** the requested times (marked with a red bar). It's checked when the request arrives and again whenever the date or times change. If it says the calendar couldn't be checked, look at the hall calendar yourself.
 3. Read the booking at the top of the page, and what the renter wrote, which is shown in the step.
 4. If the date is free, click **Draft in Gmail** next to **Date available**. If it isn't, use **Date taken**. Google asks for the hall's info@ account first: choose it, or sign in to it if asked.
-5. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. For a full day it gives the hours (8 am to 11 pm) and the noise rule, and if the renter said alcohol will be served it includes the alcohol policy. Change anything you like. **Check that the From line shows info@ before you send.**
+5. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. For a full day it gives the hours (8 am to 11 pm) and the noise rule, and if the renter said alcohol will be served it includes the alcohol policy. Change anything you like. (The wording of all these emails is under **Content → Rental emails**; see "Rentals: changing the emails to renters".) **Check that the From line shows info@ before you send.**
 6. Back on the rental, it asks **Did you send it?** Once you've sent the email, click **Yes, it's sent**. (Click **Not yet** if you didn't.) Then click **Save** in the step. **Date available** marks the rental as replied and moves it on to step 2. **Date taken** marks it as declined.
 
 Each reply then shows **Sent** with the date and who sent it, and step 2 says whether the Date available email has gone, so no one sends it twice. The dashboard shows it too.
@@ -183,7 +185,7 @@ To change the times, or set the rent by hand, before you reply: click **Details*
 - Private events are titled **Private event**. Never put a renter's name in a title, because the calendar is public. Public events are titled with the group's name.
 - While the date is held, the title ends in **(hold)**. Once the rental is confirmed, open the event in Google Calendar and delete "(hold)" from the title. Step 5 reminds you.
 - A **private** event goes on the calendar for the whole time the hall is booked, setup and cleanup included, since no one else comes to it.
-- A **public** event goes on the calendar at the event's own times, so people coming know when it starts. When setup or cleanup runs beyond the event, the description has a line like **Hall in use: 5:30 pm – 10:30 pm**. The website shows it under the event ("Hall in use 5:30 pm – 10:30 pm, for setup and cleanup") and uses it to spot clashes, so leave it in.`,
+- A **public** event goes on the calendar at the event's own times, so people coming know when it starts. Its description starts with what the renter wrote for the calendar, and the ticket price and where to buy tickets. The website's Calendar page shows the description, with the ticket address as a link. Tidy what they wrote in **Details** before you click **Add to Google Calendar**, or edit it in Google Calendar afterwards. When setup or cleanup runs beyond the event, the description has a line like **Hall in use: 5:30 pm – 10:30 pm**. The website shows it under the event ("Hall in use 5:30 pm – 10:30 pm, for setup and cleanup") and uses it to spot clashes, so leave it in.`,
   },
   {
     key: 'rentals-paperwork',
@@ -296,6 +298,19 @@ Open **Content → Rental rates & FAQ**:
 - **Documents** tab: the rental agreement, the renter checklist, and the heating and cooling instructions. The replies to renters find these by their labels, so keep the words "agreement", "checklist", "heating" and "cooling" in the labels. To replace one, upload the new PDF under Photos & files first, then choose it here.
 
 The Rent the Hall page's title, introduction and photo are under **Pages → Rent the Hall**.`,
+  },
+  {
+    key: 'rental-emails',
+    title: 'Rentals: changing the emails to renters',
+    audience: ['scheduler', 'editor'],
+    markdown: `The emails schedulers send renters from a rental's steps (**Date available**, **Date taken**, **Paperwork reminder**, **Before your event** and **Thank you**) are written under **Content → Rental emails**. Editors and schedulers can change them. There's a tab for each email, with its **Subject** and the **Email** itself, in the same kind of edit box as the website's pages.
+
+Words in curly brackets, like **{greeting}** or **{when}**, are filled in for each rental when a scheduler clicks **Draft in Gmail** or **Copy**. Each tab lists the ones it can use and what they become. Type them exactly as listed, braces included. Some, such as **{alcohol policy}**, are empty for some rentals: then the whole line they're on is left out, so give them a line of their own.
+
+- **Bold**, italics and headings don't carry over: Gmail drafts are plain text. A link shows as its words followed by the address.
+- To go back to the standard wording of an email, empty its Email box and save. An empty Subject uses the standard subject, shown greyed out in the box.
+- The scheduler can still change anything in Gmail before sending.
+- **Save** keeps the change for every rental from then on. The automatic email a renter gets when they send the Rent the Hall form isn't here; ask the maintainers to change it.`,
   },
   {
     key: 'calendar',

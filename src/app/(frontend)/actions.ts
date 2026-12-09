@@ -5,6 +5,7 @@ import { dayEntries, dayWindow, type DayEntry } from '@/lib/calendarCheck'
 import { getClient, getSettings } from '@/lib/payload'
 import { sendMail } from '@/lib/email'
 import { formatTime, messageConfirmation, rentalConfirmation } from '@/lib/confirmations'
+import { LIMITS, listingLines, ticketLink, type Listing } from '@/lib/rentalListing'
 import { alcoholPolicy, attendanceLimit } from '@/lib/rentalRules'
 import { CLEANUP_CHOICES, FULL_DAY_HOURS, hallTimes, readPrep } from '@/lib/rentalTimes'
 import { verifyTurnstile } from '@/lib/turnstile'
@@ -113,6 +114,30 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     }
   }
 
+  // A public event's note for the hall calendar, and its tickets. Not kept for a private event.
+  const listing: Listing = {}
+  if (isPublic) {
+    const note = text(form, 'calendarNote', LIMITS.calendarNote + 50)
+      .replace(/\r\n?/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .slice(0, LIMITS.calendarNote)
+    if (note) listing.calendarNote = note
+    if (form.get('sellsTickets') === 'yes') {
+      const price = text(form, 'ticketPrice', LIMITS.ticketPrice)
+      const where = text(form, 'ticketUrl', LIMITS.ticketUrl)
+      const url = where ? ticketLink(where) : null
+      if (where && !url) {
+        return {
+          status: 'error',
+          message:
+            'Please check where to buy tickets: it should be a web address, like https://example.org/tickets.',
+        }
+      }
+      if (price) listing.ticketPrice = price
+      if (url) listing.ticketUrl = url
+    }
+  }
+
   const chosenSpaces = form
     .getAll('spaces')
     .filter((s): s is string => typeof s === 'string' && spaces.some((o) => o.value === s))
@@ -136,6 +161,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     // Only a definite yes: the form's answer defaults to no.
     alcohol: ['yes', 'on'].includes(String(form.get('alcohol'))),
     message: text(form, 'message', 3000),
+    listing: Object.keys(listing).length ? listing : undefined,
   }
 
   const payload = await getClient()
@@ -161,8 +187,10 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
           ]
         : []),
       ...(doc.calendarCheck ? ['', doc.calendarCheck] : []),
-      '',
-      data.message,
+      ...(listingLines(listing).length
+        ? ['', 'For the public calendar:', ...listingLines(listing)]
+        : []),
+      ...(data.message ? ['', 'Notes for the board:', data.message] : []),
       '',
       `Open in the admin panel: ${adminUrl(`rental-inquiries/${doc.id}`)}`,
       'Reply to this email to answer the renter directly.',

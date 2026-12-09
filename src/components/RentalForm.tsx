@@ -6,6 +6,7 @@ import { useActionState, useState, type ReactNode } from 'react'
 import { submitRentalInquiry, type FormState } from '@/app/(frontend)/actions'
 import { formatTime } from '@/lib/confirmations'
 import { eventTypes } from '@/lib/options'
+import { LIMITS } from '@/lib/rentalListing'
 import { rentalPrice, seasonFor, type Rates } from '@/lib/rentalPrice'
 import {
   CLEANUP_CHOICES,
@@ -256,6 +257,7 @@ export function RentalInquiryForm({
   const [day, setDay] = useState('')
   const [needsPA, setNeedsPA] = useState(false)
   const [alcohol, setAlcohol] = useState(false)
+  const [tickets, setTickets] = useState(false)
 
   // The event starts at 7 pm and, until its end is changed by hand, lasts two hours. The renter
   // arrives half an hour before to set up and leaves half an hour after to clean up, unless they
@@ -347,6 +349,55 @@ export function RentalInquiryForm({
             detail="Listed on the hall calendar with its name and times."
           />
         </fieldset>
+        {isPublic && (
+          <fieldset className="rf-public">
+            <legend>For the hall calendar</legend>
+            <p className="rf-public-note">
+              Everything in this box goes on the public hall calendar, for anyone to see.
+            </p>
+            <label>
+              <span className="label-text">
+                About your event <span className="rf-hint">optional, up to {LIMITS.calendarNote} characters</span>
+              </span>
+              <textarea
+                name="calendarNote"
+                rows={3}
+                maxLength={LIMITS.calendarNote}
+                placeholder="What should people know? For example, who is performing, or who it’s for."
+              />
+            </label>
+            <YesNo
+              name="sellsTickets"
+              question="Will you sell tickets?"
+              value={tickets}
+              onChange={setTickets}
+            />
+            {tickets && (
+              <div className="form-row">
+                <label>
+                  <span className="label-text">Ticket price</span>
+                  <input
+                    name="ticketPrice"
+                    maxLength={LIMITS.ticketPrice}
+                    placeholder="For example, $15, $10 students"
+                  />
+                </label>
+                <label>
+                  <span className="label-text">
+                    Where to buy them <span className="rf-hint">a web address</span>
+                  </span>
+                  <input
+                    name="ticketUrl"
+                    type="text"
+                    inputMode="url"
+                    maxLength={LIMITS.ticketUrl}
+                    placeholder="https://"
+                  />
+                </label>
+              </div>
+            )}
+          </fieldset>
+        )}
       </Step>
 
       <Step n={2} title="Date and time">
@@ -475,8 +526,15 @@ export function RentalInquiryForm({
           )}
         </div>
         <label>
-          Tell us about your event
-          <textarea name="message" rows={4} maxLength={3000} />
+          <span className="label-text">
+            Notes for the board <span className="rf-hint">only the board sees these</span>
+          </span>
+          <textarea
+            name="message"
+            rows={4}
+            maxLength={3000}
+            placeholder="Questions, or anything we should know to get the hall ready"
+          />
         </label>
       </Step>
 

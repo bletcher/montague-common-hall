@@ -486,7 +486,20 @@ export const RentalInquiries: CollectionConfig = {
             },
           ],
         },
-        { name: 'message', type: 'textarea' },
+        {
+          name: 'message',
+          label: 'Notes for the board',
+          type: 'textarea',
+          admin: { description: 'From the renter, for the board only.' },
+        },
+        // A public event's note for the calendar and its tickets (src/lib/rentalListing). One
+        // JSON field because the rentals table is at the database's column limit.
+        {
+          name: 'listing',
+          label: 'For the public calendar',
+          type: 'json',
+          admin: { components: { Field: '/components/admin/ListingField#ListingField' } },
+        },
       ]),
       {
         first: true,

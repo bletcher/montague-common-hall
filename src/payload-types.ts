@@ -110,6 +110,7 @@ export interface Config {
   globals: {
     home: Home;
     rentals: Rental;
+    'rental-emails': RentalEmail;
     'site-settings': SiteSetting;
     'hall-checker-duty': HallCheckerDuty;
     'user-guide': UserGuide;
@@ -117,6 +118,7 @@ export interface Config {
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
     rentals: RentalsSelect<false> | RentalsSelect<true>;
+    'rental-emails': RentalEmailsSelect<false> | RentalEmailsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'hall-checker-duty': HallCheckerDutySelect<false> | HallCheckerDutySelect<true>;
     'user-guide': UserGuideSelect<false> | UserGuideSelect<true>;
@@ -406,7 +408,19 @@ export interface RentalInquiry {
   spaces?: ('main-hall' | 'cloakroom' | 'kitchen')[] | null;
   needsPA?: boolean | null;
   alcohol?: boolean | null;
+  /**
+   * From the renter, for the board only.
+   */
   message?: string | null;
+  listing?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   bookedDate?: string | null;
   /**
    * 24-hour time, e.g. 14:00. The rent covers from here…
@@ -711,6 +725,7 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   needsPA?: T;
   alcohol?: T;
   message?: T;
+  listing?: T;
   bookedDate?: T;
   bookedStart?: T;
   bookedEnd?: T;
@@ -960,6 +975,137 @@ export interface Rental {
   createdAt?: string | null;
 }
 /**
+ * The emails schedulers send renters from each rental’s steps. Words in {braces} are filled in for each rental. Editors and schedulers can change these; the scheduler can still change any email in Gmail before sending it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rental-emails".
+ */
+export interface RentalEmail {
+  id: number;
+  available?: {
+    /**
+     * Leave empty for the standard subject shown here.
+     */
+    subject?: string | null;
+    /**
+     * Leave empty to go back to the standard wording. The email opens in Gmail as plain text: bold and italics don’t carry over, and a link shows as its text followed by the address.
+     */
+    body?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  taken?: {
+    /**
+     * Leave empty for the standard subject shown here.
+     */
+    subject?: string | null;
+    /**
+     * Leave empty to go back to the standard wording. The email opens in Gmail as plain text: bold and italics don’t carry over, and a link shows as its text followed by the address.
+     */
+    body?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  paperwork?: {
+    /**
+     * Leave empty for the standard subject shown here.
+     */
+    subject?: string | null;
+    /**
+     * Leave empty to go back to the standard wording. The email opens in Gmail as plain text: bold and italics don’t carry over, and a link shows as its text followed by the address.
+     */
+    body?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  before?: {
+    /**
+     * Leave empty for the standard subject shown here.
+     */
+    subject?: string | null;
+    /**
+     * Leave empty to go back to the standard wording. The email opens in Gmail as plain text: bold and italics don’t carry over, and a link shows as its text followed by the address.
+     */
+    body?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  thanks?: {
+    /**
+     * Leave empty for the standard subject shown here.
+     */
+    subject?: string | null;
+    /**
+     * Leave empty to go back to the standard wording. The email opens in Gmail as plain text: bold and italics don’t carry over, and a link shows as its text followed by the address.
+     */
+    body?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
@@ -1169,6 +1315,45 @@ export interface RentalsSelect<T extends boolean = true> {
     | {
         text?: T;
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rental-emails_select".
+ */
+export interface RentalEmailsSelect<T extends boolean = true> {
+  available?:
+    | T
+    | {
+        subject?: T;
+        body?: T;
+      };
+  taken?:
+    | T
+    | {
+        subject?: T;
+        body?: T;
+      };
+  paperwork?:
+    | T
+    | {
+        subject?: T;
+        body?: T;
+      };
+  before?:
+    | T
+    | {
+        subject?: T;
+        body?: T;
+      };
+  thanks?:
+    | T
+    | {
+        subject?: T;
+        body?: T;
       };
   updatedAt?: T;
   createdAt?: T;

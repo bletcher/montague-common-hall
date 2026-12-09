@@ -12,6 +12,7 @@ import {
   replyLabels,
   type ReplyContext,
   type ReplyKey,
+  type ReplyTemplates,
 } from '@/lib/rentalReplies'
 import type { Rental, SiteSetting, User } from '@/payload-types'
 
@@ -25,6 +26,8 @@ type Lookups = {
   lockBoxCode?: string | null
   alcoholPolicy: string
   docs: ReplyContext['docs']
+  /** The wording under Content → Rental emails. */
+  templates: ReplyTemplates | null
 }
 
 /** Loaded once per page, however many steps show replies. */
@@ -39,7 +42,8 @@ function loadLookups(): Promise<Lookups> {
   lookupsOnce ??= Promise.all([
     get<SiteSetting>('site-settings?depth=0'),
     get<Rental>('rentals?depth=1'),
-  ]).then(([settings, rentals]) => {
+    get<ReplyTemplates>('rental-emails?depth=0').catch((): null => null),
+  ]).then(([settings, rentals, templates]) => {
     const doc = (pattern: RegExp) => {
       const d = rentals.documents?.find((x) => pattern.test(x.label))
       return d && typeof d.file === 'object' ? (d.file.url ?? undefined) : undefined
@@ -56,6 +60,7 @@ function loadLookups(): Promise<Lookups> {
         heating: doc(/heating/i),
         cooling: doc(/cooling/i),
       },
+      templates,
     }
   })
   lookupsOnce.catch(() => {
@@ -175,7 +180,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
     <div className="rs-replies">
       {intro && <p className="rs-text">{intro}</p>}
       {keys.map((key, i) => {
-        const reply = rentalReply(key, context)
+        const reply = rentalReply(key, context, lookups.templates)
         const needsCode = key === 'before' && workflow.access === 'lockbox' && !lookups.lockBoxCode
         const sent = sentLine(workflow.sent[key])
         return (

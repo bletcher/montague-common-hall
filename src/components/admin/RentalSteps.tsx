@@ -25,6 +25,7 @@ import {
   type StepHandlers,
   type StepKey,
 } from '@/lib/rentalSteps'
+import { listingLines, readListing } from '@/lib/rentalListing'
 import { FULL_DAY_HOURS } from '@/lib/rentalTimes'
 import {
   CONDITIONS,
@@ -70,6 +71,7 @@ function useRental() {
       alcohol: Boolean(get('alcohol')),
       insuranceRiderReceived: Boolean(get('insuranceRiderReceived')),
       message: String(get('message') ?? '').trim(),
+      listing: readListing(get('listing')),
       rent: get('rentDue') as number | null,
       deposit: get('depositDue') as number | null,
       priceBreakdown: String(get('priceBreakdown') ?? ''),
@@ -309,6 +311,7 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
               <blockquote>{r.message}</blockquote>
             </figure>
           )}
+          <ListingQuote r={r} />
           {canSchedule && r.status !== 'declined' && (
             <ReplyButtons
               keys={['available', 'taken']}
@@ -377,7 +380,10 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
           <p className="rs-muted">
             Private events are titled “Private event”, never with the renter’s name: the calendar is
             public.
+            {r.isPublic &&
+              ' For a public event, the description starts with what the renter wrote for the calendar and the tickets. Tidy it in Details first if it needs it.'}
           </p>
+          <ListingQuote r={r} />
         </>
       )
     case 'paperwork':
@@ -464,6 +470,18 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
         </>
       )
   }
+}
+
+/** What a public event's renter wrote for the calendar, and the tickets. */
+function ListingQuote({ r }: { r: Rental }) {
+  const lines = r.isPublic ? listingLines(r.listing) : []
+  if (!lines.length) return null
+  return (
+    <figure className="rs-quote">
+      <figcaption>For the public calendar:</figcaption>
+      <blockquote>{lines.join('\n\n')}</blockquote>
+    </figure>
+  )
 }
 
 /** Step 6: the hall checker's report, the morning after the event. Kept with the rental's Save. */

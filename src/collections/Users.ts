@@ -1,38 +1,15 @@
 import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { isAdmin, isAdminField, isAdminOrSelf, isLoggedIn } from '../access'
+import { boardRoles, ROLES_HELP } from '../lib/boardRoles'
 import { preferFolderView } from '../lib/folderView'
+import { inviteEndpoints } from '../lib/memberInvite'
 import {
   RESET_LINK_HOURS,
   RESET_SUBJECT,
   resetEmailHTML,
   resetLink,
 } from '../lib/passwordReset'
-
-const roles = [
-  {
-    name: 'roleAdmin',
-    label: 'Admin',
-    description: 'Everything, including settings, rates and board members.',
-  },
-  {
-    name: 'roleEditor',
-    label: 'Editor',
-    description:
-      'Website content: pages, news, the home page, photos, messages and the newsletter list.',
-  },
-  {
-    name: 'roleScheduler',
-    label: 'Scheduler',
-    description: 'Rental requests: gets the email alerts, and approves or declines.',
-  },
-  {
-    name: 'roleTreasurer',
-    label: 'Treasurer',
-    description:
-      'Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.',
-  },
-] as const
 
 const otherAdmins = async (req: PayloadRequest, id: number | string) => {
   const { totalDocs } = await req.payload.count({
@@ -54,7 +31,16 @@ export const Users: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'roles'],
     group: 'Admin',
+    // Adding someone asks for no password: they're emailed a link to choose their own.
+    components: {
+      views: {
+        edit: {
+          default: { Component: '/components/admin/BoardMemberView#BoardMemberView' },
+        },
+      },
+    },
   },
+  endpoints: inviteEndpoints,
   auth: {
     forgotPassword: {
       expiration: RESET_LINK_HOURS * 60 * 60 * 1000,
@@ -81,6 +67,11 @@ export const Users: CollectionConfig = {
       admin: { components: { Field: '/components/admin/LogOutButton#LogOutButton' } },
     },
     {
+      name: 'emailPasswordLink',
+      type: 'ui',
+      admin: { components: { Field: '/components/admin/BoardMemberView#EmailPasswordLink' } },
+    },
+    {
       name: 'name',
       type: 'text',
       required: true,
@@ -88,11 +79,8 @@ export const Users: CollectionConfig = {
     {
       type: 'collapsible',
       label: 'Roles',
-      admin: {
-        description:
-          'Tick any that apply. With none ticked, a board member can still see everything, use the to-do list and add notes to rental requests.',
-      },
-      fields: roles.map((r) => ({
+      admin: { description: ROLES_HELP },
+      fields: boardRoles.map((r) => ({
         name: r.name,
         label: r.label,
         type: 'checkbox' as const,
@@ -120,7 +108,7 @@ export const Users: CollectionConfig = {
       hooks: {
         afterRead: [
           ({ siblingData }) =>
-            roles
+            boardRoles
               .filter((r) => siblingData?.[r.name])
               .map((r) => r.label)
               .join(', ') || 'None',

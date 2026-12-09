@@ -38,6 +38,7 @@ import * as migration_20261209_044205_listing_and_rental_emails from './20261209
 import * as migration_20261209_135110_duty_for_anyone_and_received_email from './20261209_135110_duty_for_anyone_and_received_email';
 import * as migration_20261209_210615_event_title from './20261209_210615_event_title';
 import * as migration_20261209_210715_calendar_check_into_workflow from './20261209_210715_calendar_check_into_workflow';
+import * as migration_20261209_230000_member_invites_guide from './20261209_230000_member_invites_guide';
 
 export const migrations = [
   {
@@ -239,5 +240,10 @@ export const migrations = [
     up: migration_20261209_210715_calendar_check_into_workflow.up,
     down: migration_20261209_210715_calendar_check_into_workflow.down,
     name: '20261209_210715_calendar_check_into_workflow',
+  },
+  {
+    up: migration_20261209_230000_member_invites_guide.up,
+    down: migration_20261209_230000_member_invites_guide.down,
+    name: '20261209_230000_member_invites_guide',
   },
 ];

@@ -578,3 +578,56 @@ html[data-theme='dark'] {
 .collection-list--rental-inquiries .cell-eventTitle {
   font-weight: 600;
 }
+
+/* Adding a board member, and emailing one a link to choose a password (BoardMemberView.tsx). */
+.add-member {
+  display: grid;
+  gap: calc(var(--base) * 1.2);
+  max-width: 620px;
+  padding: calc(var(--base) * 1.5) 0 calc(var(--base) * 3);
+  justify-items: start;
+
+  > .field-type {
+    width: 100%;
+    margin: 0;
+  }
+  p {
+    margin: 0;
+  }
+}
+.add-member__roles {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0 0 4px;
+    font-weight: 600;
+  }
+}
+.add-member__help,
+.password-link__note {
+  color: var(--theme-elevation-500);
+  font-size: 0.9em;
+  line-height: 1.45;
+}
+.add-member__help--role {
+  padding-left: 30px;
+}
+.add-member__error {
+  color: var(--theme-error-500);
+  font-weight: 600;
+}
+.password-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: calc(var(--base) * 1.5);
+}
+.password-link__note {
+  flex: 1 1 260px;
+  max-width: 68ch;
+}

@@ -3,6 +3,7 @@
 import {
   RenderFields,
   useAuth,
+  useDocumentInfo,
   useField,
   useForm,
   useFormFields,
@@ -12,6 +13,7 @@ import type { ClientField } from 'payload'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 
 import { CHECK_FAILED } from '@/lib/calendarCheck'
+import { checkerOnDuty, dayAfter, monthLabel, monthOf, type Month } from '@/lib/checkerDuty'
 import { formatDay, formatTime } from '@/lib/confirmations'
 import { eventTypes, spaces } from '@/lib/options'
 import { hallToday } from '@/lib/rentalsPanel'
@@ -24,8 +26,17 @@ import {
   type StepKey,
 } from '@/lib/rentalSteps'
 import { FULL_DAY_HOURS } from '@/lib/rentalTimes'
-import { readWorkflow, sentLine, type Access } from '@/lib/rentalWorkflow'
-import type { User } from '@/payload-types'
+import {
+  CONDITIONS,
+  hallCheckDone,
+  readWorkflow,
+  sentLine,
+  type Access,
+  type Condition,
+  type HallCheck,
+} from '@/lib/rentalWorkflow'
+import { ANSWERS } from '@/lib/renterChecklist'
+import type { RenterChecklist, User } from '@/payload-types'
 
 import { CalendarButton } from './AddToCalendar'
 import { ReplyButtons, useCanSchedule } from './RentalReplies'
@@ -71,6 +82,8 @@ function useRental() {
       keyReturned: Boolean(get('keyReturned')),
       checklistReturned: Boolean(get('checklistReturned')),
       depositOutcome: (get('depositOutcome') as string | null) ?? null,
+      hallCheck: readWorkflow(get('workflow')).hallCheck,
+      checklistLink: (get('checklistLink') as string | null) ?? null,
     }
   })
 }
@@ -81,12 +94,12 @@ export const NotShown = (): null => null
 
 type BoardMember = Pick<
   User,
-  'id' | 'name' | 'email' | 'roleAdmin' | 'roleScheduler' | 'roleTreasurer'
+  'id' | 'name' | 'email' | 'roleAdmin' | 'roleScheduler' | 'roleTreasurer' | 'roleChecker'
 >
 let boardOnce: Promise<BoardMember[]> | null = null
 const loadBoard = () => {
   boardOnce ??= fetch(
-    '/api/users?limit=200&depth=0&sort=name&select[name]=true&select[email]=true&select[roleAdmin]=true&select[roleScheduler]=true&select[roleTreasurer]=true',
+    '/api/users?limit=200&depth=0&sort=name&select[name]=true&select[email]=true&select[roleAdmin]=true&select[roleScheduler]=true&select[roleTreasurer]=true&select[roleChecker]=true',
     { credentials: 'include' },
   )
     .then((r) => {
@@ -101,11 +114,44 @@ const loadBoard = () => {
 }
 const nameOf = (u?: BoardMember) => u?.name || u?.email || 'someone'
 
+/** The hall checker duty list (Board → Hall checker duty), loaded once a page. */
+type Duty = Partial<Record<Month, number | null>>
+let dutyOnce: Promise<Duty> | null = null
+const loadDuty = () => {
+  dutyOnce ??= fetch('/api/globals/hall-checker-duty?depth=0', { credentials: 'include' }).then(
+    (r) => (r.ok ? (r.json() as Promise<Duty>) : {}),
+  )
+  dutyOnce.catch(() => {
+    dutyOnce = null
+  })
+  return dutyOnce
+}
+
+/** Who's on hall checker duty for the rental's month, by name. */
+function useCheckerOnDuty(day: string) {
+  const [state, setState] = useState<{ id: number | null; name: string | null } | null>(null)
+  useEffect(() => {
+    let active = true
+    Promise.all([loadDuty(), loadBoard()]).then(
+      ([duty, board]) => {
+        const id = checkerOnDuty(duty, day)
+        const who = board.find((u) => u.id === id)
+        if (active) setState({ id, name: who ? nameOf(who) : null })
+      },
+      () => {},
+    )
+    return () => {
+      active = false
+    }
+  }, [day])
+  return state
+}
+
 /** The paperwork and the deposit are the treasurer's to record too. */
 const TREASURER_STEPS: StepKey[] = ['paperwork', 'after']
 
 /** A small "Handled by" choice in a step's heading. */
-function HandlerPicker({ step }: { step: StepKey }) {
+function HandlerPicker({ step, day }: { step: StepKey; day: string }) {
   const { user } = useAuth<User>()
   const field = useField<StepHandlers | null>({ path: 'stepHandlers' })
   const [board, setBoard] = useState<BoardMember[]>([])
@@ -120,19 +166,24 @@ function HandlerPicker({ step }: { step: StepKey }) {
     }
   }, [])
 
+  const onDuty = useCheckerOnDuty(step === 'check' ? day : '')
   const handlers = readHandlers(field.value)
   const id = handlers[step] ?? null
   const treasurerToo = TREASURER_STEPS.includes(step)
+  const isCheck = step === 'check'
+  // The hall check falls to the checker on duty that month, unless someone else is chosen.
+  const nobody = isCheck && onDuty?.name ? `On duty: ${onDuty.name}` : 'Nobody yet'
   const canEdit = Boolean(
     user?.roleAdmin || user?.roleScheduler || (treasurerToo && user?.roleTreasurer),
   )
   const chosen = board.find((u) => u.id === id)
 
   if (!canEdit) {
-    return id ? <span className="rs-handler">Handled by {nameOf(chosen)}</span> : null
+    if (id) return <span className="rs-handler">Handled by {nameOf(chosen)}</span>
+    return isCheck && onDuty?.name ? <span className="rs-handler">{nobody}</span> : null
   }
   const suits = (u: BoardMember) =>
-    u.roleAdmin || u.roleScheduler || (treasurerToo && u.roleTreasurer)
+    u.roleAdmin || u.roleScheduler || (treasurerToo && u.roleTreasurer) || (isCheck && u.roleChecker)
   const choices = board.some(suits) ? board.filter((u) => suits(u) || u.id === id) : board
   return (
     <label className="rs-handler">
@@ -146,7 +197,7 @@ function HandlerPicker({ step }: { step: StepKey }) {
           field.setValue(next)
         }}
       >
-        <option value="">Nobody yet</option>
+        <option value="">{nobody}</option>
         {id && !chosen && <option value={id}>Loading…</option>}
         {choices.map((u) => (
           <option key={u.id} value={u.id}>
@@ -379,8 +430,8 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
           </fieldset>
           <p className="rs-text">
             {wf.access === 'key'
-              ? `About a week before the event, send the Before your event email. It asks them to reply to arrange the key handover, says where the key goes back (the dropbox inside the fence at 17 Main Street), and has the heating or cooling instructions and the renter checklist.`
-              : 'About a week before the event, send the Before your event email. It has the lock box combination, the heating or cooling instructions and the renter checklist.'}
+              ? `About a week before the event, send the Before your event email. It asks them to reply to arrange the key handover, says where the key goes back (the dropbox inside the fence at 17 Main Street), and has the heating or cooling instructions and the renter’s link to the online checklist.`
+              : 'About a week before the event, send the Before your event email. It has the lock box combination, the heating or cooling instructions and the renter’s link to the online checklist.'}
           </p>
           {r.onCalendar && ['confirmed', 'after'].includes(r.status) && (
             <p className="rs-text">
@@ -391,13 +442,19 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
           {canSchedule && <ReplyButtons keys={['before']} />}
         </>
       )
+    case 'check':
+      return <HallCheckForm r={r} />
     case 'after':
       return (
         <>
           <p className="rs-text">
-            After the event, tick each item as it’s done. When the key, the checklist and the
-            deposit are all done, the rental closes by itself.
+            After the event, tick each item as it’s done. The renter fills in the checklist online,
+            from the link in the Before your event and Thank you emails, and it’s ticked by itself
+            when they do. When the key, the checklist and the deposit are all done, the rental
+            closes by itself.
           </p>
+          <ChecklistAnswers r={r} />
+          <DepositReady r={r} />
           {canSchedule && ['confirmed', 'after'].includes(r.status) && (
             <ReplyButtons
               keys={['thanks']}
@@ -407,6 +464,159 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
         </>
       )
   }
+}
+
+/** Step 6: the hall checker's report, the morning after the event. Kept with the rental's Save. */
+function HallCheckForm({ r }: { r: Rental }) {
+  const { user } = useAuth<User>()
+  const field = useField<unknown>({ path: 'workflow' })
+  const wf = readWorkflow(field.value)
+  const check: HallCheck = wf.hallCheck ?? {}
+  const onDuty = useCheckerOnDuty(r.day)
+  const canCheck = Boolean(user?.roleAdmin || user?.roleScheduler || user?.roleChecker)
+  const set = (patch: Partial<HallCheck>) =>
+    field.setValue({ ...wf, hallCheck: { ...check, ...patch } })
+  const month = monthOf(r.day)
+  const from = r.day ? formatDay(dayAfter(r.day)) : null
+
+  return (
+    <>
+      <p className="rs-text">
+        The morning after the event{from ? ` (${from})` : ''}, the hall checker looks over the hall
+        and records how it was left. The deposit goes back only once they’ve said it’s OK.
+      </p>
+      {month && onDuty && (
+        <p className="rs-muted">
+          {onDuty.name
+            ? `${onDuty.name} is on hall checker duty for ${monthLabel(month)}, and is emailed the morning after the event if they’ve asked to be.`
+            : `No one is on hall checker duty for ${monthLabel(month)}. Choose someone under Board → Hall checker duty, or in Handled by above.`}
+        </p>
+      )}
+      {wf.checkerNotified && (
+        <p className="rs-muted">The checker was emailed {sentLine({ at: wf.checkerNotified })?.slice(5)}.</p>
+      )}
+      <fieldset className="rs-access rs-condition" disabled={!canCheck}>
+        <legend>How was the hall left?</legend>
+        {CONDITIONS.map((c) => (
+          <label key={c.value}>
+            <input
+              type="radio"
+              name="rs-condition"
+              checked={check.condition === c.value}
+              onChange={() => set({ condition: c.value as Condition })}
+            />{' '}
+            {c.label}
+          </label>
+        ))}
+      </fieldset>
+      <label className="rs-field">
+        <span>What did you find?</span>
+        <textarea
+          rows={3}
+          value={check.notes ?? ''}
+          disabled={!canCheck}
+          placeholder="Anything broken, left behind or not cleaned"
+          onChange={(e) => set({ notes: e.target.value })}
+        />
+      </label>
+      <label className="rs-check">
+        <input
+          type="checkbox"
+          checked={Boolean(check.approved)}
+          disabled={!canCheck || !check.condition}
+          onChange={(e) => set({ approved: e.target.checked })}
+        />{' '}
+        OK to return the deposit
+      </label>
+      {check.at && (
+        <p className="rs-muted">
+          Recorded {sentLine({ at: check.at, name: check.name })?.slice(5)}.
+        </p>
+      )}
+      {!canCheck && (
+        <p className="rs-muted">Only hall checkers and schedulers can record the hall check.</p>
+      )}
+    </>
+  )
+}
+
+/** What the renter sent from the online checklist, for step 7. */
+function ChecklistAnswers({ r }: { r: Rental }) {
+  const { id } = useDocumentInfo()
+  const [sent, setSent] = useState<RenterChecklist | null | undefined>(undefined)
+  useEffect(() => {
+    if (!id) return
+    let active = true
+    fetch(`/api/renter-checklists?where[rental][equals]=${id}&limit=1&depth=0`, {
+      credentials: 'include',
+    })
+      .then((res) => res.json() as Promise<{ docs?: RenterChecklist[] }>)
+      .then((j) => active && setSent(j.docs?.[0] ?? null))
+      .catch(() => active && setSent(null))
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  if (sent === undefined) return null
+  if (!sent) {
+    return (
+      <p className="rs-muted">
+        The renter hasn’t filled in the online checklist yet.
+        {r.checklistLink && (
+          <>
+            {' '}
+            Their private link:{' '}
+            <a href={r.checklistLink} target="_blank" rel="noreferrer">
+              {r.checklistLink}
+            </a>
+          </>
+        )}
+      </p>
+    )
+  }
+  const label = (a: string) => ANSWERS.find((x) => x.value === a)?.label ?? a
+  return (
+    <figure className="rs-quote rs-checklist">
+      <figcaption>
+        Checklist from {sent.name}, {sentLine({ at: sent.submittedAt })?.slice(5)}:
+      </figcaption>
+      <ul>
+        {(sent.items ?? []).map((item, i) => (
+          <li key={item.id ?? i} className={item.answer === 'na' ? 'rs-na' : undefined}>
+            <strong>{label(item.answer)}</strong> {item.text}
+          </li>
+        ))}
+      </ul>
+      {sent.notes ? (
+        <blockquote>
+          <strong>Anything broken or needing attention:</strong> {sent.notes}
+        </blockquote>
+      ) : (
+        <p className="rs-muted">Nothing reported broken or needing attention.</p>
+      )}
+    </figure>
+  )
+}
+
+/** Says what's still needed before the deposit can be settled. */
+function DepositReady({ r }: { r: Rental }) {
+  if (r.depositOutcome) return null
+  const done = hallCheckDone(r.hallCheck)
+  const missing = [
+    !done && 'the hall check (step 6)',
+    done && !r.hallCheck?.approved && 'the hall checker’s OK',
+    !r.checklistReturned && 'the renter’s checklist',
+  ].filter(Boolean)
+  if (missing.length === 0) {
+    return <p className="rs-sent-line">The hall check and the checklist are in: the deposit can be settled.</p>
+  }
+  return (
+    <p className="rs-sent-line rs-sent-line--none">
+      The deposit goes back once these are in: {missing.join(', ')}.
+      {done && !r.hallCheck?.approved && ' Without the checker’s OK, it can only be kept, in part or in full.'}
+    </p>
+  )
 }
 
 /** The names of the fields inside a section, to open it when one of them has an error. */
@@ -488,7 +698,7 @@ export function RentalSection(props: SectionProps) {
     'rs-section',
     step ? `rs-step rs-step--${step.state}` : 'rs-details',
     step?.turn ? `rs-turn--${step.turn}` : '',
-    step?.n === 6 ? 'rs-step--last' : '',
+    step?.n === 7 ? 'rs-step--last' : '',
     open ? 'rs-open' : '',
     hasError ? 'rs-has-error' : '',
   ]
@@ -522,7 +732,7 @@ export function RentalSection(props: SectionProps) {
               {step?.state === 'done' && <span className="rs-visually-hidden">(done)</span>}
               {hasError && <span className="rs-error">Needs fixing</span>}
             </button>
-            {step && <HandlerPicker step={step.key} />}
+            {step && <HandlerPicker step={step.key} day={r.day} />}
             <button
               type="button"
               className="rs-toggle"

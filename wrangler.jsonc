@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
+  // The site as OpenNext builds it, plus the morning job (custom-worker.ts).
+  "main": "custom-worker.ts",
+  // The morning job: 13:00 UTC is 8 am in winter and 9 am in summer at the hall.
+  "triggers": { "crons": ["0 13 * * *"] },
   "name": "montague-common-hall",
   // Friends of the Montague Common Hall. Pinned so a deploy can never land in someone's personal account.
   "account_id": "ce00c647d63be3f4c32067841fa63003",

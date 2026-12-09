@@ -1,10 +1,11 @@
 /**
- * The six steps a scheduler takes a rental through, and where a rental is among them, for the
+ * The seven steps a rental goes through, and where a rental is among them, for the
  * rental record in the admin. Pure (no React, no database), so it can be tested.
  */
 import { formatDay as panelDay } from './rentalsPanel'
+import { hallCheckDone, hallCheckSummary, type HallCheck } from './rentalWorkflow'
 
-export type StepKey = 'reply' | 'yes' | 'calendar' | 'paperwork' | 'lockbox' | 'after'
+export type StepKey = 'reply' | 'yes' | 'calendar' | 'paperwork' | 'lockbox' | 'check' | 'after'
 export type StepState = 'done' | 'now' | 'later'
 /** Whose move it is at the current step: the scheduler's, or nobody's until something happens. */
 export type Turn = 'you' | 'renter' | 'wait'
@@ -15,7 +16,8 @@ export const STEPS: { key: StepKey; title: string }[] = [
   { key: 'calendar', title: 'Put the hold on the calendar' },
   { key: 'paperwork', title: 'Collect the agreement and checks' },
   { key: 'lockbox', title: 'Lock box combination or key' },
-  { key: 'after', title: 'After the event' },
+  { key: 'check', title: 'Check the hall' },
+  { key: 'after', title: 'Checklist, key and deposit' },
 ]
 
 /**
@@ -64,6 +66,8 @@ export type StepValues = {
   keyReturned?: boolean | null
   checklistReturned?: boolean | null
   depositOutcome?: string | null
+  /** The hall checker's report (workflow.hallCheck). */
+  hallCheck?: HallCheck
 }
 
 export type Step = {
@@ -112,6 +116,7 @@ export function rentalProgress(v: StepValues, today: string): Progress {
     calendar: Boolean(v.onCalendar),
     paperwork: CONFIRMED.includes(status) || paperwork === 3,
     lockbox: Boolean(v.lockBoxCodeSent),
+    check: hallCheckDone(v.hallCheck),
     after: status === 'closed',
   }
   const summaries: Record<StepKey, string | undefined> = {
@@ -120,6 +125,7 @@ export function rentalProgress(v: StepValues, today: string): Progress {
     calendar: done.calendar ? 'On the calendar' : undefined,
     paperwork: done.paperwork ? 'Agreement and both checks in' : `${paperwork} of 3 in`,
     lockbox: v.lockBoxCodeSent ? `Sent ${when(v.lockBoxCodeSent.slice(0, 10))}` : undefined,
+    check: hallCheckSummary(v.hallCheck) ?? (hasDay ? `The day after, ${when(shift(v.day, 1))}` : undefined),
     after:
       status === 'closed'
         ? 'Key, checklist and deposit done'
@@ -142,6 +148,8 @@ export function rentalProgress(v: StepValues, today: string): Progress {
       summaries.lockbox = `From ${when(from)}, a week before the event`
     }
   }
+  // The hall is checked the day after the event, and the rest follows the event.
+  if (current === 'check' && hasDay && !eventPassed) turn = 'wait'
   if (current === 'after' && hasDay && !eventPassed && status !== 'after') {
     turn = 'wait'
     summaries.after = `On ${when(v.day)}`

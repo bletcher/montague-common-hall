@@ -14,14 +14,19 @@ import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { News } from './collections/News'
 import { RentalInquiries } from './collections/RentalInquiries'
+import { RenterChecklists } from './collections/RenterChecklists'
 import { Messages } from './collections/Messages'
 import { Subscribers } from './collections/Subscribers'
 import { SiteSettings } from './globals/SiteSettings'
 import { UserGuide } from './globals/UserGuide'
 import { Home } from './globals/Home'
 import { Rentals } from './globals/Rentals'
+import { HallCheckerDuty } from './globals/HallCheckerDuty'
 import { isEditor, isLoggedIn } from './access'
 import { payloadEmailAdapter } from './lib/email'
+import { runDailyJob } from './lib/dailyJob'
+import { hallToday } from './lib/rentalsPanel'
+import { dailyJobKeyOk } from './lib/signedLinks'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -89,8 +94,18 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Pages, News, Media, RentalInquiries, Messages, Subscribers, Tasks, Users],
-  globals: [Home, Rentals, SiteSettings, UserGuide],
+  collections: [
+    Pages,
+    News,
+    Media,
+    RentalInquiries,
+    RenterChecklists,
+    Messages,
+    Subscribers,
+    Tasks,
+    Users,
+  ],
+  globals: [Home, Rentals, SiteSettings, HallCheckerDuty, UserGuide],
   // Folders for Photos & files. Any board member can browse them; editors organise them.
   folders: {
     collectionOverrides: [
@@ -114,6 +129,23 @@ export default buildConfig({
       LinkFeature({ enabledCollections: ['pages', 'news'] }),
     ],
   }),
+  endpoints: [
+    {
+      // The morning job (src/lib/dailyJob.ts), called by the Cron Trigger in custom-worker.ts
+      // with a key made from the day and the site's secret, so no one else can run it.
+      path: '/daily',
+      method: 'post',
+      handler: async (req) => {
+        const today = hallToday()
+        if (!dailyJobKeyOk(today, req.headers.get('x-daily-key'))) {
+          return Response.json({ error: 'Not allowed' }, { status: 403 })
+        }
+        const result = await runDailyJob(req.payload, today)
+        req.payload.logger.info({ ...result, msg: 'Daily job done' })
+        return Response.json(result)
+      },
+    },
+  ],
   // Payload's own emails, such as "Forgot password?", go out like the rest of the site's.
   email: payloadEmailAdapter,
   secret: process.env.PAYLOAD_SECRET || '',

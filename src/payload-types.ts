@@ -71,6 +71,7 @@ export interface Config {
     news: News;
     media: Media;
     'rental-inquiries': RentalInquiry;
+    'renter-checklists': RenterChecklist;
     messages: Message;
     subscribers: Subscriber;
     tasks: Task;
@@ -91,6 +92,7 @@ export interface Config {
     news: NewsSelect<false> | NewsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'rental-inquiries': RentalInquiriesSelect<false> | RentalInquiriesSelect<true>;
+    'renter-checklists': RenterChecklistsSelect<false> | RenterChecklistsSelect<true>;
     messages: MessagesSelect<false> | MessagesSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     tasks: TasksSelect<false> | TasksSelect<true>;
@@ -109,12 +111,14 @@ export interface Config {
     home: Home;
     rentals: Rental;
     'site-settings': SiteSetting;
+    'hall-checker-duty': HallCheckerDuty;
     'user-guide': UserGuide;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
     rentals: RentalsSelect<false> | RentalsSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'hall-checker-duty': HallCheckerDutySelect<false> | HallCheckerDutySelect<true>;
     'user-guide': UserGuideSelect<false> | UserGuideSelect<true>;
   };
   locale: null;
@@ -213,6 +217,14 @@ export interface User {
    * Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.
    */
   roleTreasurer?: boolean | null;
+  /**
+   * Checks the hall the day after events, in the months they are on the Hall checker duty list, and records how it was left.
+   */
+  roleChecker?: boolean | null;
+  /**
+   * Sent the morning after each event in your months on the Hall checker duty list, with a link to the rental.
+   */
+  dayAfterEmail?: boolean | null;
   roles?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -349,6 +361,7 @@ export interface RentalInquiry {
     | number
     | boolean
     | null;
+  checklistLink?: string | null;
   calendarCheck?: string | null;
   /**
    * A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button does that, and ticks this for you.
@@ -366,11 +379,10 @@ export interface RentalInquiry {
   insuranceRiderReceived?: boolean | null;
   lockBoxCodeSent?: string | null;
   keyReturned?: boolean | null;
-  checklistReturned?: boolean | null;
   /**
-   * Anything broken, left behind or not cleaned.
+   * Ticked by itself when the renter fills it in online.
    */
-  hallCondition?: string | null;
+  checklistReturned?: boolean | null;
   depositOutcome?: ('destroyed' | 'returned' | 'part-kept' | 'kept') | null;
   depositKept?: number | null;
   depositNote?: string | null;
@@ -424,6 +436,28 @@ export interface RentalInquiry {
   priceByHand?: boolean | null;
   agreedRent?: number | null;
   priceReason?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Checklists renters filled in online after their events. Each one also shows on its rental, in step 7.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "renter-checklists".
+ */
+export interface RenterChecklist {
+  id: number;
+  rental?: (number | null) | RentalInquiry;
+  name: string;
+  submittedAt: string;
+  items?:
+    | {
+        text: string;
+        answer: 'done' | 'na';
+        id?: string | null;
+      }[]
+    | null;
+  notes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -518,6 +552,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'rental-inquiries';
         value: number | RentalInquiry;
+      } | null)
+    | ({
+        relationTo: 'renter-checklists';
+        value: number | RenterChecklist;
       } | null)
     | ({
         relationTo: 'messages';
@@ -639,6 +677,7 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   status?: T;
   stepHandlers?: T;
   workflow?: T;
+  checklistLink?: T;
   calendarCheck?: T;
   onCalendar?: T;
   agreementReceived?: T;
@@ -651,7 +690,6 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   lockBoxCodeSent?: T;
   keyReturned?: T;
   checklistReturned?: T;
-  hallCondition?: T;
   depositOutcome?: T;
   depositKept?: T;
   depositNote?: T;
@@ -684,6 +722,25 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   priceByHand?: T;
   agreedRent?: T;
   priceReason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "renter-checklists_select".
+ */
+export interface RenterChecklistsSelect<T extends boolean = true> {
+  rental?: T;
+  name?: T;
+  submittedAt?: T;
+  items?:
+    | T
+    | {
+        text?: T;
+        answer?: T;
+        id?: T;
+      };
+  notes?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -737,6 +794,8 @@ export interface UsersSelect<T extends boolean = true> {
   roleEditor?: T;
   roleScheduler?: T;
   roleTreasurer?: T;
+  roleChecker?: T;
+  dayAfterEmail?: T;
   roles?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -844,7 +903,7 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
- * The rates, other charges, FAQ, and documents on the Rent the Hall page. Only admins can change these. The page title, introduction, and photo are under Pages → Rent the Hall.
+ * The rates, other charges, FAQ, and documents on the Rent the Hall page, and the renter’s checklist. Only admins can change these. The page title, introduction, and photo are under Pages → Rent the Hall.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rentals".
@@ -888,6 +947,12 @@ export interface Rental {
     | {
         label: string;
         file: number | Media;
+        id?: string | null;
+      }[]
+    | null;
+  checklist?:
+    | {
+        text: string;
         id?: string | null;
       }[]
     | null;
@@ -964,6 +1029,29 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * Choose a hall checker for each month. They check the hall the morning after each event that month, and are emailed a link to the rental if they’ve asked for it. Only board members ticked as Hall checker are listed. Schedulers can change this.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hall-checker-duty".
+ */
+export interface HallCheckerDuty {
+  id: number;
+  january?: (number | null) | User;
+  february?: (number | null) | User;
+  march?: (number | null) | User;
+  april?: (number | null) | User;
+  may?: (number | null) | User;
+  june?: (number | null) | User;
+  july?: (number | null) | User;
+  august?: (number | null) | User;
+  september?: (number | null) | User;
+  october?: (number | null) | User;
+  november?: (number | null) | User;
+  december?: (number | null) | User;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-guide".
  */
@@ -973,7 +1061,7 @@ export interface UserGuide {
   sections?:
     | {
         title: string;
-        audience?: ('everyone' | 'editor' | 'scheduler' | 'treasurer' | 'admin')[] | null;
+        audience?: ('everyone' | 'editor' | 'scheduler' | 'treasurer' | 'checker' | 'admin')[] | null;
         body?: {
           root: {
             type: string;
@@ -1076,6 +1164,12 @@ export interface RentalsSelect<T extends boolean = true> {
         file?: T;
         id?: T;
       };
+  checklist?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1119,6 +1213,27 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   lockBoxCode?: T;
   maxAttendance?: T;
   alcoholPolicy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "hall-checker-duty_select".
+ */
+export interface HallCheckerDutySelect<T extends boolean = true> {
+  january?: T;
+  february?: T;
+  march?: T;
+  april?: T;
+  may?: T;
+  june?: T;
+  july?: T;
+  august?: T;
+  september?: T;
+  october?: T;
+  november?: T;
+  december?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

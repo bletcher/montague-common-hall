@@ -42,6 +42,8 @@ export type ReplyContext = {
   /** The site's address, e.g. https://montaguecommonhall.org */
   siteUrl: string
   docs: { agreement?: string; checklist?: string; heating?: string; cooling?: string }
+  /** The renter's private link to the online checklist (the rental's checklistLink). */
+  checklistUrl?: string | null
   signer?: string | null
 }
 
@@ -90,7 +92,9 @@ const mailTo = (c: ReplyContext) => `${PAYEE}\n${c.mailingAddress}`
 
 export function rentalReply(key: ReplyKey, c: ReplyContext): { subject: string; body: string } {
   const agreement = link(c.siteUrl, c.docs.agreement)
-  const checklist = link(c.siteUrl, c.docs.checklist)
+  // The online checklist, or the paper one where the link isn't available.
+  const online = c.checklistUrl || ''
+  const checklist = online || link(c.siteUrl, c.docs.checklist)
   const lines: (string | false | undefined | null)[] = [greeting(c.name), '']
 
   switch (key) {
@@ -181,7 +185,9 @@ export function rentalReply(key: ReplyKey, c: ReplyContext): { subject: string; 
             ]),
         ...(heatOrCool ? ['', heatOrCool] : []),
         '',
-        `Before you leave, please go through the renter checklist${checklist ? ` (${checklist})` : ''} and drop the completed checklist in ${CHECKLIST_DROP}.`,
+        online
+          ? `Before you leave, please go through the renter checklist and fill it in online (your phone is fine): ${online}`
+          : `Before you leave, please go through the renter checklist${checklist ? ` (${checklist})` : ''} and drop the completed checklist in ${CHECKLIST_DROP}.`,
         '',
         'If anything is wrong when you arrive, please tell us right away, with photos if you can.',
         '',
@@ -194,7 +200,10 @@ export function rentalReply(key: ReplyKey, c: ReplyContext): { subject: string; 
     }
     case 'thanks': {
       const todo = [
-        !c.checklistReturned && `drop the completed renter checklist in ${CHECKLIST_DROP}`,
+        !c.checklistReturned &&
+          (online
+            ? `fill in the renter checklist online: ${online}`
+            : `drop the completed renter checklist in ${CHECKLIST_DROP}`),
         !c.keyReturned &&
           (c.access === 'key'
             ? 'return the key to the dropbox on the inside of the fence at 17 Main Street, Montague'
@@ -204,7 +213,7 @@ export function rentalReply(key: ReplyKey, c: ReplyContext): { subject: string; 
         `Thank you for using the Montague Common Hall for your ${c.eventTypeLabel.toLowerCase()}. We hope it went well.`,
         ...(todo.length > 0 ? ['', `If you haven't yet, please ${todo.join(', and ')}.`] : []),
         '',
-        "Once we've checked the hall, we'll shred your deposit check, or mail it back if you sent a stamped, self-addressed envelope.",
+        "Once we've checked the hall and have your checklist, we'll shred your deposit check, or mail it back if you sent a stamped, self-addressed envelope.",
         '',
         'We would love to see you at the hall again.',
       )

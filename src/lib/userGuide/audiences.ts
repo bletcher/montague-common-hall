@@ -4,6 +4,7 @@ export const AUDIENCES = [
   { label: 'Editors', value: 'editor' },
   { label: 'Schedulers', value: 'scheduler' },
   { label: 'Treasurer', value: 'treasurer' },
+  { label: 'Hall checkers', value: 'checker' },
   { label: 'Admins', value: 'admin' },
 ] as const
 

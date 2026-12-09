@@ -125,3 +125,51 @@ export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = 
   { name: 'calendar link', means: 'link to the hall calendar on the website' },
   { name: 'your name', means: 'the name of the board member sending it *' },
 ]
+
+/**
+ * The email a renter gets by itself as soon as they send the Rent the Hall form. It goes to
+ * whatever address was typed into the form, so its fill-ins repeat only checked values (dates,
+ * times, choices from our own lists), never the renter's own words (see src/lib/confirmations).
+ */
+export const DEFAULT_RECEIVED = {
+  subject: 'Your rental request for the Montague Common Hall',
+  body: `{greeting}
+
+Thank you for your request to rent the Montague Common Hall. Here is what you sent:
+
+Event: {event}
+Date: {date}
+{times}
+Expected attendance: {attendance}
+Spaces: {spaces}
+Also: {also}
+
+Alcohol policy: {alcohol policy}
+
+What happens next
+
+This request does not reserve the date yet. A board member will check the calendar and reply by email, usually within a few days, with the price and the rental agreement. The date is yours once the signed agreement and checks arrive.
+
+The hall is run entirely by volunteers. If you have not heard back in a week, or need to change anything, reply to this email or write to {contact email}.
+
+Rates, the rental agreement and common questions: {rates link}
+
+Friends of the Montague Common Hall
+34 Main Street, Montague Center, MA`,
+}
+
+export const RECEIVED_FILL_IN_HELP: { name: string; means: string }[] = [
+  { name: 'greeting', means: '“Hello Jane,” (just “Hello,” if the name looks odd)' },
+  { name: 'event', means: 'the kind of event, with “(open to the public)” for a public one' },
+  { name: 'date', means: 'the date they asked for, e.g. “Saturday, February 13, 2027”' },
+  {
+    name: 'times',
+    means: 'for a full day, “Time: full day, 8 am to 11 pm.” and the noise rule; otherwise the event’s times and the time in the hall, on two lines',
+  },
+  { name: 'attendance', means: '“about 60” *' },
+  { name: 'spaces', means: 'the spaces they chose *' },
+  { name: 'also', means: 'the PA system and serving alcohol, whichever they asked for *' },
+  { name: 'alcohol policy', means: 'the alcohol policy, only if they’re serving alcohol *' },
+  { name: 'contact email', means: 'the hall’s email address' },
+  { name: 'rates link', means: 'link to the Rent the Hall page' },
+]

@@ -27,7 +27,6 @@ const colours: Record<string, string> = {
   editor: 'success',
   scheduler: 'warning',
   treasurer: 'warning',
-  checker: 'success',
   admin: 'error',
 }
 
@@ -40,7 +39,6 @@ const myAudiences = (user?: User | null): Audience[] | null => {
     ...(user.roleEditor ? (['editor'] as const) : []),
     ...(user.roleScheduler ? (['scheduler'] as const) : []),
     ...(user.roleTreasurer ? (['treasurer'] as const) : []),
-    ...(user.roleChecker ? (['checker'] as const) : []),
   ]
 }
 

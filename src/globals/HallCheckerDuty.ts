@@ -4,8 +4,9 @@ import { isLoggedIn, isScheduler } from '../access'
 import { MONTHS, monthLabel } from '../lib/checkerDuty'
 
 /**
- * Who checks the hall the day after events, month by month. A rental's hall check (step 6) is
- * assigned to the checker for its month, and they're emailed the morning after the event.
+ * Who checks the hall the day after events, month by month: any board member, one or more a
+ * month. A rental's hall check (step 6) falls to the month's checkers, who are emailed the
+ * morning after the event; being on duty is what lets a board member record the check.
  */
 export const HallCheckerDuty: GlobalConfig = {
   slug: 'hall-checker-duty',
@@ -13,7 +14,7 @@ export const HallCheckerDuty: GlobalConfig = {
   admin: {
     group: 'Board',
     description:
-      'Choose a hall checker for each month. They check the hall the morning after each event that month, and are emailed a link to the rental if they’ve asked for it. Only board members ticked as Hall checker are listed. Schedulers can change this.',
+      'Choose who checks the hall each month: any board member, and more than one if you like. They check the hall the morning after each event that month, are emailed a link to the rental (unless they’ve turned that off on their account), and can record the check in the rental’s step 6. Schedulers can change this.',
   },
   access: { read: isLoggedIn, update: isScheduler },
   fields: [
@@ -24,7 +25,7 @@ export const HallCheckerDuty: GlobalConfig = {
         label: monthLabel(m),
         type: 'relationship' as const,
         relationTo: 'users' as const,
-        filterOptions: { roleChecker: { equals: true } },
+        hasMany: true,
         admin: { width: '33%', allowCreate: false },
       })),
     },
@@ -35,7 +36,7 @@ export const HallCheckerDuty: GlobalConfig = {
         label: monthLabel(m),
         type: 'relationship' as const,
         relationTo: 'users' as const,
-        filterOptions: { roleChecker: { equals: true } },
+        hasMany: true,
         admin: { width: '33%', allowCreate: false },
       })),
     },

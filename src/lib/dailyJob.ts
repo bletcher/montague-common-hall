@@ -1,13 +1,13 @@
 /**
  * What the site does by itself each morning (a Cloudflare Cron Trigger: see custom-worker.ts):
  * - moves confirmed rentals whose date has passed to "After the event";
- * - emails the hall checker for each event held yesterday, with a link to the rental, or tells
- *   the schedulers if no checker is on duty that month.
+ * - emails the hall checkers for each event held yesterday (step 6's Handled by, or everyone on
+ *   duty that month), with a link to the rental, or tells the schedulers if no one is on duty.
  * Each rental's checker is emailed once (workflow.checkerNotified).
  */
 import type { Payload } from 'payload'
 
-import { checkerOnDuty, dayBefore, monthLabel, monthOf } from './checkerDuty'
+import { dayBefore, monthLabel, monthOf, rentalCheckers, type Duty } from './checkerDuty'
 import { formatDay, formatTime, greeting } from './confirmations'
 import { sendMail } from './email'
 import { eventTypes } from './options'
@@ -27,7 +27,13 @@ const whenHeld = (r: RentalInquiry, day: string) => {
   return `${formatDay(day)}${from && to ? `, ${from} to ${to}` : ''}`
 }
 
-export function checkerEmail(r: RentalInquiry, day: string, checker: Pick<User, 'name'>) {
+export function checkerEmail(
+  r: RentalInquiry,
+  day: string,
+  checker: Pick<User, 'name'>,
+  /** The other checkers emailed about the same event, by name. */
+  others: string[] = [],
+) {
   const type = eventTypes.find((t) => t.value === r.eventType)?.label ?? 'event'
   const month = monthOf(day)
   return {
@@ -35,14 +41,17 @@ export function checkerEmail(r: RentalInquiry, day: string, checker: Pick<User, 
     text: [
       greeting(checker.name ?? ''),
       '',
-      `There was a ${type.toLowerCase()} at the hall yesterday, ${whenHeld(r, day)}.${month ? ` You're the hall checker for ${monthLabel(month)}.` : ''}`,
+      `There was a ${type.toLowerCase()} at the hall yesterday, ${whenHeld(r, day)}.${month ? ` You're on hall checker duty for ${monthLabel(month)}.` : ''}`,
+      ...(others.length
+        ? ['', `${others.join(' and ')} ${others.length > 1 ? 'are' : 'is'} on duty too. Only one of you needs to check.`]
+        : []),
       '',
       'Please check the hall today, then record how it was left (Good, Fair or Bad, with any notes) in step 6, Check the hall, of the rental:',
       rentalLink(r.id),
       '',
       'The deposit goes back only once you’ve said it’s OK.',
       '',
-      `You get this email because "Email me the day after each event I’m checking" is ticked on your account. To stop them, untick it at ${siteUrl().replace(/\/$/, '')}/admin/account`,
+      `You get this email because "When I’m on hall checker duty, email me the morning after each event" is ticked on your account. To stop them, untick it at ${siteUrl().replace(/\/$/, '')}/admin/account`,
     ].join('\n'),
   }
 }
@@ -96,28 +105,36 @@ export async function runDailyJob(payload: Payload, today: string) {
   })
   if (docs.length === 0) return result
 
-  const duty = await payload.findGlobal({ slug: 'hall-checker-duty', depth: 0, overrideAccess: true })
+  const duty = (await payload.findGlobal({
+    slug: 'hall-checker-duty',
+    depth: 0,
+    overrideAccess: true,
+  })) as Duty
   for (const r of docs) {
     const wf = readWorkflow(r.workflow)
     if (wf.checkerNotified || wf.hallCheck?.condition) continue
-    const checkerId = readHandlers(r.stepHandlers).check ?? checkerOnDuty(duty, yesterday)
-    let checker: User | null = null
-    if (checkerId) {
-      try {
-        checker = await payload.findByID({
-          collection: 'users',
-          id: checkerId,
-          depth: 0,
-          overrideAccess: true,
-        })
-      } catch {
-        checker = null
-      }
-    }
+    const ids = rentalCheckers(readHandlers(r.stepHandlers), duty, yesterday)
+    const checkers: User[] = ids.length
+      ? (
+          await payload.find({
+            collection: 'users',
+            where: { id: { in: ids } },
+            depth: 0,
+            limit: ids.length,
+            overrideAccess: true,
+          })
+        ).docs
+      : []
 
-    if (checker) {
-      if (checker.dayAfterEmail !== false && checker.email) {
-        const sent = await sendMail({ to: checker.email, ...checkerEmail(r, yesterday, checker) })
+    if (checkers.length) {
+      const nameOf = (u: User) => u.name || u.email
+      for (const checker of checkers) {
+        if (checker.dayAfterEmail === false || !checker.email) continue
+        const others = checkers.filter((u) => u.id !== checker.id).map(nameOf)
+        const sent = await sendMail({
+          to: checker.email,
+          ...checkerEmail(r, yesterday, checker, others),
+        })
         if (sent) result.checkersEmailed++
       }
     } else {

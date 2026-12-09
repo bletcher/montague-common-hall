@@ -108,7 +108,10 @@ export default buildConfig({
   ],
   globals: [Home, Rentals, RentalEmails, SiteSettings, HallCheckerDuty, UserGuide],
   // Folders for Photos & files. Any board member can browse them; editors organise them.
+  // Photos & files opens in its folders (src/lib/folderView), so the separate "Browse by
+  // folder" page, which showed the same thing, is off.
   folders: {
+    browseByFolder: false,
     collectionOverrides: [
       ({ collection }) => ({
         ...collection,

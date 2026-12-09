@@ -1,17 +1,17 @@
 import type { Access, FieldAccess, PayloadRequest } from 'payload'
 
 /**
- * Board members have five tick-box roles (see the Users collection). Admin covers everything.
+ * Board members have four tick-box roles (see the Users collection). Admin covers everything.
+ * Hall checkers aren't a role: whoever is on Board → Hall checker duty for the month is one.
  * A board member with no boxes ticked can still sign in, see everything, use the to-do list,
  * add notes to rental requests, and change their own account.
  */
-type Role = 'admin' | 'editor' | 'scheduler' | 'treasurer' | 'checker'
+type Role = 'admin' | 'editor' | 'scheduler' | 'treasurer'
 const roleField = {
   admin: 'roleAdmin',
   editor: 'roleEditor',
   scheduler: 'roleScheduler',
   treasurer: 'roleTreasurer',
-  checker: 'roleChecker',
 } as const
 
 export const hasRole = (user: PayloadRequest['user'], role: Role): boolean => {
@@ -42,13 +42,12 @@ export const isTreasurerField: FieldAccess = ({ req }) => hasRole(req.user, 'tre
 export const isSchedulerOrTreasurerField: FieldAccess = ({ req }) =>
   hasRole(req.user, 'scheduler') || hasRole(req.user, 'treasurer')
 
-/** The hall checker's report on a rental: checkers, and schedulers who stand in for them. */
-export const isCheckerOrSchedulerField: FieldAccess = ({ req }) =>
-  hasRole(req.user, 'checker') || hasRole(req.user, 'scheduler')
-
-/** Emails sent, access and the hall check (the workflow field): see RentalInquiries. */
-export const isWorkflowEditorField: FieldAccess = ({ req }) =>
-  hasRole(req.user, 'scheduler') || hasRole(req.user, 'treasurer') || hasRole(req.user, 'checker')
+/**
+ * Emails sent, access and the hall check (the workflow field): any board member may send it, since
+ * whoever is on hall checker duty records the check there. The rental's fillIn hook decides which
+ * parts each of them may change.
+ */
+export const isWorkflowEditorField: FieldAccess = ({ req }) => req.user?.collection === 'users'
 
 export const isAdminOrSelf: Access = ({ req }) => {
   if (!req.user) return false

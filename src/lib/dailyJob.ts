@@ -18,7 +18,8 @@ import { readWorkflow } from './rentalWorkflow'
 import { schedulerEmails } from './schedulers'
 import type { RentalInquiry, User } from '../payload-types'
 
-const rentalLink = (id: number) => `${siteUrl().replace(/\/$/, '')}/admin/collections/rental-inquiries/${id}`
+const rentalLink = (id: number) =>
+  `${siteUrl().replace(/\/$/, '')}/admin/collections/rental-inquiries/${id}`
 
 const whenHeld = (r: RentalInquiry, day: string) => {
   if (r.fullDay) return `${formatDay(day)}, full day (${FULL_DAY_HOURS})`
@@ -26,6 +27,10 @@ const whenHeld = (r: RentalInquiry, day: string) => {
   const to = formatTime(r.bookedEnd ?? '')
   return `${formatDay(day)}${from && to ? `, ${from} to ${to}` : ''}`
 }
+
+/** "a dance, Winter Contra," or "a dance" for an older rental with no title. */
+const what = (r: RentalInquiry, type: string) =>
+  `a ${type.toLowerCase()}${r.eventTitle?.trim() ? `, ${r.eventTitle.trim()},` : ''}`
 
 export function checkerEmail(
   r: RentalInquiry,
@@ -37,13 +42,16 @@ export function checkerEmail(
   const type = eventTypes.find((t) => t.value === r.eventType)?.label ?? 'event'
   const month = monthOf(day)
   return {
-    subject: `Hall check today: ${type.toLowerCase()} on ${formatDay(day)}`,
+    subject: `Hall check today: ${r.eventTitle?.trim() || type.toLowerCase()} on ${formatDay(day)}`,
     text: [
       greeting(checker.name ?? ''),
       '',
-      `There was a ${type.toLowerCase()} at the hall yesterday, ${whenHeld(r, day)}.${month ? ` You're on hall checker duty for ${monthLabel(month)}.` : ''}`,
+      `There was ${what(r, type)} at the hall yesterday, ${whenHeld(r, day)}.${month ? ` You're on hall checker duty for ${monthLabel(month)}.` : ''}`,
       ...(others.length
-        ? ['', `${others.join(' and ')} ${others.length > 1 ? 'are' : 'is'} on duty too. Only one of you needs to check.`]
+        ? [
+            '',
+            `${others.join(' and ')} ${others.length > 1 ? 'are' : 'is'} on duty too. Only one of you needs to check.`,
+          ]
         : []),
       '',
       'Please check the hall today, then record how it was left (Good, Fair or Bad, with any notes) in step 6, Check the hall, of the rental:',
@@ -60,9 +68,9 @@ export function noCheckerEmail(r: RentalInquiry, day: string) {
   const type = eventTypes.find((t) => t.value === r.eventType)?.label ?? 'event'
   const month = monthOf(day)
   return {
-    subject: `No hall checker for yesterday's ${type.toLowerCase()}`,
+    subject: `No hall checker for yesterday's ${r.eventTitle?.trim() || type.toLowerCase()}`,
     text: [
-      `There was a ${type.toLowerCase()} at the hall yesterday, ${whenHeld(r, day)}, but no hall checker is on duty for ${month ? monthLabel(month) : 'that month'}.`,
+      `There was ${what(r, type)} at the hall yesterday, ${whenHeld(r, day)}, but no hall checker is on duty for ${month ? monthLabel(month) : 'that month'}.`,
       '',
       'Please arrange for someone to check the hall, and record it in step 6 of the rental:',
       rentalLink(r.id),

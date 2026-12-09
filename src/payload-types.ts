@@ -360,7 +360,6 @@ export interface RentalInquiry {
     | boolean
     | null;
   checklistLink?: string | null;
-  calendarCheck?: string | null;
   /**
    * A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button does that, and ticks this for you.
    */
@@ -388,6 +387,10 @@ export interface RentalInquiry {
    * Anything the board should know. Only board members see these notes.
    */
   boardNotes?: string | null;
+  /**
+   * What the renter calls it. A public event is listed on the hall calendar under this title; a private one shows there only as “Private event.”
+   */
+  eventTitle: string;
   name: string;
   organization?: string | null;
   email: string;
@@ -688,7 +691,6 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   stepHandlers?: T;
   workflow?: T;
   checklistLink?: T;
-  calendarCheck?: T;
   onCalendar?: T;
   agreementReceived?: T;
   rentReceived?: T;
@@ -704,6 +706,7 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   depositKept?: T;
   depositNote?: T;
   boardNotes?: T;
+  eventTitle?: T;
   name?: T;
   organization?: T;
   email?: T;

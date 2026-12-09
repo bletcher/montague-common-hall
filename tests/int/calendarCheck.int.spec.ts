@@ -125,14 +125,22 @@ describe('Add to Google Calendar link', () => {
   const rental = { day: '2027-02-13', start: '14:00', end: '19:00', eventType: 'private-party' }
 
   it('keeps private rentals private', () => {
-    expect(calendarTitle({ ...rental, organization: 'Smith family' })).toBe('Private event')
+    const smith = { ...rental, organization: 'Smith family', eventTitle: 'Ann Smith’s 40th' }
+    expect(calendarTitle(smith)).toBe('Private event')
     expect(calendarTitle({ ...rental, held: true })).toBe('Private event (hold)')
-    const url = new URL(googleCalendarLink({ ...rental, organization: 'Smith family' }))
+    const url = new URL(googleCalendarLink(smith))
     expect(url.searchParams.get('text')).toBe('Private event')
     expect(url.toString()).not.toContain('Smith')
   })
 
-  it('names public events after the group', () => {
+  it('lists public events under their title', () => {
+    const contra = { ...rental, isPublic: true, eventType: 'dance', eventTitle: ' Winter Contra ' }
+    expect(calendarTitle(contra)).toBe('Winter Contra')
+    expect(calendarTitle({ ...contra, held: true })).toBe('Winter Contra (hold)')
+    expect(new URL(googleCalendarLink(contra)).searchParams.get('text')).toBe('Winter Contra')
+  })
+
+  it('names untitled public events after the group', () => {
     expect(
       calendarTitle({ ...rental, isPublic: true, organization: 'Montague Morris', eventType: '' }),
     ).toBe('Montague Morris')

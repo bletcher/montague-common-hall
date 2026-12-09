@@ -21,7 +21,7 @@ function RentalRow({ r }: { r: Row }) {
       <div style={{ display: 'flex', gap: 12, justifyContent: 'space-between' }}>
         <Link
           href={`/admin/collections/rental-inquiries/${r.id}`}
-          style={{ color: 'inherit', textDecoration: 'none', fontWeight: 500 }}
+          style={{ color: 'inherit', textDecoration: 'none', fontWeight: 600 }}
         >
           {r.title}
         </Link>

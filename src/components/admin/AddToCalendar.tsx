@@ -26,6 +26,7 @@ export function CalendarButton() {
       eventEnd: (get('bookedEventEnd') || get('eventEnd')) as string | undefined,
       isPublic: Boolean(get('isPublic')),
       fullDay: Boolean(get('fullDay')),
+      eventTitle: get('eventTitle') as string | undefined,
       organization: get('organization') as string | undefined,
       eventType: get('eventType') as string | undefined,
       listing: readListing(get('listing')),

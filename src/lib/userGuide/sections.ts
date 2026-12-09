@@ -80,7 +80,7 @@ The Rentals panel lists every rental that needs something done, in coloured grou
 
 A request whose time overlaps something already on the hall calendar is marked **Clashes with something on the hall calendar**.
 
-Each rental also shows the last email noted as sent to the renter, such as "Date available sent Dec 8", so no one sends it twice.
+Each rental is listed by its event title, with the renter and the kind of event under it. It also shows the last email noted as sent to the renter, such as "Date available sent Dec 8", so no one sends it twice.
 
 Click a rental to open it, or **All rentals** to see the full list. Schedulers, the treasurer and admins also see a summary of the last 12 months: the number of rentals, the rent received, and the deposit checks being held.
 
@@ -98,7 +98,7 @@ Everything else (pages, news, photos, messages and the rest) is in the menu on t
     key: 'rentals-overview',
     title: 'Rentals: how a rental moves along',
     audience: ['scheduler', 'treasurer'],
-    markdown: `Every rental is a record under **Inbox → Rentals**, from the request to the returned deposit. Open one and it shows, from the top:
+    markdown: `Every rental is a record under **Inbox → Rentals**, from the request to the returned deposit. Each is listed by its **event title**, the name the renter gave the event (older rentals were given one from the kind of event and who it's for; change it under **Details** if you like). The list also shows the renter, the kind of event, the date and the stage, and the search box finds rentals by title, renter, group or email. Open one and it shows, from the top:
 
 - **The booking at a glance**: the date, the hall and event times, the kind of event, what the renter asked for, and the rent and deposit.
 - **Seven numbered steps**, like the steps of the Rent the Hall form. The step the rental has reached is open and shaded, with its number filled in. Finished steps have a tick and fold away to one line. Click any step to open or close it.
@@ -141,12 +141,14 @@ Each scheduler gets an email when a new request arrives (if no one is ticked as 
     audience: ['scheduler'],
     markdown: `The **Rent the Hall** page asks renters, in four steps:
 
-1. **Private or public** event. Private events show as "Private event" on the public calendar, without the renter's name. For a **public** event the form also asks, in a box marked as going on the public calendar, for a few words **about the event** and whether they'll **sell tickets**. If they will, it asks the ticket price and a web address where people can buy them.
+1. **Their event**: a title for it (required, such as "Winter Contra Dance" or "Sam's 40th birthday"), the type of event, and whether it's **private or public**. A private party or celebration is always private, so the form doesn't ask who it's for. Private events show as "Private event" on the public calendar, without the renter's name or the event's title. For a **public** event the form also asks, in a box marked as going on the public calendar, for a few words **about the event** and whether they'll **sell tickets**. If they will, it asks the ticket price and a web address where people can buy them.
 2. **By the hour or full day**. A full day is **8 am to 11 pm**, with no loud music or noise after 10 pm. It uses the full-day rate and needs no times.
 3. **The date**. When they pick a date, the form lists what's already on the hall calendar that day and marks anything that overlaps.
 4. **The times**. They give when the event starts and ends (in 15-minute steps), and how long they need before it to set up and after it to clean up: half an hour each unless they change it. Cleanup can't be less than half an hour. The form works out when they arrive and leave, and shows the setup, the event and the cleanup on a bar. The rent covers the whole time, from arriving to leaving.
 
 They also say which spaces they need and the expected attendance (no more than the limit in **Site settings → Rentals**, 120 to start with), and answer two No/Yes questions: whether they'll use the PA system and whether alcohol will be served. Both start at **No**. If they answer **Yes** to alcohol, the form shows the alcohol policy, and the automatic email they get after sending the form includes it. The form shows an estimate of the rent as they go. A phone number is required. The last box, **Notes for the board**, is for questions and anything the board should know; only the board sees it.
+
+The title is under **Details → What the renter asked for → Event title**, where you can change it. It's also in the subject of the alert email. The automatic email the renter gets doesn't repeat it, since that email goes to whatever address was typed.
 
 On the rental, what they wrote for the calendar and the tickets are under **Details → What the renter asked for → For the public calendar**, where you can tidy them. Step 1 shows them under what they wrote.
 
@@ -183,7 +185,7 @@ To change the times, or set the rent by hand, before you reply: click **Details*
 
 ### About the calendar entry
 
-- Private events are titled **Private event**. Never put a renter's name in a title, because the calendar is public. Public events are titled with the group's name.
+- Private events are titled **Private event**, whatever the renter called them. Never put a renter's name in a title, because the calendar is public. Public events are titled with the **event title** the renter gave (in **Details → Event title**): check it reads well on a public calendar before you click **Add to Google Calendar**.
 - While the date is held, the title ends in **(hold)**. Once the rental is confirmed, open the event in Google Calendar and delete "(hold)" from the title. Step 5 reminds you.
 - A **private** event goes on the calendar for the whole time the hall is booked, setup and cleanup included, since no one else comes to it.
 - A **public** event goes on the calendar at the event's own times, so people coming know when it starts. Its description starts with what the renter wrote for the calendar, and the ticket price and where to buy tickets. The website's Calendar page shows the description, with the ticket address as a link. Tidy what they wrote in **Details** before you click **Add to Google Calendar**, or edit it in Google Calendar afterwards. When setup or cleanup runs beyond the event, the description has a line like **Hall in use: 5:30 pm – 10:30 pm**. The website shows it under the event ("Hall in use 5:30 pm – 10:30 pm, for setup and cleanup") and uses it to spot clashes, so leave it in.`,

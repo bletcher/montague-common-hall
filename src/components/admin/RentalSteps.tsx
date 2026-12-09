@@ -75,7 +75,7 @@ function useRental() {
       rent: get('rentDue') as number | null,
       deposit: get('depositDue') as number | null,
       priceBreakdown: String(get('priceBreakdown') ?? ''),
-      calendarCheck: String(get('calendarCheck') ?? ''),
+      calendarCheck: readWorkflow(get('workflow')).calendarCheck ?? '',
       onCalendar: Boolean(get('onCalendar')),
       agreementReceived: get('agreementReceived'),
       rentReceived: get('rentReceived'),
@@ -136,7 +136,10 @@ function useCheckerOnDuty(day: string) {
     Promise.all([loadDuty(), loadBoard()]).then(
       ([duty, board]) => {
         const ids = checkersOnDuty(duty, day)
-        const names = ids.map((id) => board.find((u) => u.id === id)).filter(Boolean).map(nameOf)
+        const names = ids
+          .map((id) => board.find((u) => u.id === id))
+          .filter(Boolean)
+          .map(nameOf)
         const name = names.length ? names.join(' and ').replace(/ and (?=.* and )/g, ', ') : null
         if (active) setState({ ids, name })
       },
@@ -519,7 +522,9 @@ function HallCheckForm({ r }: { r: Rental }) {
         </p>
       )}
       {wf.checkerNotified && (
-        <p className="rs-muted">The checker was emailed {sentLine({ at: wf.checkerNotified })?.slice(5)}.</p>
+        <p className="rs-muted">
+          The checker was emailed {sentLine({ at: wf.checkerNotified })?.slice(5)}.
+        </p>
       )}
       <fieldset className="rs-access rs-condition" disabled={!canCheck}>
         <legend>How was the hall left?</legend>
@@ -638,12 +643,18 @@ function DepositReady({ r }: { r: Rental }) {
     !r.checklistReturned && 'the renter’s checklist',
   ].filter(Boolean)
   if (missing.length === 0) {
-    return <p className="rs-sent-line">The hall check and the checklist are in: the deposit can be settled.</p>
+    return (
+      <p className="rs-sent-line">
+        The hall check and the checklist are in: the deposit can be settled.
+      </p>
+    )
   }
   return (
     <p className="rs-sent-line rs-sent-line--none">
       The deposit goes back once these are in: {missing.join(', ')}.
-      {done && !r.hallCheck?.approved && ' Without the checker’s OK, it can only be kept, in part or in full.'}
+      {done &&
+        !r.hallCheck?.approved &&
+        ' Without the checker’s OK, it can only be kept, in part or in full.'}
     </p>
   )
 }

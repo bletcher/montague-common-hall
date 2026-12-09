@@ -1,6 +1,7 @@
 /**
- * A Google Calendar "new event" link for a rental, already filled in. Private rentals are titled
- * "Private event" with no personal details, because the hall calendar is public.
+ * A Google Calendar "new event" link for a rental, already filled in. A public event is listed
+ * under the title the renter gave it. Private rentals are titled "Private event" with no
+ * personal details, because the hall calendar is public.
  *
  * A public event's calendar entry spans the event itself, which is what people coming to it need.
  * When the renter has the hall for longer (setup and cleanup), a "Hall in use: …" line goes in the
@@ -27,6 +28,8 @@ export type CalendarLinkInput = {
   eventStart?: string | null
   eventEnd?: string | null
   isPublic?: boolean | null
+  /** What the renter calls the event: the calendar title of a public event. */
+  eventTitle?: string | null
   organization?: string | null
   eventType?: string | null
   held?: boolean
@@ -37,7 +40,9 @@ export type CalendarLinkInput = {
 export function calendarTitle(r: CalendarLinkInput) {
   const type = eventTypes.find((t) => t.value === r.eventType)?.label
   const title = r.isPublic
-    ? [r.organization?.trim(), type].filter(Boolean).join(': ') || 'Public event'
+    ? r.eventTitle?.trim() ||
+      [r.organization?.trim(), type].filter(Boolean).join(': ') ||
+      'Public event'
     : 'Private event'
   return r.held ? `${title} (hold)` : title
 }

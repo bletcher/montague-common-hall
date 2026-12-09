@@ -36,6 +36,8 @@ import * as migration_20261209_005734_step5_access_and_sent from './20261209_005
 import * as migration_20261209_032143_hall_checks_and_checklist from './20261209_032143_hall_checks_and_checklist';
 import * as migration_20261209_044205_listing_and_rental_emails from './20261209_044205_listing_and_rental_emails';
 import * as migration_20261209_135110_duty_for_anyone_and_received_email from './20261209_135110_duty_for_anyone_and_received_email';
+import * as migration_20261209_210615_event_title from './20261209_210615_event_title';
+import * as migration_20261209_210715_calendar_check_into_workflow from './20261209_210715_calendar_check_into_workflow';
 
 export const migrations = [
   {
@@ -227,5 +229,15 @@ export const migrations = [
     up: migration_20261209_135110_duty_for_anyone_and_received_email.up,
     down: migration_20261209_135110_duty_for_anyone_and_received_email.down,
     name: '20261209_135110_duty_for_anyone_and_received_email'
+  },
+  {
+    up: migration_20261209_210615_event_title.up,
+    down: migration_20261209_210615_event_title.down,
+    name: '20261209_210615_event_title',
+  },
+  {
+    up: migration_20261209_210715_calendar_check_into_workflow.up,
+    down: migration_20261209_210715_calendar_check_into_workflow.down,
+    name: '20261209_210715_calendar_check_into_workflow',
   },
 ];

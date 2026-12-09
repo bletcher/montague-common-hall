@@ -9,7 +9,8 @@ import { LIMITS, listingLines, ticketLink, type Listing } from '@/lib/rentalList
 import { alcoholPolicy, attendanceLimit } from '@/lib/rentalRules'
 import { CLEANUP_CHOICES, FULL_DAY_HOURS, hallTimes, readPrep } from '@/lib/rentalTimes'
 import { verifyTurnstile } from '@/lib/turnstile'
-import { eventTypes, spaces } from '@/lib/options'
+import { EVENT_TITLE_MAX, eventTypes, spaces } from '@/lib/options'
+import { readWorkflow } from '@/lib/rentalWorkflow'
 import type { RentalInquiry } from '@/payload-types'
 
 export type FormState = { status: 'idle' | 'sent' | 'error'; message?: string }
@@ -37,8 +38,10 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   const email = text(form, 'email', 200)
   const preferredDate = text(form, 'preferredDate', 20)
   const eventType = text(form, 'eventType', 40)
+  const eventTitle = text(form, 'eventTitle', EVENT_TITLE_MAX).replace(/\s+/g, ' ')
   const phone = text(form, 'phone', 40)
   if (
+    !eventTitle ||
     !name ||
     !isEmail(email) ||
     // A phone number: at least seven digits, however it is written.
@@ -49,7 +52,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     return {
       status: 'error',
       message:
-        'Please fill in your name, a valid email, a phone number, the type of event, and a preferred date.',
+        'Please fill in the event title, your name, a valid email, a phone number, the type of event, and a preferred date.',
     }
   }
   const settings = await getSettings()
@@ -66,7 +69,8 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   // times and how long they need to set up before and clean up after; the hall is booked, and
   // the rent charged, from arrival to leaving.
   const fullDay = form.get('length') === 'full'
-  const isPublic = form.get('audience') === 'public'
+  // A private party is never open to the public: the form doesn't ask.
+  const isPublic = form.get('audience') === 'public' && eventType !== 'private-party'
   const clockTime = (key: string) => {
     const t = text(form, key, 5)
     return !fullDay && /^\d{2}:\d{2}$/.test(t) ? t : ''
@@ -143,6 +147,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
     .filter((s): s is string => typeof s === 'string' && spaces.some((o) => o.value === s))
   const data = {
     status: 'new' as const,
+    eventTitle,
     name,
     email,
     eventType: eventType as RentalInquiry['eventType'],
@@ -166,15 +171,16 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
 
   const payload = await getClient()
   const doc = await payload.create({ collection: 'rental-inquiries', data, overrideAccess: true })
+  const calendarCheck = readWorkflow(doc.workflow).calendarCheck
 
   const typeLabel = eventTypes.find((t) => t.value === eventType)?.label ?? eventType
   const alert = sendMail({
     to: await rentalAlertRecipients(),
     replyTo: email,
-    subject: `Rental inquiry: ${typeLabel} on ${preferredDate} — ${name}`,
+    subject: `Rental inquiry: ${eventTitle} on ${preferredDate} — ${name}`,
     text: [
       `${name}${data.organization ? ` (${data.organization})` : ''} <${email}>${data.phone ? `, ${data.phone}` : ''}`,
-      `Event: ${typeLabel}${data.isPublic ? ' (public)' : ''}`,
+      `Event: ${eventTitle} (${typeLabel.toLowerCase()}${data.isPublic ? ', open to the public' : ', private'})`,
       `Date: ${preferredDate}${fullDay ? `, full day (${FULL_DAY_HOURS})` : ''}`,
       ...(eventStart ? [`Event: ${formatTime(eventStart)} to ${formatTime(eventEnd)}`] : []),
       ...(fullDay
@@ -186,7 +192,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
             `Also: ${[data.needsPA && 'PA system', data.alcohol && 'serving alcohol (insurance rider)'].filter(Boolean).join('; ')}`,
           ]
         : []),
-      ...(doc.calendarCheck ? ['', doc.calendarCheck] : []),
+      ...(calendarCheck ? ['', calendarCheck] : []),
       ...(listingLines(listing).length
         ? ['', 'For the public calendar:', ...listingLines(listing)]
         : []),

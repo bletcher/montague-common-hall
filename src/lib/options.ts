@@ -16,3 +16,6 @@ export const spaces = [
   { label: 'Cloakroom only', value: 'cloakroom' },
   { label: 'Kitchen and dining hall', value: 'kitchen' },
 ]
+
+/** The longest event title the Rent the Hall form takes. */
+export const EVENT_TITLE_MAX = 100

@@ -5,7 +5,7 @@ import { useActionState, useState, type ReactNode } from 'react'
 
 import { submitRentalInquiry, type FormState } from '@/app/(frontend)/actions'
 import { formatTime } from '@/lib/confirmations'
-import { eventTypes } from '@/lib/options'
+import { EVENT_TITLE_MAX, eventTypes } from '@/lib/options'
 import { LIMITS } from '@/lib/rentalListing'
 import { rentalPrice, seasonFor, type Rates } from '@/lib/rentalPrice'
 import {
@@ -253,6 +253,7 @@ export function RentalInquiryForm({
 }) {
   const [state, action, pending] = useActionState(submitRentalInquiry, initial)
   const [audience, setAudience] = useState<'private' | 'public'>('private')
+  const [eventType, setEventType] = useState('')
   const [length, setLength] = useState<'hourly' | 'full'>('hourly')
   const [day, setDay] = useState('')
   const [needsPA, setNeedsPA] = useState(false)
@@ -266,7 +267,9 @@ export function RentalInquiryForm({
   const [endChosen, setEventEnd] = useState<string>()
   const [setup, setSetup] = useState(DEFAULT_PREP)
   const [cleanup, setCleanup] = useState(DEFAULT_PREP)
-  const isPublic = audience === 'public'
+  // A private party is never open to the public, so the form doesn't ask who it's for.
+  const privateParty = eventType === 'private-party'
+  const isPublic = audience === 'public' && !privateParty
   const eventEnd = endChosen ?? later(eventStart, 2)
   const hall = hallTimes(eventStart, eventEnd, setup, cleanup)
   const arrive = hall.ok ? hall.arrive : eventStart
@@ -307,12 +310,33 @@ export function RentalInquiryForm({
   return (
     <form onSubmit={keepFormOnSubmit(action)} className="form rental-form">
       <Step n={1} title="Your event">
+        <label>
+          <span className="label-text">
+            Event title <span className="req">required</span>
+          </span>
+          <input
+            name="eventTitle"
+            required
+            maxLength={EVENT_TITLE_MAX}
+            autoComplete="off"
+            placeholder="For example, Winter Contra Dance, or Sam’s 40th birthday"
+          />
+          <span className="rf-hint rf-field-note">
+            A public event is listed on the hall calendar under this title. A private one shows
+            there only as “Private event.”
+          </span>
+        </label>
         <div className="form-row">
           <label>
             <span className="label-text">
               Type of event <span className="req">required</span>
             </span>
-            <select name="eventType" required defaultValue="">
+            <select
+              name="eventType"
+              required
+              value={eventType}
+              onChange={(e) => setEventType(e.target.value)}
+            >
               <option value="" disabled>
                 Choose one
               </option>
@@ -327,28 +351,36 @@ export function RentalInquiryForm({
             <span className="label-text">
               Expected attendance <span className="rf-hint">up to {maxAttendance}</span>
             </span>
-            <input name="attendance" type="number" min={1} max={maxAttendance} inputMode="numeric" />
+            <input
+              name="attendance"
+              type="number"
+              min={1}
+              max={maxAttendance}
+              inputMode="numeric"
+            />
           </label>
         </div>
-        <fieldset className="rf-choices">
-          <legend>Who is it for?</legend>
-          <Choice
-            name="audience"
-            value="private"
-            checked={!isPublic}
-            onChange={() => setAudience('private')}
-            title="Private event"
-            detail="Just your guests. The hall calendar shows it only as “Private event.”"
-          />
-          <Choice
-            name="audience"
-            value="public"
-            checked={isPublic}
-            onChange={() => setAudience('public')}
-            title="Open to the public"
-            detail="Listed on the hall calendar with its name and times."
-          />
-        </fieldset>
+        {!privateParty && (
+          <fieldset className="rf-choices">
+            <legend>Who is it for?</legend>
+            <Choice
+              name="audience"
+              value="private"
+              checked={!isPublic}
+              onChange={() => setAudience('private')}
+              title="Private event"
+              detail="Just your guests. The hall calendar shows it only as “Private event.”"
+            />
+            <Choice
+              name="audience"
+              value="public"
+              checked={isPublic}
+              onChange={() => setAudience('public')}
+              title="Open to the public"
+              detail="Listed on the hall calendar with its title and times."
+            />
+          </fieldset>
+        )}
         {isPublic && (
           <fieldset className="rf-public">
             <legend>For the hall calendar</legend>
@@ -357,7 +389,8 @@ export function RentalInquiryForm({
             </p>
             <label>
               <span className="label-text">
-                About your event <span className="rf-hint">optional, up to {LIMITS.calendarNote} characters</span>
+                About your event{' '}
+                <span className="rf-hint">optional, up to {LIMITS.calendarNote} characters</span>
               </span>
               <textarea
                 name="calendarNote"
@@ -454,7 +487,12 @@ export function RentalInquiryForm({
                 value={eventStart}
                 onChange={setEventStart}
               />
-              <TimeSelect label="Event ends" name="eventEnd" value={eventEnd} onChange={setEventEnd} />
+              <TimeSelect
+                label="Event ends"
+                name="eventEnd"
+                value={eventEnd}
+                onChange={setEventEnd}
+              />
             </div>
             <div className="form-row">
               <PrepSelect
@@ -479,7 +517,12 @@ export function RentalInquiryForm({
               </p>
             ) : (
               <>
-                <TimeBar arrive={arrive} eventStart={eventStart} eventEnd={eventEnd} leave={leave} />
+                <TimeBar
+                  arrive={arrive}
+                  eventStart={eventStart}
+                  eventEnd={eventEnd}
+                  leave={leave}
+                />
                 <p className="rf-summary">
                   You have the hall from {formatTime(arrive)} to {formatTime(leave)},{' '}
                   {hoursBetween(arrive, leave)} in all. The rent covers setup and cleanup.{' '}

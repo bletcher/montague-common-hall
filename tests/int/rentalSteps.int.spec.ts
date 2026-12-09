@@ -11,7 +11,7 @@ const now = (v: Partial<StepValues>) => at(v).steps.find((s) => s.state === 'now
 describe('rental steps', () => {
   it('starts a new request at step 1, the scheduler’s turn', () => {
     expect(at({}).current).toBe('reply')
-    expect(states({})).toEqual(['now', 'later', 'later', 'later', 'later', 'later'])
+    expect(states({})).toEqual(['now', 'later', 'later', 'later', 'later', 'later', 'later'])
     expect(now({})?.turn).toBe('you')
   })
 
@@ -41,8 +41,33 @@ describe('rental steps', () => {
     expect(due).toMatchObject({ key: 'lockbox', turn: 'you' })
   })
 
-  it('waits for the event, then asks for the key, checklist and deposit', () => {
+  it('waits for the event, then asks for the hall check', () => {
     const base = { onCalendar: true, lockBoxCodeSent: '2027-03-01T12:00:00.000Z' }
+    const before = now({ ...base, status: 'confirmed' })
+    expect(before).toMatchObject({ key: 'check', turn: 'wait' })
+    expect(before?.summary).toContain('Apr 11')
+    const due = at({ ...base, status: 'after', day: '2027-02-27' })
+    expect(due.current).toBe('check')
+    expect(due.steps[5]).toMatchObject({ turn: 'you' })
+    const checked = at({
+      ...base,
+      status: 'after',
+      day: '2027-02-27',
+      hallCheck: { condition: 'good', approved: true },
+    })
+    expect(checked.steps[5]).toMatchObject({
+      state: 'done',
+      summary: 'Good, OK to return the deposit',
+    })
+    expect(checked.current).toBe('after')
+  })
+
+  it('then asks for the key, checklist and deposit', () => {
+    const base = {
+      onCalendar: true,
+      lockBoxCodeSent: '2027-03-01T12:00:00.000Z',
+      hallCheck: { condition: 'fair' as const },
+    }
     expect(now({ ...base, status: 'confirmed' })).toMatchObject({ key: 'after', turn: 'wait' })
     expect(now({ ...base, status: 'after', keyReturned: true })).toMatchObject({
       key: 'after',

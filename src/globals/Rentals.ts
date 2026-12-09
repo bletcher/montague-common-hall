@@ -8,7 +8,7 @@ export const Rentals: GlobalConfig = {
   admin: {
     group: 'Content',
     description:
-      'The rates, other charges, FAQ, and documents on the Rent the Hall page. Only admins can change these. The page title, introduction, and photo are under Pages → Rent the Hall.',
+      'The rates, other charges, FAQ, and documents on the Rent the Hall page, and the renter’s checklist. Only admins can change these. The page title, introduction, and photo are under Pages → Rent the Hall.',
   },
   access: { read: anyone, update: isAdmin },
   fields: [
@@ -92,6 +92,20 @@ export const Rentals: GlobalConfig = {
                 { name: 'label', type: 'text', required: true },
                 { name: 'file', type: 'upload', relationTo: 'media', required: true },
               ],
+            },
+          ],
+        },
+        {
+          label: 'Checklist',
+          description:
+            'The renter’s checklist, filled in online after the event from the link in the Before your event and Thank you emails. Renters mark each item Done or Doesn’t apply. A last item about the key (back in the lock box, or to the dropbox at 17 Main Street) is added by itself.',
+          fields: [
+            {
+              name: 'checklist',
+              label: 'Checklist items',
+              type: 'array',
+              labels: { singular: 'Item', plural: 'Items' },
+              fields: [{ name: 'text', label: 'Item', type: 'textarea', required: true }],
             },
           ],
         },

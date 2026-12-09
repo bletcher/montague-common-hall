@@ -3,6 +3,7 @@ import * as migration_20261006_154441_content_model from './20261006_154441_cont
 import * as migration_20261006_200758_donate_link from './20261006_200758_donate_link';
 import * as migration_20261006_215900_page_photo_size from './20261006_215900_page_photo_size';
 import * as migration_20261006_215950_folders_and_authors_schema from './20261006_215950_folders_and_authors_schema';
+import * as migration_20261006_215955_rentals_checklist_schema from './20261006_215955_rentals_checklist_schema';
 import * as migration_20261006_220000_system_pages from './20261006_220000_system_pages';
 import * as migration_20261007_133341_map_link_default from './20261007_133341_map_link_default';
 import * as migration_20261007_140000_fix_map_link from './20261007_140000_fix_map_link';
@@ -32,6 +33,7 @@ import * as migration_20261207_201619_merge_check_destroyed from './20261207_201
 import * as migration_20261208_224543_rental_rules from './20261208_224543_rental_rules';
 import * as migration_20261208_232631_folders_and_authors from './20261208_232631_folders_and_authors';
 import * as migration_20261209_005734_step5_access_and_sent from './20261209_005734_step5_access_and_sent';
+import * as migration_20261209_032143_hall_checks_and_checklist from './20261209_032143_hall_checks_and_checklist';
 
 export const migrations = [
   {
@@ -58,6 +60,11 @@ export const migrations = [
     up: migration_20261006_215950_folders_and_authors_schema.up,
     down: migration_20261006_215950_folders_and_authors_schema.down,
     name: '20261006_215950_folders_and_authors_schema',
+  },
+  {
+    up: migration_20261006_215955_rentals_checklist_schema.up,
+    down: migration_20261006_215955_rentals_checklist_schema.down,
+    name: '20261006_215955_rentals_checklist_schema',
   },
   {
     up: migration_20261006_220000_system_pages.up,
@@ -203,5 +210,10 @@ export const migrations = [
     up: migration_20261209_005734_step5_access_and_sent.up,
     down: migration_20261209_005734_step5_access_and_sent.down,
     name: '20261209_005734_step5_access_and_sent',
-  }
+  },
+  {
+    up: migration_20261209_032143_hall_checks_and_checklist.up,
+    down: migration_20261209_032143_hall_checks_and_checklist.down,
+    name: '20261209_032143_hall_checks_and_checklist'
+  },
 ];

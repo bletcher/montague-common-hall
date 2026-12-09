@@ -4,7 +4,7 @@
  */
 import { eventTypes } from './options'
 import { replyLabels } from './rentalReplies'
-import { readWorkflow } from './rentalWorkflow'
+import { hallCheckDone, readWorkflow } from './rentalWorkflow'
 
 export type PanelRental = {
   id: number
@@ -185,13 +185,14 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
     {
       key: 'after',
       heading: 'After the event',
-      hint: 'Closes once the key, checklist and deposit are done.',
+      hint: 'The hall is checked the next morning. Closes once the key, checklist and deposit are done.',
       rows: byDate
         .filter((r) => r.status === 'after' || (r.status === 'confirmed' && !future(r)))
         .map((r) =>
           row(r, relative(eventDay(r), today), {
             late: dayNumber(today) - dayNumber(eventDay(r)) > 14,
             ticks: [
+              { label: 'Hall checked', done: hallCheckDone(readWorkflow(r.workflow).hallCheck) },
               { label: 'Key back', done: Boolean(r.keyReturned) },
               { label: 'Checklist', done: Boolean(r.checklistReturned) },
               { label: 'Deposit settled', done: Boolean(r.depositOutcome) },

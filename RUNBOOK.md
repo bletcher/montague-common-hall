@@ -16,6 +16,7 @@ For the people who maintain the site's code. Board members who only edit content
 | Domain registration | Namecheap (board member's account) | Board |
 | DNS | Cloudflare (after cutover) | Maintainers |
 | Backups | R2 bucket `montague-common-hall-backups`, nightly | Automatic |
+| Morning job (rentals move to After the event; hall checkers emailed) | Cron Trigger on the Worker, 13:00 UTC (`wrangler.jsonc` → `custom-worker.ts` → `POST /api/daily`) | Automatic |
 
 Content edits never need a deploy. Code changes deploy automatically when merged to `main`.
 
@@ -234,6 +235,8 @@ Order matters. WebWorks takes down the old site once DNS moves.
 | `src/app/(frontend)/` | Public pages; `actions.ts` handles the three forms |
 | `src/lib/calendar.ts` | Google Calendar reading and date formatting (America/New_York) |
 | `src/lib/email.ts`, `src/lib/turnstile.ts` | Form email (Cloudflare Email Sending) and spam check |
+| `custom-worker.ts`, `src/lib/dailyJob.ts` | The Worker's entry: the site plus the morning Cron Trigger. The job's key is an HMAC of the day with `PAYLOAD_SECRET` (`src/lib/signedLinks.ts`), so no other secret is needed |
+| `src/app/(frontend)/checklist/` | Renters' online checklist, at a private link signed with `PAYLOAD_SECRET`. Changing that secret changes every link (and signs everyone out) |
 | `next.config.ts` | Redirects from old RocketFusion addresses |
 | `src/seed/` | Starting content carried over from the old site |
 | `archive/old-site/` | Files and photos downloaded from the old site, Oct 2026 |

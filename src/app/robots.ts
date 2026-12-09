@@ -7,7 +7,7 @@ const base = (process.env.NEXT_PUBLIC_SITE_URL || 'https://montaguecommonhall.or
 )
 
 /**
- * Lets search engines index the public site, but not the admin panel or the API. The test address
+ * Lets search engines index the public site, but not the admin panel, the API or renters' private checklist pages. The test address
  * (*.workers.dev) asks not to be indexed at all, so search results only show the real domain.
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
@@ -17,7 +17,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   }
   return {
     // Uploaded photos and PDFs (the rental agreement) live under /api/media/ and stay indexable.
-    rules: { userAgent: '*', allow: ['/', '/api/media/'], disallow: ['/admin', '/api/'] },
+    rules: { userAgent: '*', allow: ['/', '/api/media/'], disallow: ['/admin', '/api/', '/checklist/'] },
     sitemap: `${base}/sitemap.xml`,
   }
 }

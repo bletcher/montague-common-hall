@@ -15,6 +15,8 @@ const D1_MAX_VALUES = 100
 function columns(fields: Field[]): number {
   return fields.reduce((n, f) => {
     if (f.type === 'ui') return n
+    // Worked out when read, never stored.
+    if ('virtual' in f && f.virtual) return n
     if (f.type === 'row' || f.type === 'collapsible') return n + columns(f.fields)
     if (f.type === 'tabs') return n + f.tabs.reduce((m, t) => m + columns(t.fields), 0)
     if (f.type === 'group') return n + columns(f.fields)
@@ -35,9 +37,9 @@ describe('collection tables stay under D1’s query limit', () => {
   }
 
   it('counts the rentals table as it is', () => {
-    // 47 fields of its own, plus id and the two timestamps: AT THE LIMIT. New rental data has to
-    // go in a JSON field (like stepHandlers or workflow) or a collection of its own. Update this
-    // when fields change.
-    expect(mainColumns(RentalInquiries)).toBe(50)
+    // 46 fields of its own, plus id and the two timestamps: one below the limit. New rental data
+    // has to go in a JSON field (like stepHandlers or workflow) or a collection of its own.
+    // Update this when fields change.
+    expect(mainColumns(RentalInquiries)).toBe(49)
   })
 })

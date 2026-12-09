@@ -1,11 +1,26 @@
-import type { CollectionBeforeChangeHook, CollectionConfig, Field, FieldAccess } from 'payload'
+import {
+  APIError,
+  type CollectionBeforeChangeHook,
+  type CollectionConfig,
+  type Field,
+  type FieldAccess,
+} from 'payload'
 
-import { isAdmin, isLoggedIn, isSchedulerField, isSchedulerOrTreasurerField } from '../access'
+import {
+  hasRole,
+  isAdmin,
+  isLoggedIn,
+  isSchedulerField,
+  isSchedulerOrTreasurerField,
+  isWorkflowEditorField,
+} from '../access'
 import { eventTypes, spaces } from '../lib/options'
 import { CHECK_FAILED, checkCalendar } from '../lib/calendarCheck'
 import { rentalPrice } from '../lib/rentalPrice'
 import { FULL_DAY } from '../lib/rentalTimes'
 import { readHandlers, type StepKey } from '../lib/rentalSteps'
+import { hallCheckDone, mergeWorkflow, readWorkflow } from '../lib/rentalWorkflow'
+import { checklistUrl } from '../lib/signedLinks'
 import type { RentalInquiry } from '../payload-types'
 
 /** Restrict who can change these fields; any board member can still read them and add notes. */
@@ -72,11 +87,26 @@ export const rentalStages = [
  * - whoever does a step is recorded as handling it, unless someone was already chosen;
  * - agreement, rent check and deposit check all in → Confirmed (and back to Date held if one
  *   is taken out);
- * - key and checklist back and the deposit settled → Closed (and back if one is undone).
+ * - key and checklist back and the deposit settled → Closed (and back if one is undone);
+ * - the deposit goes back only once the hall checker has approved and the checklist is in.
  */
 const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, originalDoc, req }) => {
+  const user = req.user?.collection === 'users' ? req.user : undefined
+  const userId = user?.id
+
+  // Emails noted as sent, access and the hall check, merged with what's stored (the page may
+  // have been open a while). A hall checker who isn't a scheduler or the treasurer changes only
+  // the hall check.
+  if (data.workflow !== undefined || originalDoc) {
+    const hallCheckOnly =
+      Boolean(user) && !hasRole(user, 'scheduler') && !hasRole(user, 'treasurer')
+    data.workflow = mergeWorkflow(originalDoc?.workflow, data.workflow ?? originalDoc?.workflow, {
+      hallCheckOnly,
+      ...(user ? { user: { id: user.id, name: user.name } } : {}),
+    })
+  }
   const doc = { ...originalDoc, ...data } as Partial<RentalInquiry>
-  const userId = req.user?.collection === 'users' ? req.user.id : undefined
+  const wf = readWorkflow(doc.workflow)
 
   if (!doc.bookedDate && doc.preferredDate) data.bookedDate = doc.preferredDate
   if (!doc.bookedStart && doc.startTime) data.bookedStart = doc.startTime
@@ -143,6 +173,7 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
       (doc.depositReceived && !was.depositReceived),
   )
   handled('lockbox', doc.lockBoxCodeSent && !was.lockBoxCodeSent)
+  handled('check', hallCheckDone(wf.hallCheck) && !hallCheckDone(readWorkflow(was.workflow).hallCheck))
   handled(
     'after',
     (doc.keyReturned && !was.keyReturned) ||
@@ -150,6 +181,26 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
       (doc.depositOutcome && !was.depositOutcome),
   )
   data.stepHandlers = handlers
+
+  // The deposit goes back only once the hall checker has approved and the renter's checklist is
+  // in; keeping some or all of it needs the hall check at least. Checked only when it changes.
+  if (doc.depositOutcome && doc.depositOutcome !== was.depositOutcome) {
+    const giveBack = ['destroyed', 'returned'].includes(doc.depositOutcome)
+    const missing = [
+      !hallCheckDone(wf.hallCheck) && 'the hall check (step 6)',
+      giveBack && hallCheckDone(wf.hallCheck) && !wf.hallCheck?.approved &&
+        'the hall checker’s OK to return the deposit (step 6)',
+      giveBack && !doc.checklistReturned && 'the renter’s checklist',
+    ].filter(Boolean)
+    if (missing.length) {
+      throw new APIError(
+        `The deposit can’t be settled yet. Still needed: ${missing.join('; ')}.`,
+        400,
+        null,
+        true,
+      )
+    }
+  }
 
   // The stage follows the paperwork and the after-event items, both ways, so unticking one by
   // mistake puts the rental back where it was.
@@ -202,15 +253,37 @@ export const RentalInquiries: CollectionConfig = {
         type: 'json',
         admin: { components: { Field: NOT_SHOWN } },
       },
-      // Emails sent to the renter (when, by whom) and how they get in (lock box or key): set by
-      // the step buttons. One field for the same reason as stepHandlers (src/lib/rentalWorkflow).
-      {
-        name: 'workflow',
-        label: 'Emails sent and access',
-        type: 'json',
-        admin: { components: { Field: NOT_SHOWN } },
-      },
     ]),
+    // Emails sent to the renter (when, by whom), how they get in (lock box or key) and the hall
+    // checker's report: set by the steps. One field for the same reason as stepHandlers
+    // (src/lib/rentalWorkflow). Hall checkers may change only their report (see fillIn).
+    {
+      name: 'workflow',
+      label: 'Emails sent, access and hall check',
+      type: 'json',
+      access: { update: isWorkflowEditorField },
+      admin: { components: { Field: NOT_SHOWN } },
+    },
+    // The renter's private link to the online checklist, made from the rental's ID and the
+    // site's secret. Not stored; only schedulers see it, to put in their emails.
+    {
+      name: 'checklistLink',
+      type: 'text',
+      virtual: true,
+      access: { read: isSchedulerField, create: () => false, update: () => false },
+      admin: { components: { Field: NOT_SHOWN } },
+      hooks: {
+        afterRead: [
+          ({ data }) => {
+            try {
+              return data?.id ? checklistUrl(data.id as number) : undefined
+            } catch {
+              return undefined
+            }
+          },
+        ],
+      },
+    },
     {
       name: 'calendarCheck',
       label: 'Hall calendar that day',
@@ -299,20 +372,22 @@ export const RentalInquiries: CollectionConfig = {
         },
       ]),
     ),
-    step('after', 'After the event', [
+    stepWithoutFields('check'),
+    step('after', 'Checklist, key and deposit', [
       ...editableBy(isSchedulerField, [
         {
           type: 'row',
           fields: [
             { name: 'keyReturned', label: 'Key returned', type: 'checkbox' },
-            { name: 'checklistReturned', label: 'Checklist returned', type: 'checkbox' },
+            {
+              name: 'checklistReturned',
+              label: 'Checklist returned',
+              type: 'checkbox',
+              admin: {
+                description: 'Ticked by itself when the renter fills it in online.',
+              },
+            },
           ],
-        },
-        {
-          name: 'hallCondition',
-          label: 'Condition of the hall',
-          type: 'textarea',
-          admin: { description: 'Anything broken, left behind or not cleaned.' },
         },
       ]),
       ...editableBy(isSchedulerOrTreasurerField, [

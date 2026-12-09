@@ -31,6 +31,12 @@ const roles = [
     description:
       'Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.',
   },
+  {
+    name: 'roleChecker',
+    label: 'Hall checker',
+    description:
+      'Checks the hall the day after events, in the months they are on the Hall checker duty list, and records how it was left.',
+  },
 ] as const
 
 const otherAdmins = async (req: PayloadRequest, id: number | string) => {
@@ -99,6 +105,17 @@ export const Users: CollectionConfig = {
         access: { create: isAdminField, update: isAdminField },
         admin: { description: r.description },
       })),
+    },
+    {
+      name: 'dayAfterEmail',
+      label: 'Email me the day after each event I’m checking',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: {
+        condition: (data) => Boolean(data?.roleChecker),
+        description:
+          'Sent the morning after each event in your months on the Hall checker duty list, with a link to the rental.',
+      },
     },
     {
       // Shown in the Board members list, e.g. "Admin, Scheduler".

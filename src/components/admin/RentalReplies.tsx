@@ -104,6 +104,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       depositReceived: Boolean(get('depositReceived')),
       keyReturned: Boolean(get('keyReturned')),
       checklistReturned: Boolean(get('checklistReturned')),
+      checklistUrl: (get('checklistLink') as string | null) ?? null,
     }
   })
   const status = useField<string>({ path: 'status' })

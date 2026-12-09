@@ -480,6 +480,47 @@ html[data-theme='dark'] {
   font-weight: 600;
 }
 
+/* The hall check (step 6) and the renter's checklist (step 7). */
+.rs-condition {
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 18px;
+}
+.rs-field {
+  display: grid;
+  gap: 4px;
+  max-width: 68ch;
+  font-weight: 600;
+}
+.rs-field textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 10px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 4px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+}
+.rs-check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+}
+.rs-checklist ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.rs-checklist li {
+  margin-bottom: 4px;
+}
+.rs-checklist li strong {
+  margin-right: 4px;
+}
+.rs-checklist .rs-na strong {
+  color: var(--rs-terra);
+}
+
 /* The dashboard's Content cards repeat the sidebar, so they're hidden. */
 .collections__group:has(#card-pages) {
   display: none;

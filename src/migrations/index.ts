@@ -3,6 +3,7 @@ import * as migration_20261006_154441_content_model from './20261006_154441_cont
 import * as migration_20261006_200758_donate_link from './20261006_200758_donate_link';
 import * as migration_20261006_215900_page_photo_size from './20261006_215900_page_photo_size';
 import * as migration_20261006_215950_folders_and_authors_schema from './20261006_215950_folders_and_authors_schema';
+import * as migration_20261006_215955_rentals_checklist_schema from './20261006_215955_rentals_checklist_schema';
 import * as migration_20261006_220000_system_pages from './20261006_220000_system_pages';
 import * as migration_20261007_133341_map_link_default from './20261007_133341_map_link_default';
 import * as migration_20261007_140000_fix_map_link from './20261007_140000_fix_map_link';
@@ -59,6 +60,11 @@ export const migrations = [
     up: migration_20261006_215950_folders_and_authors_schema.up,
     down: migration_20261006_215950_folders_and_authors_schema.down,
     name: '20261006_215950_folders_and_authors_schema',
+  },
+  {
+    up: migration_20261006_215955_rentals_checklist_schema.up,
+    down: migration_20261006_215955_rentals_checklist_schema.down,
+    name: '20261006_215955_rentals_checklist_schema',
   },
   {
     up: migration_20261006_220000_system_pages.up,

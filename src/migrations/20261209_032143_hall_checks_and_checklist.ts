@@ -20,7 +20,8 @@ const CHANGED = [
  * - board members gain the Hall checker role and "Email me the day after each event";
  * - Board → Hall checker duty: a checker for each month;
  * - Inbox → Renter checklists, sent from the renter's private link;
- * - Rental rates & FAQ → Checklist, starting with the items of the 2026 paper checklist;
+ * - Rental rates & FAQ → Checklist, starting with the items of the 2026 paper checklist (its
+ *   table is made in 20261006_215955_rentals_checklist_schema);
  * - a rental's "Condition of the hall" notes move into the hall check (step 6), in the workflow
  *   field, and the column goes (a plain column, so SQLite drops it without rebuilding the table).
  */
@@ -51,16 +52,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE INDEX \`renter_checklists_rental_idx\` ON \`renter_checklists\` (\`rental_id\`);`)
   await db.run(sql`CREATE INDEX \`renter_checklists_updated_at_idx\` ON \`renter_checklists\` (\`updated_at\`);`)
   await db.run(sql`CREATE INDEX \`renter_checklists_created_at_idx\` ON \`renter_checklists\` (\`created_at\`);`)
-  await db.run(sql`CREATE TABLE \`rentals_checklist\` (
-  	\`_order\` integer NOT NULL,
-  	\`_parent_id\` integer NOT NULL,
-  	\`id\` text PRIMARY KEY NOT NULL,
-  	\`text\` text NOT NULL,
-  	FOREIGN KEY (\`_parent_id\`) REFERENCES \`rentals\`(\`id\`) ON UPDATE no action ON DELETE cascade
-  );
-  `)
-  await db.run(sql`CREATE INDEX \`rentals_checklist_order_idx\` ON \`rentals_checklist\` (\`_order\`);`)
-  await db.run(sql`CREATE INDEX \`rentals_checklist_parent_id_idx\` ON \`rentals_checklist\` (\`_parent_id\`);`)
   await db.run(sql`CREATE TABLE \`hall_checker_duty\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`january_id\` integer,

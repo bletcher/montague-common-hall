@@ -1,4 +1,4 @@
-import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-d1-sqlite'
+import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-d1-sqlite'
 import type { Payload, PayloadRequest } from 'payload'
 
 import { GUIDE_SECTIONS } from '../lib/userGuide/sections'
@@ -10,7 +10,10 @@ import { updateGuideSections } from '../lib/userGuide/update'
  *   Maps and graphics) and Files (Rental documents, Posters and notices).
  * - Pages, news posts and the User's guide record who saved each version ("Last changed by").
  *
- * Only new tables and columns; nothing is rebuilt.
+ * The tables and columns are added by 20261006_215950_folders_and_authors_schema and
+ * 20261204_031050_user_guide_edited_by, dated earlier so a fresh database gets them before older
+ * migrations save pages, photos and the guide. This one sorts the photos and files into folders
+ * and updates the guide.
  */
 
 /** Where each existing photo or file goes, by file name. Anything not listed stays at the top. */
@@ -110,80 +113,7 @@ async function sortPhotosAndFiles(payload: Payload, req: PayloadRequest) {
   }
 }
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
-  await db.run(sql`CREATE TABLE \`payload_folders_folder_type\` (
-  	\`order\` integer NOT NULL,
-  	\`parent_id\` integer NOT NULL,
-  	\`value\` text,
-  	\`id\` integer PRIMARY KEY NOT NULL,
-  	FOREIGN KEY (\`parent_id\`) REFERENCES \`payload_folders\`(\`id\`) ON UPDATE no action ON DELETE cascade
-  );
-  `)
-  await db.run(
-    sql`CREATE INDEX \`payload_folders_folder_type_order_idx\` ON \`payload_folders_folder_type\` (\`order\`);`,
-  )
-  await db.run(
-    sql`CREATE INDEX \`payload_folders_folder_type_parent_idx\` ON \`payload_folders_folder_type\` (\`parent_id\`);`,
-  )
-  await db.run(sql`CREATE TABLE \`payload_folders\` (
-  	\`id\` integer PRIMARY KEY NOT NULL,
-  	\`name\` text NOT NULL,
-  	\`folder_id\` integer,
-  	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
-  	\`created_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
-  	FOREIGN KEY (\`folder_id\`) REFERENCES \`payload_folders\`(\`id\`) ON UPDATE no action ON DELETE set null
-  );
-  `)
-  await db.run(sql`CREATE INDEX \`payload_folders_name_idx\` ON \`payload_folders\` (\`name\`);`)
-  await db.run(
-    sql`CREATE INDEX \`payload_folders_folder_idx\` ON \`payload_folders\` (\`folder_id\`);`,
-  )
-  await db.run(
-    sql`CREATE INDEX \`payload_folders_updated_at_idx\` ON \`payload_folders\` (\`updated_at\`);`,
-  )
-  await db.run(
-    sql`CREATE INDEX \`payload_folders_created_at_idx\` ON \`payload_folders\` (\`created_at\`);`,
-  )
-  await db.run(
-    sql`ALTER TABLE \`pages\` ADD \`edited_by_id\` integer REFERENCES users(id) ON DELETE set null;`,
-  )
-  await db.run(sql`CREATE INDEX \`pages_edited_by_idx\` ON \`pages\` (\`edited_by_id\`);`)
-  await db.run(
-    sql`ALTER TABLE \`_pages_v\` ADD \`version_edited_by_id\` integer REFERENCES users(id) ON DELETE set null;`,
-  )
-  await db.run(
-    sql`CREATE INDEX \`_pages_v_version_version_edited_by_idx\` ON \`_pages_v\` (\`version_edited_by_id\`);`,
-  )
-  await db.run(
-    sql`ALTER TABLE \`news\` ADD \`edited_by_id\` integer REFERENCES users(id) ON DELETE set null;`,
-  )
-  await db.run(sql`CREATE INDEX \`news_edited_by_idx\` ON \`news\` (\`edited_by_id\`);`)
-  await db.run(
-    sql`ALTER TABLE \`_news_v\` ADD \`version_edited_by_id\` integer REFERENCES users(id) ON DELETE set null;`,
-  )
-  await db.run(
-    sql`CREATE INDEX \`_news_v_version_version_edited_by_idx\` ON \`_news_v\` (\`version_edited_by_id\`);`,
-  )
-  await db.run(
-    sql`ALTER TABLE \`media\` ADD \`folder_id\` integer REFERENCES payload_folders(id) ON DELETE set null;`,
-  )
-  await db.run(sql`CREATE INDEX \`media_folder_idx\` ON \`media\` (\`folder_id\`);`)
-  await db.run(
-    sql`ALTER TABLE \`payload_locked_documents_rels\` ADD \`payload_folders_id\` integer REFERENCES payload_folders(id) ON DELETE cascade;`,
-  )
-  await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_rels_payload_folders_id_idx\` ON \`payload_locked_documents_rels\` (\`payload_folders_id\`);`,
-  )
-  await db.run(
-    sql`ALTER TABLE \`user_guide\` ADD \`edited_by_id\` integer REFERENCES users(id) ON DELETE set null;`,
-  )
-  await db.run(sql`CREATE INDEX \`user_guide_edited_by_idx\` ON \`user_guide\` (\`edited_by_id\`);`)
-  await db.run(
-    sql`ALTER TABLE \`_user_guide_v\` ADD \`version_edited_by_id\` integer REFERENCES users(id) ON DELETE set null;`,
-  )
-  await db.run(
-    sql`CREATE INDEX \`_user_guide_v_version_version_edited_by_idx\` ON \`_user_guide_v\` (\`version_edited_by_id\`);`,
-  )
+export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
   await sortPhotosAndFiles(payload, req)
   await updateGuideSections(
     payload,

@@ -34,6 +34,7 @@ import * as migration_20261208_224543_rental_rules from './20261208_224543_renta
 import * as migration_20261208_232631_folders_and_authors from './20261208_232631_folders_and_authors';
 import * as migration_20261209_005734_step5_access_and_sent from './20261209_005734_step5_access_and_sent';
 import * as migration_20261209_032143_hall_checks_and_checklist from './20261209_032143_hall_checks_and_checklist';
+import * as migration_20261209_044205_listing_and_rental_emails from './20261209_044205_listing_and_rental_emails';
 
 export const migrations = [
   {
@@ -214,6 +215,11 @@ export const migrations = [
   {
     up: migration_20261209_032143_hall_checks_and_checklist.up,
     down: migration_20261209_032143_hall_checks_and_checklist.down,
-    name: '20261209_032143_hall_checks_and_checklist'
+    name: '20261209_032143_hall_checks_and_checklist',
+  },
+  {
+    up: migration_20261209_044205_listing_and_rental_emails.up,
+    down: migration_20261209_044205_listing_and_rental_emails.down,
+    name: '20261209_044205_listing_and_rental_emails'
   },
 ];

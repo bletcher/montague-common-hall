@@ -4,6 +4,7 @@ import { useField, useFormFields } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
 import { googleCalendarLink } from '@/lib/calendarLink'
+import { readListing } from '@/lib/rentalListing'
 import { FULL_DAY } from '@/lib/rentalTimes'
 import type { SiteSetting } from '@/payload-types'
 
@@ -27,6 +28,7 @@ export function CalendarButton() {
       fullDay: Boolean(get('fullDay')),
       organization: get('organization') as string | undefined,
       eventType: get('eventType') as string | undefined,
+      listing: readListing(get('listing')),
     }
   })
   const onCalendar = useField<boolean>({ path: 'onCalendar' })

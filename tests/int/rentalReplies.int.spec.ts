@@ -7,6 +7,8 @@ import {
   type ReplyContext,
 } from '@/lib/rentalReplies'
 import { readWorkflow, sentLine } from '@/lib/rentalWorkflow'
+import { fillIn, fillInLine, lexicalToText, textToLexical } from '@/lib/emailTemplates'
+import { DEFAULT_REPLIES } from '@/lib/rentalEmailDefaults'
 
 const base: ReplyContext = {
   name: 'Jane Smith',
@@ -81,14 +83,15 @@ describe('rental replies', () => {
     expect(body).toContain('- the security deposit check ($100)')
     expect(body).not.toContain('- the signed rental agreement')
     expect(body).not.toContain('The rental agreement is here')
-    expect(body).toContain('Please mail it')
+    expect(body).toContain("Please mail what's missing")
   })
 
   it('before your event: the combination and the right season’s instructions', () => {
     const winter = rentalReply('before', { ...base, lockBoxCode: '2468' }).body
     expect(winter).toContain('The combination is 2468.')
     expect(winter).toContain('hall_heating_2026.pdf')
-    expect(winter).toContain('17 Main Street')
+    expect(winter).toContain('fill it in online')
+    expect(winter).not.toContain('After your event')
     const summer = rentalReply('before', { ...base, day: '2027-07-04', lockBoxCode: '2468' }).body
     expect(summer).toContain('hall_cooling_2026.pdf')
     expect(summer).not.toContain('heating')
@@ -96,7 +99,7 @@ describe('rental replies', () => {
 
   it('thank you asks only for what has not come back', () => {
     const { body } = rentalReply('thanks', { ...base, keyReturned: true })
-    expect(body).toContain('please drop the completed renter checklist')
+    expect(body).toContain('please fill in the renter checklist online')
     expect(body).not.toContain('lock box')
   })
 
@@ -160,5 +163,69 @@ describe('emails noted as sent', () => {
     expect(Object.keys(wf.sent)).toEqual(['available'])
     expect(sentLine(wf.sent.available)).toBe('Sent Dec 8 by Ann')
     expect(readWorkflow(null)).toEqual({ access: 'lockbox', sent: {} })
+  })
+})
+
+describe('rental emails as board members word them', () => {
+  it('fills in, drops lines with nothing to fill in, and leaves unknown fill-ins', () => {
+    const out = fillIn('Hi {First  Name}!\nAlcohol: {alcohol}\n\n{gone}\n\nKeep {mystery}.', {
+      'first name': 'Jane',
+      alcohol: '',
+      gone: '',
+    })
+    expect(out).toBe('Hi Jane!\n\nKeep {mystery}.')
+    expect(fillInLine('Rental on {date} {nothing}', { date: 'Feb 13', nothing: '' })).toBe(
+      'Rental on Feb 13',
+    )
+  })
+
+  it('reads the editor’s paragraphs, line breaks, lists and links', () => {
+    const doc = {
+      root: {
+        children: [
+          {
+            type: 'paragraph',
+            children: [
+              { type: 'text', text: 'Hello' },
+              { type: 'linebreak' },
+              { type: 'text', text: 'there ' },
+              {
+                type: 'link',
+                fields: { url: 'https://example.org', linkType: 'custom' },
+                children: [{ type: 'text', text: 'our site' }],
+              },
+            ],
+          },
+          {
+            type: 'list',
+            listType: 'number',
+            children: [
+              { type: 'listitem', children: [{ type: 'text', text: 'One' }] },
+              { type: 'listitem', children: [{ type: 'text', text: 'Two' }] },
+            ],
+          },
+        ],
+      },
+    }
+    expect(lexicalToText(doc)).toBe('Hello\nthere our site (https://example.org)\n\n1. One\n2. Two')
+    expect(lexicalToText(textToLexical('A\nB\n\nC'))).toBe('A\nB\n\nC')
+    expect(lexicalToText(null)).toBe('')
+  })
+
+  it('uses the saved wording, and the starting wording where none is saved', () => {
+    const saved = {
+      taken: { subject: 'Sorry about {date}', body: textToLexical('{greeting}\n\nIt’s booked.') },
+    }
+    expect(rentalReply('taken', base, saved)).toEqual({
+      subject: 'Sorry about Saturday, February 13, 2027',
+      body: 'Hello Jane,\n\nIt’s booked.',
+    })
+    expect(rentalReply('available', base, saved)).toEqual(rentalReply('available', base))
+  })
+
+  it('starts every email from text the editor can hold', () => {
+    for (const { body } of Object.values(DEFAULT_REPLIES)) {
+      expect(lexicalToText(textToLexical(body))).toBe(body)
+    }
   })
 })

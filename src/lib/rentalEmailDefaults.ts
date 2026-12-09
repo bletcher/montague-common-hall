@@ -1,0 +1,127 @@
+/**
+ * The starting wording of the rental emails. Board members change it under Content → Rental
+ * emails; an email left empty there uses this. Fill-ins in {braces} are worked out for each
+ * rental (src/lib/rentalReplies.ts → replyFillIns); see src/lib/emailTemplates.ts for the rules.
+ */
+import type { ReplyKey } from './rentalReplies'
+
+const SIGN_OFF = `Thank you,
+{your name}
+Friends of the Montague Common Hall`
+
+export const DEFAULT_REPLIES: Record<ReplyKey, { subject: string; body: string }> = {
+  available: {
+    subject: 'The Montague Common Hall is available for your date',
+    body: `{greeting}
+
+Good news: the hall is available for your {event} on {when}.
+
+{the rent}, plus a separate {deposit} security deposit check.
+
+To book it:
+1. Print and sign the rental agreement: {agreement}
+2. Mail it with two checks, one for the rent and one for the deposit, made out to {payee}, to:
+
+{mailing address}
+
+The date is yours once the signed agreement and both checks arrive.
+
+A full day means {full day hours}. {quiet rule}
+
+About serving alcohol: {alcohol policy}
+
+Please also look over the renter checklist before your event: {checklist link}
+
+If you have any questions, just reply to this email.
+
+${SIGN_OFF}`,
+  },
+  taken: {
+    subject: 'Your request for the Montague Common Hall',
+    body: `{greeting}
+
+Thank you for asking about the Montague Common Hall for {date}. I'm sorry, but the hall is already booked then.
+
+If another date would work, reply with it and I'll check. You can see what's already on at the hall at {calendar link}.
+
+${SIGN_OFF}`,
+  },
+  paperwork: {
+    subject: 'Paperwork for your Montague Common Hall rental on {date}',
+    body: `{greeting}
+
+We're holding {when} for your {event}. We haven't yet received:
+
+{missing}
+
+Please mail what's missing, with checks made out to {payee}, to:
+
+{mailing address}
+
+The rental agreement is here: {agreement if needed}
+
+If you have already sent everything, thank you, and please ignore this reminder.
+
+${SIGN_OFF}`,
+  },
+  before: {
+    subject: 'Before your event at the Montague Common Hall on {date}',
+    body: `{greeting}
+
+Your rental is confirmed for {when}. Here's what you need for the day.
+
+Getting in: {getting in}
+
+After your event: {key return}
+
+{heating or cooling}
+
+Before you leave, please go through the renter checklist and fill it in online (your phone is fine): {checklist link}
+
+If anything is wrong when you arrive, please tell us right away, with photos if you can.
+
+Have a wonderful event!
+
+${SIGN_OFF}`,
+  },
+  thanks: {
+    subject: 'Thank you for renting the Montague Common Hall',
+    body: `{greeting}
+
+Thank you for using the Montague Common Hall for your {event}. We hope it went well.
+
+If you haven't yet, please {still to do}.
+
+Once we've checked the hall and have your checklist, we'll shred your deposit check, or mail it back if you sent a stamped, self-addressed envelope.
+
+We would love to see you at the hall again.
+
+${SIGN_OFF}`,
+  },
+}
+
+/** The fill-ins, for the Rental emails page. Those marked * may be empty, which drops their line. */
+export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = [
+  { name: 'greeting', means: '“Hello Jane,” (just “Hello,” if the name looks odd)' },
+  { name: 'first name', means: 'the renter’s first name' },
+  { name: 'event', means: 'the kind of event, e.g. “private party or celebration”' },
+  { name: 'when', means: 'the date and times, e.g. “Saturday, February 13, 2027, 2:00 pm to 7:00 pm”' },
+  { name: 'date', means: 'the date alone' },
+  { name: 'the rent', means: '“The rent is $220 (how it was worked out)”', in: ['available'] },
+  { name: 'deposit', means: 'the deposit, e.g. “$100”' },
+  { name: 'agreement', means: 'link to the rental agreement *' },
+  { name: 'agreement if needed', means: 'the same link, only while the agreement hasn’t arrived *', in: ['paperwork'] },
+  { name: 'payee', means: '“Friends of the Montague Common Hall”' },
+  { name: 'mailing address', means: 'the payee and the hall’s mailing address, on two lines' },
+  { name: 'full day hours', means: '“8 am to 11 pm”, for a full-day rental only *', in: ['available'] },
+  { name: 'quiet rule', means: '“No loud music or noise after 10 pm.”' },
+  { name: 'alcohol policy', means: 'the alcohol policy, only if they’re serving alcohol *', in: ['available'] },
+  { name: 'missing', means: 'a list of what hasn’t arrived yet', in: ['paperwork'] },
+  { name: 'getting in', means: 'the lock box combination, or that a board member will hand over the key', in: ['before'] },
+  { name: 'key return', means: 'where the key goes back, when a key was handed over *', in: ['before'] },
+  { name: 'heating or cooling', means: 'link to the heating (Oct–Apr) or cooling instructions *', in: ['before'] },
+  { name: 'checklist link', means: 'the renter’s private link to the online checklist' },
+  { name: 'still to do', means: 'filling in the checklist and returning the key, whichever are still to do *', in: ['thanks'] },
+  { name: 'calendar link', means: 'link to the hall calendar on the website' },
+  { name: 'your name', means: 'the name of the board member sending it *' },
+]

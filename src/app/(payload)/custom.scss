@@ -492,7 +492,8 @@ html[data-theme='dark'] {
   max-width: 68ch;
   font-weight: 600;
 }
-.rs-field textarea {
+.rs-field textarea,
+.rs-field input {
   font: inherit;
   font-weight: 400;
   padding: 8px 10px;
@@ -500,6 +501,25 @@ html[data-theme='dark'] {
   border-radius: 4px;
   background: var(--theme-input-bg);
   color: var(--theme-text);
+}
+/* A public event's note for the calendar and its tickets, in Details. */
+.rs-listing {
+  margin: 8px 0 16px;
+  gap: 10px;
+}
+.rs-listing-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  max-width: 68ch;
+}
+@media (max-width: 640px) {
+  .rs-listing-row {
+    grid-template-columns: 1fr;
+  }
+}
+.rs-listing-bad {
+  color: var(--theme-error-500);
 }
 .rs-check {
   display: flex;
@@ -524,4 +544,32 @@ html[data-theme='dark'] {
 /* The dashboard's Content cards repeat the sidebar, so they're hidden. */
 .collections__group:has(#card-pages) {
   display: none;
+}
+
+/* Content → Rental emails: the fill-ins each email can use. */
+.fill-in-help {
+  max-width: 80ch;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 6px;
+}
+.fill-in-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.fill-in-help p {
+  margin: 8px 0;
+  color: var(--theme-elevation-600);
+}
+.fill-in-help ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+.fill-in-help code {
+  font-weight: 600;
+}
+.fill-in-help-empty {
+  color: var(--theme-elevation-500);
 }

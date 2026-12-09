@@ -14,6 +14,7 @@ import {
 import { PageIntro } from '@/components/PageIntro'
 import { getPage, pageMetadata } from '@/lib/pages'
 import { getSettings } from '@/lib/payload'
+import { descriptionText, withLinks } from '@/lib/rentalListing'
 
 export const generateMetadata = (): Promise<Metadata> =>
   pageMetadata('calendar', {
@@ -169,7 +170,19 @@ export default async function CalendarPage({ searchParams }: Props) {
                         Hall in use {hallInUseText(e)}, for setup and cleanup
                       </span>
                     )}
-                    {e.description && <span className="event-desc">{e.description.replace(/<[^>]+>/g, ' ')}</span>}
+                    {e.description && (
+                      <span className="event-desc">
+                        {withLinks(descriptionText(e.description)).map((p, i) =>
+                          p.href ? (
+                            <a key={i} href={p.href} rel="nofollow noopener" target="_blank">
+                              {p.text}
+                            </a>
+                          ) : (
+                            p.text
+                          ),
+                        )}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

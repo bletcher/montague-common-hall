@@ -7,10 +7,14 @@
  * description; the website reads it back to show both times and to check new requests against
  * the whole time the hall is busy.
  *
+ * A public event's description also has the renter's note for the calendar and its tickets,
+ * which the website shows when someone clicks the event.
+ *
  * A private event's entry spans the whole time the hall is booked, setup and cleanup included:
  * no one else comes to it, so all the calendar needs to say is when the hall is taken.
  */
 import { eventTypes } from './options'
+import { listingLines, type Listing } from './rentalListing'
 
 export const HALL_LOCATION = 'Montague Common Hall, 34 Main Street, Montague Center, MA 01351'
 
@@ -26,6 +30,8 @@ export type CalendarLinkInput = {
   organization?: string | null
   eventType?: string | null
   held?: boolean
+  /** A public event's note for the calendar, and its tickets. */
+  listing?: Listing
 }
 
 export function calendarTitle(r: CalendarLinkInput) {
@@ -90,7 +96,11 @@ export function googleCalendarLink(input: CalendarLinkInput, calendarAccount?: s
     next.setUTCDate(next.getUTCDate() + 1)
     dates = `${compact(r.day)}/${compact(next.toISOString().slice(0, 10))}`
   }
-  const details = [r.isPublic ? null : 'Hall rental.', hallInUseLine(r)].filter(Boolean)
+  // A public event's description is public: the renter's note and tickets, then the hall's
+  // times. A private one says nothing about the renter.
+  const details = r.isPublic
+    ? [...listingLines(r.listing ?? {}), hallInUseLine(r)].filter(Boolean)
+    : ['Hall rental.', hallInUseLine(r)].filter(Boolean)
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: calendarTitle(r),

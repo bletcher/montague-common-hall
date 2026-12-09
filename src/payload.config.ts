@@ -22,6 +22,7 @@ import { UserGuide } from './globals/UserGuide'
 import { Home } from './globals/Home'
 import { Rentals } from './globals/Rentals'
 import { HallCheckerDuty } from './globals/HallCheckerDuty'
+import { RentalEmails } from './globals/RentalEmails'
 import { isEditor, isLoggedIn } from './access'
 import { payloadEmailAdapter } from './lib/email'
 import { runDailyJob } from './lib/dailyJob'
@@ -105,7 +106,7 @@ export default buildConfig({
     Tasks,
     Users,
   ],
-  globals: [Home, Rentals, SiteSettings, HallCheckerDuty, UserGuide],
+  globals: [Home, Rentals, RentalEmails, SiteSettings, HallCheckerDuty, UserGuide],
   // Folders for Photos & files. Any board member can browse them; editors organise them.
   folders: {
     collectionOverrides: [

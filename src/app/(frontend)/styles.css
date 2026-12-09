@@ -1036,6 +1036,25 @@ a:hover {
     transition: none;
   }
 }
+/* A public event's note and tickets: everything in the box is shown on the hall calendar. */
+.form fieldset.rf-public {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.rf-public legend {
+  padding: 0 6px;
+  font-weight: 500;
+}
+.rf-public-note {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
 .rf-notice {
   margin: 0;
   padding: 10px 14px;
@@ -1180,6 +1199,10 @@ a:hover {
   grid-column: 2;
   color: var(--ink-soft);
   font-size: var(--step--1);
+}
+.event-desc {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 /* On phones the month grid is too cramped; the list below carries the same events. */
 @media (max-width: 700px) {

@@ -5,7 +5,9 @@ import { anyone, isEditor } from '../access'
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Photo or file', plural: 'Photos & files' },
-  admin: { group: 'Content' },
+  admin: { group: 'Content', defaultColumns: ['filename', 'alt', 'folder', 'updatedAt'] },
+  // Photos and files can be sorted into folders (Images, Files and folders inside them).
+  folders: true,
   access: {
     read: anyone,
     create: isEditor,

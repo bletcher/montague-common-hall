@@ -20,6 +20,7 @@ import { SiteSettings } from './globals/SiteSettings'
 import { UserGuide } from './globals/UserGuide'
 import { Home } from './globals/Home'
 import { Rentals } from './globals/Rentals'
+import { isEditor, isLoggedIn } from './access'
 import { payloadEmailAdapter } from './lib/email'
 
 const filename = fileURLToPath(import.meta.url)
@@ -90,6 +91,22 @@ export default buildConfig({
   },
   collections: [Pages, News, Media, RentalInquiries, Messages, Subscribers, Tasks, Users],
   globals: [Home, Rentals, SiteSettings, UserGuide],
+  // Folders for Photos & files. Any board member can browse them; editors organise them.
+  folders: {
+    collectionOverrides: [
+      ({ collection }) => ({
+        ...collection,
+        labels: { singular: 'Folder', plural: 'Folders' },
+        access: {
+          ...collection.access,
+          read: isLoggedIn,
+          create: isEditor,
+          update: isEditor,
+          delete: isEditor,
+        },
+      }),
+    ],
+  },
   editor: lexicalEditor({
     // Internal links can point only to things the public website shows.
     features: ({ defaultFeatures }) => [

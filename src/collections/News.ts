@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isEditor, publishedOrLoggedIn } from '../access'
+import { editedByField, versionsWithAuthor } from '../fields/editedBy'
 import { slugField } from '../fields/slug'
 
 export const News: CollectionConfig = {
@@ -10,6 +11,7 @@ export const News: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'publishedDate', '_status'],
     group: 'Content',
+    components: { views: { edit: versionsWithAuthor } },
   },
   defaultSort: '-publishedDate',
   versions: { drafts: true, maxPerDoc: 25 },
@@ -20,6 +22,7 @@ export const News: CollectionConfig = {
     delete: isEditor,
   },
   fields: [
+    editedByField,
     { name: 'title', type: 'text', required: true },
     slugField(),
     {

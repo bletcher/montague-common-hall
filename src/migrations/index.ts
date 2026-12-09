@@ -28,6 +28,7 @@ import * as migration_20261207_144627_forgot_password_guide from './20261207_144
 import * as migration_20261207_194347_check_destroyed_option from './20261207_194347_check_destroyed_option';
 import * as migration_20261207_201619_merge_check_destroyed from './20261207_201619_merge_check_destroyed';
 import * as migration_20261208_224543_rental_rules from './20261208_224543_rental_rules';
+import * as migration_20261208_232631_folders_and_authors from './20261208_232631_folders_and_authors';
 
 export const migrations = [
   {
@@ -178,6 +179,11 @@ export const migrations = [
   {
     up: migration_20261208_224543_rental_rules.up,
     down: migration_20261208_224543_rental_rules.down,
-    name: '20261208_224543_rental_rules'
+    name: '20261208_224543_rental_rules',
+  },
+  {
+    up: migration_20261208_232631_folders_and_authors.up,
+    down: migration_20261208_232631_folders_and_authors.down,
+    name: '20261208_232631_folders_and_authors'
   },
 ];

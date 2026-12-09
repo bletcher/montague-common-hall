@@ -21,10 +21,14 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { VersionsWithAuthor as VersionsWithAuthor_aa62740471a33a5a8ac5886f7dd21b75 } from '../../../components/admin/VersionsWithAuthor'
+import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { NotShown as NotShown_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { RentalOverview as RentalOverview_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { RentalSection as RentalSection_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { LogOutButton as LogOutButton_f63b70984b6a90dd18bb3729f851cb6b } from '../../../components/admin/LogOutButton'
+import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { UserGuideReader as UserGuideReader_77d7e2e081c885e77d67fe12b549fc42 } from '../../../components/admin/UserGuide'
 import { GuideRowLabel as GuideRowLabel_77d7e2e081c885e77d67fe12b549fc42 } from '../../../components/admin/UserGuide'
 import { GuideLink as GuideLink_4fb90ed0d5c4361867afc6db806c9cc4 } from '../../../components/admin/GuideLink'
@@ -58,10 +62,14 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/VersionsWithAuthor#VersionsWithAuthor": VersionsWithAuthor_aa62740471a33a5a8ac5886f7dd21b75,
+  "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
   "/components/admin/RentalSteps#NotShown": NotShown_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/RentalSteps#RentalOverview": RentalOverview_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/RentalSteps#RentalSection": RentalSection_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/LogOutButton#LogOutButton": LogOutButton_f63b70984b6a90dd18bb3729f851cb6b,
+  "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/UserGuide#UserGuideReader": UserGuideReader_77d7e2e081c885e77d67fe12b549fc42,
   "/components/admin/UserGuide#GuideRowLabel": GuideRowLabel_77d7e2e081c885e77d67fe12b549fc42,
   "/components/admin/GuideLink#GuideLink": GuideLink_4fb90ed0d5c4361867afc6db806c9cc4,

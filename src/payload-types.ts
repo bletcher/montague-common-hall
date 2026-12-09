@@ -76,11 +76,16 @@ export interface Config {
     tasks: Task;
     users: User;
     'payload-kv': PayloadKv;
+    'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'payload-folders': {
+      documentsAndFolders: 'payload-folders' | 'media';
+    };
+  };
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     news: NewsSelect<false> | NewsSelect<true>;
@@ -91,6 +96,7 @@ export interface Config {
     tasks: TasksSelect<false> | TasksSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -147,6 +153,7 @@ export interface UserAuthOperations {
  */
 export interface Page {
   id: number;
+  editedBy?: (number | null) | User;
   title: string;
   /**
    * The web address for this item. Leave blank to build it from the title.
@@ -185,6 +192,50 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  name: string;
+  /**
+   * Everything, including settings, rates and board members.
+   */
+  roleAdmin?: boolean | null;
+  /**
+   * Website content: pages, news, the home page, photos, messages and the newsletter list.
+   */
+  roleEditor?: boolean | null;
+  /**
+   * Rental requests: gets the email alerts, and approves or declines.
+   */
+  roleScheduler?: boolean | null;
+  /**
+   * Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.
+   */
+  roleTreasurer?: boolean | null;
+  roles?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
@@ -194,6 +245,7 @@ export interface Media {
    */
   alt: string;
   _objectKey?: string | null;
+  folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -206,10 +258,37 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders".
+ */
+export interface FolderInterface {
+  id: number;
+  name: string;
+  folder?: (number | null) | FolderInterface;
+  documentsAndFolders?: {
+    docs?: (
+      | {
+          relationTo?: 'payload-folders';
+          value: number | FolderInterface;
+        }
+      | {
+          relationTo?: 'media';
+          value: number | Media;
+        }
+    )[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  folderType?: 'media'[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news".
  */
 export interface News {
   id: number;
+  editedBy?: (number | null) | User;
   title: string;
   /**
    * The web address for this item. Leave blank to build it from the title.
@@ -390,50 +469,6 @@ export interface Task {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  name: string;
-  /**
-   * Everything, including settings, rates and board members.
-   */
-  roleAdmin?: boolean | null;
-  /**
-   * Website content: pages, news, the home page, photos, messages and the newsletter list.
-   */
-  roleEditor?: boolean | null;
-  /**
-   * Rental requests: gets the email alerts, and approves or declines.
-   */
-  roleScheduler?: boolean | null;
-  /**
-   * Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.
-   */
-  roleTreasurer?: boolean | null;
-  roles?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -487,6 +522,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'payload-folders';
+        value: number | FolderInterface;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -535,6 +574,7 @@ export interface PayloadMigration {
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
+  editedBy?: T;
   title?: T;
   slug?: T;
   summary?: T;
@@ -550,6 +590,7 @@ export interface PagesSelect<T extends boolean = true> {
  * via the `definition` "news_select".
  */
 export interface NewsSelect<T extends boolean = true> {
+  editedBy?: T;
   title?: T;
   slug?: T;
   publishedDate?: T;
@@ -567,6 +608,7 @@ export interface NewsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   _objectKey?: T;
+  folder?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -708,6 +750,18 @@ export interface UsersSelect<T extends boolean = true> {
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders_select".
+ */
+export interface PayloadFoldersSelect<T extends boolean = true> {
+  name?: T;
+  folder?: T;
+  documentsAndFolders?: T;
+  folderType?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -902,6 +956,7 @@ export interface SiteSetting {
  */
 export interface UserGuide {
   id: number;
+  editedBy?: (number | null) | User;
   sections?:
     | {
         title: string;
@@ -1060,6 +1115,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  * via the `definition` "user-guide_select".
  */
 export interface UserGuideSelect<T extends boolean = true> {
+  editedBy?: T;
   sections?:
     | T
     | {

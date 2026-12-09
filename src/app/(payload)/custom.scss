@@ -414,3 +414,22 @@ html[data-theme='dark'] {
 #nav-global-home {
   order: -1;
 }
+
+/* The Versions tab of pages, news posts and the User's guide (VersionsWithAuthor). */
+.mch-versions__intro {
+  margin: 1.25rem 0 1rem;
+}
+.mch-versions__tag {
+  margin-left: 0.5rem;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--theme-elevation-150);
+  font-size: 0.75rem;
+}
+.mch-versions__none {
+  color: var(--theme-elevation-500);
+}
+.mch-versions__note {
+  margin-top: 1rem;
+  color: var(--theme-elevation-500);
+}

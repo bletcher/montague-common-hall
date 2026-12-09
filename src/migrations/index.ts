@@ -2,6 +2,7 @@ import * as migration_20260918_151419_initial from './20260918_151419_initial';
 import * as migration_20261006_154441_content_model from './20261006_154441_content_model';
 import * as migration_20261006_200758_donate_link from './20261006_200758_donate_link';
 import * as migration_20261006_215900_page_photo_size from './20261006_215900_page_photo_size';
+import * as migration_20261006_215950_folders_and_authors_schema from './20261006_215950_folders_and_authors_schema';
 import * as migration_20261006_220000_system_pages from './20261006_220000_system_pages';
 import * as migration_20261007_133341_map_link_default from './20261007_133341_map_link_default';
 import * as migration_20261007_140000_fix_map_link from './20261007_140000_fix_map_link';
@@ -18,6 +19,7 @@ import * as migration_20261203_192051_calendar_check from './20261203_192051_cal
 import * as migration_20261203_203807_event_times from './20261203_203807_event_times';
 import * as migration_20261203_210938_full_day from './20261203_210938_full_day';
 import * as migration_20261204_031019_user_guide from './20261204_031019_user_guide';
+import * as migration_20261204_031050_user_guide_edited_by from './20261204_031050_user_guide_edited_by';
 import * as migration_20261204_031100_user_guide_content from './20261204_031100_user_guide_content';
 import * as migration_20261204_142048_rental_steps_guide from './20261204_142048_rental_steps_guide';
 import * as migration_20261204_151507_step_handlers from './20261204_151507_step_handlers';
@@ -28,6 +30,7 @@ import * as migration_20261207_144627_forgot_password_guide from './20261207_144
 import * as migration_20261207_194347_check_destroyed_option from './20261207_194347_check_destroyed_option';
 import * as migration_20261207_201619_merge_check_destroyed from './20261207_201619_merge_check_destroyed';
 import * as migration_20261208_224543_rental_rules from './20261208_224543_rental_rules';
+import * as migration_20261208_232631_folders_and_authors from './20261208_232631_folders_and_authors';
 
 export const migrations = [
   {
@@ -49,6 +52,11 @@ export const migrations = [
     up: migration_20261006_215900_page_photo_size.up,
     down: migration_20261006_215900_page_photo_size.down,
     name: '20261006_215900_page_photo_size',
+  },
+  {
+    up: migration_20261006_215950_folders_and_authors_schema.up,
+    down: migration_20261006_215950_folders_and_authors_schema.down,
+    name: '20261006_215950_folders_and_authors_schema',
   },
   {
     up: migration_20261006_220000_system_pages.up,
@@ -131,6 +139,11 @@ export const migrations = [
     name: '20261204_031019_user_guide',
   },
   {
+    up: migration_20261204_031050_user_guide_edited_by.up,
+    down: migration_20261204_031050_user_guide_edited_by.down,
+    name: '20261204_031050_user_guide_edited_by',
+  },
+  {
     up: migration_20261204_031100_user_guide_content.up,
     down: migration_20261204_031100_user_guide_content.down,
     name: '20261204_031100_user_guide_content',
@@ -178,6 +191,11 @@ export const migrations = [
   {
     up: migration_20261208_224543_rental_rules.up,
     down: migration_20261208_224543_rental_rules.down,
-    name: '20261208_224543_rental_rules'
+    name: '20261208_224543_rental_rules',
+  },
+  {
+    up: migration_20261208_232631_folders_and_authors.up,
+    down: migration_20261208_232631_folders_and_authors.down,
+    name: '20261208_232631_folders_and_authors'
   },
 ];

@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isEditor, isLoggedIn } from '../access'
+import { editedByField, versionsWithAuthor } from '../fields/editedBy'
 import { AUDIENCES } from '../lib/userGuide/audiences'
 
 /**
@@ -11,10 +12,11 @@ import { AUDIENCES } from '../lib/userGuide/audiences'
 export const UserGuide: GlobalConfig = {
   slug: 'user-guide',
   label: 'User’s guide',
-  admin: { group: 'Board' },
+  admin: { group: 'Board', components: { views: { edit: versionsWithAuthor } } },
   access: { read: isLoggedIn, update: isEditor },
   versions: { max: 50 },
   fields: [
+    editedByField,
     {
       type: 'tabs',
       tabs: [

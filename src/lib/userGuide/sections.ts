@@ -281,7 +281,8 @@ The site's main pages (About, Rent the Hall, Calendar, Donate, News, Directions,
 
 - **Save draft** keeps your changes without showing them to visitors.
 - **Publish changes** puts them on the website.
-- The **Versions** tab keeps the last 25 versions of each page. Open one to compare it or restore it.
+- The **Versions** tab keeps the last 25 versions of each page, newest first, with **who saved each one**. Click a date to compare that version or restore it.
+- **Last changed by**, at the right of every page, shows who saved it most recently.
 
 ### Writing page text
 
@@ -330,7 +331,17 @@ The "Coming up at the hall" list comes from the hall calendar, and the latest ne
 
 - Upload images or PDFs. Each needs a **Description**: say what the photo shows for visitors who use screen readers (e.g. "The hall seen from the common in spring"). For a PDF, use the document's title.
 - The site can't crop photos, so crop them before uploading and keep them a sensible size (a few megabytes at most).
-- To use a photo, choose it in a page, a news post or the home page. You can also upload one from there directly.`,
+- To use a photo, choose it in a page, a news post or the home page. You can also upload one from there directly.
+
+### Folders
+
+Photos and files are sorted into folders: **Images** (with **The hall**, **Events**, **Repairs and improvements**, and **Maps and graphics** inside it) and **Files** (with **Rental documents** and **Posters and notices**).
+
+- Click **By Folder** at the top right of **Photos & files** to see the folders. Click a folder to go into it, and use the path at the top of the page to go back. **All Photos & files** shows everything in one list, with each one's folder.
+- **To make a folder**, open the folder it belongs in and click **Create New → Folder** (at the top level, **Create folder**).
+- **To move a photo or file**, open it and click the folder button above the picture (it shows the folder it's in now). Choose the new folder, then click **Save**.
+- Photos uploaded from a page or a news post start outside the folders. Move them into one when you have a moment.
+- Folders are only for finding things in the admin. Moving a photo or file doesn't change its web address or where it appears on the site.`,
   },
   {
     key: 'messages',
@@ -426,7 +437,7 @@ Editors and admins can change this guide on the **Change the guide** tab:
 - Each section has a **title**, **who it's for**, and its text.
 - Drag sections to reorder them, or click **Add section** at the bottom.
 - Click **Save** when you're done.
-- Earlier versions are kept; open **Versions** at the top of the page to see or restore one.
+- Earlier versions are kept, with who saved each one; open **Versions** at the top of the page to see or restore one.
 
 When the website gets new features, the maintainers update the matching sections here. Each section's **Key** lets them find it, so leave the keys as they are. If you've rewritten a section, tell the maintainers, so an update doesn't overwrite your wording.`,
   },

@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig } from 'payload'
 
 import { isEditor, publishedOrLoggedIn } from '../access'
+import { editedByField, versionsWithAuthor } from '../fields/editedBy'
 import { slugField } from '../fields/slug'
 import { SYSTEM_PAGES } from '../lib/system-pages'
 
@@ -11,6 +12,7 @@ export const Pages: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     group: 'Content',
+    components: { views: { edit: versionsWithAuthor } },
     description:
       'Every page on the site except Home (edit that under Home page). On Rent the Hall, Calendar, Donate, News, and Contact, your text appears at the top and the rates, calendar, donation button, news list, or form is added below it automatically.',
   },
@@ -51,6 +53,7 @@ export const Pages: CollectionConfig = {
     ],
   },
   fields: [
+    editedByField,
     { name: 'title', type: 'text', required: true },
     slugField(),
     {

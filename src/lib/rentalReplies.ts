@@ -5,6 +5,7 @@
  */
 import { formatDay, formatTime, greeting } from './confirmations'
 import { FULL_DAY_HOURS, QUIET_RULE } from './rentalTimes'
+import { KEY_RETURN, type Access } from './rentalWorkflow'
 
 export type ReplyKey = 'available' | 'taken' | 'paperwork' | 'before' | 'thanks'
 
@@ -32,6 +33,10 @@ export type ReplyContext = {
   keyReturned?: boolean | null
   checklistReturned?: boolean | null
   lockBoxCode?: string | null
+  /** How the renter gets in: the lock box combination (the default) or a key handed over. */
+  access?: Access
+  /** Asked for when alcohol will be served. */
+  insuranceRiderReceived?: boolean | null
   /** e.g. "PO Box 223, Montague, MA 01351" */
   mailingAddress: string
   /** The site's address, e.g. https://montaguecommonhall.org */
@@ -135,6 +140,9 @@ export function rentalReply(key: ReplyKey, c: ReplyContext): { subject: string; 
         !c.rentReceived &&
           `the rent check${typeof c.rent === 'number' ? ` (${money(c.rent)})` : ''}`,
         !c.depositReceived && `the security deposit check (${money(c.deposit ?? 100)})`,
+        c.alcohol &&
+          !c.insuranceRiderReceived &&
+          'a copy of the liability insurance rider for serving alcohol, naming the Friends of the Montague Common Hall as additional insured',
       ].filter(Boolean) as string[]
       lines.push(
         `We're holding ${when(c)} for your ${c.eventTypeLabel.toLowerCase()}. We haven't yet received:`,
@@ -162,7 +170,15 @@ export function rentalReply(key: ReplyKey, c: ReplyContext): { subject: string; 
       lines.push(
         `Your rental is confirmed for ${when(c)}. Here's what you need for the day.`,
         '',
-        `Getting in: the key is in the lock box at the hall. The combination is ${c.lockBoxCode || '[combination]'}. Please put the key back in the lock box and close it when you leave.`,
+        ...(c.access === 'key'
+          ? [
+              'Getting in: a board member will hand you the key in person. Reply to this email to arrange a time.',
+              '',
+              `After your event: ${KEY_RETURN}`,
+            ]
+          : [
+              `Getting in: the key is in the lock box at the hall. The combination is ${c.lockBoxCode || '[combination]'}. Please put the key back in the lock box and close it when you leave.`,
+            ]),
         ...(heatOrCool ? ['', heatOrCool] : []),
         '',
         `Before you leave, please go through the renter checklist${checklist ? ` (${checklist})` : ''} and drop the completed checklist in ${CHECKLIST_DROP}.`,
@@ -179,7 +195,10 @@ export function rentalReply(key: ReplyKey, c: ReplyContext): { subject: string; 
     case 'thanks': {
       const todo = [
         !c.checklistReturned && `drop the completed renter checklist in ${CHECKLIST_DROP}`,
-        !c.keyReturned && 'make sure the key is back in the lock box',
+        !c.keyReturned &&
+          (c.access === 'key'
+            ? 'return the key to the dropbox on the inside of the fence at 17 Main Street, Montague'
+            : 'make sure the key is back in the lock box'),
       ].filter(Boolean) as string[]
       lines.push(
         `Thank you for using the Montague Common Hall for your ${c.eventTypeLabel.toLowerCase()}. We hope it went well.`,

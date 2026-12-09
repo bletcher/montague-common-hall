@@ -340,6 +340,15 @@ export interface RentalInquiry {
     | number
     | boolean
     | null;
+  workflow?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   calendarCheck?: string | null;
   /**
    * A record only: ticking it does not add anything to the calendar. The Add to Google Calendar button does that, and ticks this for you.
@@ -351,6 +360,10 @@ export interface RentalInquiry {
   rentAmountReceived?: number | null;
   depositReceived?: string | null;
   depositCheckNumber?: string | null;
+  /**
+   * They said alcohol will be served, so they need a liability insurance rider naming the Friends of the Montague Common Hall as additional insured. Tick when a copy arrives.
+   */
+  insuranceRiderReceived?: boolean | null;
   lockBoxCodeSent?: string | null;
   keyReturned?: boolean | null;
   checklistReturned?: boolean | null;
@@ -372,7 +385,6 @@ export interface RentalInquiry {
   eventType: 'private-party' | 'wedding' | 'performance' | 'dance' | 'class' | 'meeting' | 'recurring' | 'other';
   isPublic?: boolean | null;
   preferredDate: string;
-  alternateDate?: string | null;
   fullDay?: boolean | null;
   startTime?: string | null;
   eventStart?: string | null;
@@ -626,6 +638,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface RentalInquiriesSelect<T extends boolean = true> {
   status?: T;
   stepHandlers?: T;
+  workflow?: T;
   calendarCheck?: T;
   onCalendar?: T;
   agreementReceived?: T;
@@ -634,6 +647,7 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   rentAmountReceived?: T;
   depositReceived?: T;
   depositCheckNumber?: T;
+  insuranceRiderReceived?: T;
   lockBoxCodeSent?: T;
   keyReturned?: T;
   checklistReturned?: T;
@@ -649,7 +663,6 @@ export interface RentalInquiriesSelect<T extends boolean = true> {
   eventType?: T;
   isPublic?: T;
   preferredDate?: T;
-  alternateDate?: T;
   fullDay?: T;
   startTime?: T;
   eventStart?: T;

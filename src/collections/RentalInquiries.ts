@@ -202,6 +202,14 @@ export const RentalInquiries: CollectionConfig = {
         type: 'json',
         admin: { components: { Field: NOT_SHOWN } },
       },
+      // Emails sent to the renter (when, by whom) and how they get in (lock box or key): set by
+      // the step buttons. One field for the same reason as stepHandlers (src/lib/rentalWorkflow).
+      {
+        name: 'workflow',
+        label: 'Emails sent and access',
+        type: 'json',
+        admin: { components: { Field: NOT_SHOWN } },
+      },
     ]),
     {
       name: 'calendarCheck',
@@ -267,15 +275,25 @@ export const RentalInquiries: CollectionConfig = {
             { name: 'depositCheckNumber', label: 'Check #', type: 'text' },
           ],
         },
+        {
+          name: 'insuranceRiderReceived',
+          label: 'Alcohol insurance rider received',
+          type: 'checkbox',
+          admin: {
+            condition: (data) => Boolean(data?.alcohol),
+            description:
+              'They said alcohol will be served, so they need a liability insurance rider naming the Friends of the Montague Common Hall as additional insured. Tick when a copy arrives.',
+          },
+        },
       ]),
     ),
     step(
       'lockbox',
-      'Send the lock box combination',
+      'Lock box combination or key',
       editableBy(isSchedulerField, [
         {
           name: 'lockBoxCodeSent',
-          label: 'Lock box combination sent',
+          label: 'Before your event email sent',
           type: 'date',
           admin: dayOnly,
         },
@@ -286,7 +304,7 @@ export const RentalInquiries: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            { name: 'keyReturned', label: 'Key back in the lock box', type: 'checkbox' },
+            { name: 'keyReturned', label: 'Key returned', type: 'checkbox' },
             { name: 'checklistReturned', label: 'Checklist returned', type: 'checkbox' },
           ],
         },
@@ -364,12 +382,6 @@ export const RentalInquiries: CollectionConfig = {
           type: 'row',
           fields: [
             { name: 'preferredDate', type: 'date', required: true, admin: dayOnly },
-            {
-              name: 'alternateDate',
-              type: 'date',
-              // The form no longer asks for one; kept for older requests.
-              admin: { ...dayOnly, condition: (data) => Boolean(data?.alternateDate) },
-            },
           ],
         },
         {

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { eventTypes } from '@/lib/options'
 import { alcoholPolicy } from '@/lib/rentalRules'
+import { readWorkflow, sentLine } from '@/lib/rentalWorkflow'
 import {
   gmailDraftLink,
   rentalReply,
@@ -91,6 +92,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       end: (get('bookedEnd') || get('endTime')) as string | undefined,
       fullDay: Boolean(get('fullDay')),
       alcohol: Boolean(get('alcohol')),
+      insuranceRiderReceived: Boolean(get('insuranceRiderReceived')),
       eventStart: (get('bookedEventStart') || get('eventStart')) as string | undefined,
       eventEnd: (get('bookedEventEnd') || get('eventEnd')) as string | undefined,
       rent: get('rentDue') as number | null,
@@ -106,6 +108,10 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
   })
   const status = useField<string>({ path: 'status' })
   const codeSent = useField<string>({ path: 'lockBoxCodeSent' })
+  const workflowField = useField<unknown>({ path: 'workflow' })
+  const workflow = readWorkflow(workflowField.value)
+  /** The reply just drafted or copied, waiting for "Yes, it's sent". */
+  const [asking, setAsking] = useState<ReplyKey | null>(null)
   const [lookups, setLookups] = useState<Lookups | null>(null)
   const [note, setNote] = useState('')
 
@@ -129,6 +135,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
     eventTypeLabel: eventTypes.find((t) => t.value === v.eventType)?.label ?? 'event',
     mailingAddress: lookups.mailingAddress,
     lockBoxCode: lookups.lockBoxCode,
+    access: workflow.access,
     alcoholPolicy: lookups.alcoholPolicy,
     siteUrl: lookups.siteUrl,
     docs: lookups.docs,
@@ -145,8 +152,22 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       setNote('Marked as declined.')
     } else if (key === 'before' && !codeSent.value) {
       codeSent.setValue(`${today()}T12:00:00.000Z`)
-      setNote('Lock box combination marked as sent today.')
+      setNote('Before your event email marked as sent today.')
     }
+    setAsking(key)
+  }
+
+  /** Keeps a note that the email went out, so nobody sends it again. */
+  const markSent = (key: ReplyKey) => {
+    workflowField.setValue({
+      ...workflow,
+      sent: {
+        ...workflow.sent,
+        [key]: { at: new Date().toISOString(), by: user?.id, name: user?.name ?? undefined },
+      },
+    })
+    setAsking(null)
+    setNote(`Noted that ${replyLabels[key]} was sent. Save to keep it.`)
   }
 
   return (
@@ -154,7 +175,8 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       {intro && <p className="rs-text">{intro}</p>}
       {keys.map((key, i) => {
         const reply = rentalReply(key, context)
-        const needsCode = key === 'before' && !lookups.lockBoxCode
+        const needsCode = key === 'before' && workflow.access === 'lockbox' && !lookups.lockBoxCode
+        const sent = sentLine(workflow.sent[key])
         return (
           <div key={key} className="rs-reply">
             <span className="rs-reply-name">{replyLabels[key]}</span>
@@ -181,6 +203,22 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
             >
               Copy
             </button>
+            {sent && (
+              <span className="rs-sent" title="Check with whoever sent it before sending again">
+                {sent}
+              </span>
+            )}
+            {asking === key && (
+              <span className="rs-ask">
+                Did you send it?{' '}
+                <button type="button" className="rs-link" onClick={() => markSent(key)}>
+                  Yes, it’s sent
+                </button>{' '}
+                <button type="button" className="rs-link" onClick={() => setAsking(null)}>
+                  Not yet
+                </button>
+              </span>
+            )}
             {needsCode && (
               <p className="rs-muted rs-reply-note">
                 Add the lock box combination under Site settings → Rentals first.

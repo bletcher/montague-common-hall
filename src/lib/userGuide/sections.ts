@@ -69,13 +69,16 @@ Nothing changes until you click **Save**, or **Publish changes** on pages and ne
 
 The Rentals panel lists every rental that needs something done, in coloured groups:
 
+- **Take off the calendar**: rentals that were withdrawn or declined but are still on the Google Calendar, so the website's calendar still shows them. Delete the entry in Google Calendar (see **Changing your mind** under Rentals).
 - **Needs a reply**: new requests, oldest first. Someone should answer within a day or two.
 - **Waiting to hear back**: the renter has been told the date is free; waiting for them to say yes.
 - **Waiting on paperwork**: the date is held. Ticks show whether the agreement, the rent check and the deposit check have arrived.
-- **Coming up (next 30 days)**: confirmed rentals. Ticks show whether each is on the Google Calendar and whether the lock box combination has been sent.
+- **Coming up (next 30 days)**: confirmed rentals. Ticks show whether each is on the Google Calendar and whether the Before your event email has been sent.
 - **After the event**: ticks show whether the key is back, the checklist is returned, and the deposit is settled.
 
 A request whose time overlaps something already on the hall calendar is marked **Clashes with something on the hall calendar**.
+
+Each rental also shows the last email noted as sent to the renter, such as "Date available sent Dec 8", so no one sends it twice.
 
 Click a rental to open it, or **All rentals** to see the full list. Schedulers, the treasurer and admins also see a summary of the last 12 months: the number of rentals, the rent received, and the deposit checks being held.
 
@@ -85,7 +88,9 @@ Opening the dashboard also moves confirmed rentals whose date has passed to **Af
 
 The board's shared list. Type in **Add a task** and click **Add**. Tick a task to mark it done.
 
-To give a task an owner, a due date or notes, or to see finished tasks, open **Board → To-do list**.`,
+To give a task an owner, a due date or notes, or to see finished tasks, open **Board → To-do list**.
+
+Everything else (pages, news, photos, messages and the rest) is in the menu on the left.`,
   },
   {
     key: 'rentals-overview',
@@ -104,7 +109,7 @@ The steps are:
 2. **Hold the date when they say yes**.
 3. **Put the hold on the calendar**.
 4. **Collect the agreement and checks**.
-5. **Send the lock box combination**, a week or so before the event.
+5. **Lock box combination or key**: a week or so before the event, send the Before your event email.
 6. **After the event**: the key, the checklist and the deposit.
 
 Beside the current step, a label says whose move it is:
@@ -122,6 +127,7 @@ Each step has a small **Handled by** choice at the right of its heading, so diff
 ### Changing your mind
 
 - **The renter withdrew, or we said no**: click that link under the booking, then **Save**. The page then says **Declined or withdrawn**, with a **Take it up again** link if things change.
+- **It was already on the calendar?** The website can't delete Google Calendar entries itself. A declined rental that's still marked as on the calendar shows a yellow box: click **Open the calendar on** (the date), click the entry in Google Calendar and delete it. Then click **It's off the calendar** and **Save**. Until then it's listed under **Take off the calendar** on the dashboard.
 - **Pressed a button by mistake?** A finished step 1 or 2 has a link to move the rental back to it. The paperwork and after-the-event steps follow their boxes, so clearing a date or unticking a box moves the rental back by itself.
 
 Each scheduler gets an email when a new request arrives (if no one is ticked as a scheduler, it goes to the site's notification address). The renter gets an email copy of what they sent.`,
@@ -150,7 +156,9 @@ On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole bo
 3. Read the booking at the top of the page, and what the renter wrote, which is shown in the step.
 4. If the date is free, click **Draft in Gmail** next to **Date available**. If it isn't, use **Date taken**. Google asks for the hall's info@ account first: choose it, or sign in to it if asked.
 5. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. For a full day it gives the hours (8 am to 11 pm) and the noise rule, and if the renter said alcohol will be served it includes the alcohol policy. Change anything you like. **Check that the From line shows info@ before you send.**
-6. Back on the rental, click **Save** in the step. **Date available** marks the rental as replied and moves it on to step 2. **Date taken** marks it as declined.
+6. Back on the rental, it asks **Did you send it?** Once you've sent the email, click **Yes, it's sent**. (Click **Not yet** if you didn't.) Then click **Save** in the step. **Date available** marks the rental as replied and moves it on to step 2. **Date taken** marks it as declined.
+
+Each reply then shows **Sent** with the date and who sent it, and step 2 says whether the Date available email has gone, so no one sends it twice. The dashboard shows it too.
 
 **Copy**, next to **Draft in Gmail**, puts the same reply on your clipboard instead, to paste into any email.
 
@@ -189,19 +197,28 @@ As each one arrives, open step 4 and fill in:
 
 Click **Save**. When all three are in, the rental is confirmed by itself.
 
-If something is slow to arrive, the **Paperwork reminder** in the step lists only what's still missing, with a link to the agreement and the mailing address.
+If the renter is serving alcohol, they also need a one-day insurance rider. Step 4 reminds you, and has an **Alcohol insurance rider received** box to tick when their copy arrives. The rental is confirmed without it, so check it before the event.
+
+If something is slow to arrive, the **Paperwork reminder** in the step lists only what's still missing (including the insurance rider, if they're serving alcohol), with a link to the agreement and the mailing address.
 
 The treasurer can fill these in too.`,
   },
   {
     key: 'rentals-before',
-    title: 'Rentals: before the event (the lock box)',
+    title: 'Rentals: before the event (lock box or key)',
     audience: ['scheduler'],
-    markdown: `Step 5, **Send the lock box combination**. The hall key is in a combination lock box, so there's no key to hand over. Until a week before the event, the step says **Not yet** and gives the date to send it from.
+    markdown: `Step 5, **Lock box combination or key**. Until a week before the event, the step says **Not yet** and gives the date to send the email from.
 
-1. Open step 5 and click **Draft in Gmail** next to **Before your event**. The email gives the lock box combination, the heating instructions in winter (or the cooling instructions in summer), the renter checklist, and where to leave the checklist afterwards: the mailbox at 17 Main Street.
+First choose **How will they get in?**:
+
+- **Lock box combination, by email** (the usual way): the hall key is in a combination lock box.
+- **A board member hands them the key**: someone meets the renter with the key.
+
+Then:
+
+1. Click **Draft in Gmail** next to **Before your event**. The email has the heating instructions in winter (or the cooling instructions in summer), the renter checklist, and where to leave the checklist afterwards: the mailbox at 17 Main Street. With the lock box, it gives the combination. With a key, it asks the renter to reply to arrange the handover, and says: "Return the key to the dropbox on the inside of the fence at 17 Main Street, Montague."
 2. Check the From line shows info@, and send it.
-3. Using the reply fills in **Lock box combination sent** with today's date. Click **Save** on the rental, and the step's **Handled by** fills in with your name if no one was chosen.
+3. Click **Yes, it's sent**. This fills in **Before your event email sent** with today's date. Click **Save** on the rental, and the step's **Handled by** fills in with your name if no one was chosen.
 
 If you haven't yet, also open the event in Google Calendar and delete "(hold)" from its title, now the rental is confirmed. The step reminds you.
 
@@ -217,7 +234,7 @@ On the dashboard, **Coming up** shows a tick when each rental is on the calendar
 
 Open step 6:
 
-- Tick **Key back in the lock box** and **Checklist returned** when they are.
+- Tick **Key returned** (back in the lock box, or in the dropbox at 17 Main Street if they had a key) and **Checklist returned** when they are.
 - Note anything broken, left behind or not cleaned under **Condition of the hall**.
 - Under **Deposit**, choose what happened to the deposit check: **Check destroyed**, **Check mailed back**, **Part kept** or **Kept in full**. If any was kept, give the **Amount kept** and **Why it was kept**.
 

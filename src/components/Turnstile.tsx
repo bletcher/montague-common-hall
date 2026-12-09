@@ -60,6 +60,8 @@ export function Turnstile({ siteKey, resetOn }: { siteKey: string; resetOn?: unk
           sitekey: siteKey,
           theme: 'light',
           size: 'flexible',
+          // Shown only if Cloudflare needs the visitor to do something; no "Success!" box otherwise.
+          appearance: 'interaction-only',
         })
       })
       .catch((err) => console.error(err))

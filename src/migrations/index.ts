@@ -35,6 +35,7 @@ import * as migration_20261208_232631_folders_and_authors from './20261208_23263
 import * as migration_20261209_005734_step5_access_and_sent from './20261209_005734_step5_access_and_sent';
 import * as migration_20261209_032143_hall_checks_and_checklist from './20261209_032143_hall_checks_and_checklist';
 import * as migration_20261209_044205_listing_and_rental_emails from './20261209_044205_listing_and_rental_emails';
+import * as migration_20261209_135110_duty_for_anyone_and_received_email from './20261209_135110_duty_for_anyone_and_received_email';
 
 export const migrations = [
   {
@@ -220,6 +221,11 @@ export const migrations = [
   {
     up: migration_20261209_044205_listing_and_rental_emails.up,
     down: migration_20261209_044205_listing_and_rental_emails.down,
-    name: '20261209_044205_listing_and_rental_emails'
+    name: '20261209_044205_listing_and_rental_emails',
+  },
+  {
+    up: migration_20261209_135110_duty_for_anyone_and_received_email.up,
+    down: migration_20261209_135110_duty_for_anyone_and_received_email.down,
+    name: '20261209_135110_duty_for_anyone_and_received_email'
   },
 ];

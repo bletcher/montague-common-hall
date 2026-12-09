@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { isAdmin, isAdminField, isAdminOrSelf, isLoggedIn } from '../access'
+import { preferFolderView } from '../lib/folderView'
 import {
   RESET_LINK_HOURS,
   RESET_SUBJECT,
@@ -30,12 +31,6 @@ const roles = [
     label: 'Treasurer',
     description:
       'Rental money: records rent and deposit checks and settles deposits on rentals, and sees the income summary on the dashboard.',
-  },
-  {
-    name: 'roleChecker',
-    label: 'Hall checker',
-    description:
-      'Checks the hall the day after events, in the months they are on the Hall checker duty list, and records how it was left.',
   },
 ] as const
 
@@ -108,13 +103,12 @@ export const Users: CollectionConfig = {
     },
     {
       name: 'dayAfterEmail',
-      label: 'Email me the day after each event I’m checking',
+      label: 'When I’m on hall checker duty, email me the morning after each event',
       type: 'checkbox',
       defaultValue: true,
       admin: {
-        condition: (data) => Boolean(data?.roleChecker),
         description:
-          'Sent the morning after each event in your months on the Hall checker duty list, with a link to the rental.',
+          'For your months on Board → Hall checker duty (or a rental whose step 6 you’re handling), with a link to the rental.',
       },
     },
     {
@@ -135,6 +129,8 @@ export const Users: CollectionConfig = {
     },
   ],
   hooks: {
+    // Photos & files opens in its folders unless they've chosen the list (src/lib/folderView).
+    afterLogin: [({ req, user }) => preferFolderView(req.payload, user.id, req)],
     beforeChange: [
       async ({ data, operation, originalDoc, req }) => {
         // The very first account created becomes an admin, so the site can't be locked out.

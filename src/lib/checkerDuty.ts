@@ -1,6 +1,7 @@
 /**
- * The hall checker duty list: one board member for each month of the year, who checks the hall
- * the day after each event that month. Pure, so it can be tested.
+ * The hall checker duty list: for each month of the year, the board member (or members) who check
+ * the hall the day after each event that month. Any board member can be on it; being on it for
+ * the month is what makes someone the hall checker. Pure, so it can be tested.
  */
 
 export const MONTHS = [
@@ -29,11 +30,26 @@ export const monthOf = (day: string): Month | null => {
 
 type Ref = number | { id: number } | null | undefined
 const idOf = (r: Ref) => (typeof r === 'number' ? r : (r?.id ?? null))
+export type Duty = Partial<Record<Month, Ref | Ref[]>>
 
-/** The checker on duty for a day, by user ID, from the duty list as stored. */
-export function checkerOnDuty(duty: Partial<Record<Month, Ref>> | null | undefined, day: string) {
+/** The checkers on duty for a day, by user ID, from the duty list as stored. */
+export function checkersOnDuty(duty: Duty | null | undefined, day: string): number[] {
   const month = monthOf(day)
-  return month && duty ? idOf(duty[month]) : null
+  const value = month && duty ? duty[month] : null
+  const refs = Array.isArray(value) ? value : [value]
+  return [...new Set(refs.map(idOf).filter((id): id is number => id !== null))]
+}
+
+/**
+ * Who checks the hall after a rental: whoever was chosen in its step 6 Handled by, or else
+ * everyone on duty for its month.
+ */
+export function rentalCheckers(
+  handlers: { check?: number },
+  duty: Duty | null | undefined,
+  day: string,
+): number[] {
+  return handlers.check ? [handlers.check] : checkersOnDuty(duty, day)
 }
 
 /** The day after a YYYY-MM-DD day. */

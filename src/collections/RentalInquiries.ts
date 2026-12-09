@@ -14,6 +14,7 @@ import {
   isSchedulerOrTreasurerField,
   isWorkflowEditorField,
 } from '../access'
+import { rentalCheckers, type Duty } from '../lib/checkerDuty'
 import { eventTypes, spaces } from '../lib/options'
 import { CHECK_FAILED, checkCalendar } from '../lib/calendarCheck'
 import { rentalPrice } from '../lib/rentalPrice'
@@ -95,13 +96,29 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
   const userId = user?.id
 
   // Emails noted as sent, access and the hall check, merged with what's stored (the page may
-  // have been open a while). A hall checker who isn't a scheduler or the treasurer changes only
-  // the hall check.
+  // have been open a while). Schedulers change all of it; the treasurer all but the hall check;
+  // the rental's hall checker (step 6's Handled by, or whoever is on duty for its month) only
+  // the hall check. Saves without a signed-in board member (the website, the daily job) are
+  // trusted.
   if (data.workflow !== undefined || originalDoc) {
-    const hallCheckOnly =
-      Boolean(user) && !hasRole(user, 'scheduler') && !hasRole(user, 'treasurer')
+    const scheduler = !user || hasRole(user, 'scheduler')
+    let mayCheck = scheduler
+    if (!mayCheck && user && readWorkflow(data.workflow).hallCheck) {
+      const day = String(
+        data.bookedDate ?? originalDoc?.bookedDate ?? data.preferredDate ?? originalDoc?.preferredDate ?? '',
+      ).slice(0, 10)
+      const duty = (await req.payload.findGlobal({
+        slug: 'hall-checker-duty',
+        depth: 0,
+        overrideAccess: true,
+        req,
+      })) as Duty
+      const handlers = readHandlers(data.stepHandlers ?? originalDoc?.stepHandlers)
+      mayCheck = rentalCheckers(handlers, duty, day).includes(user.id)
+    }
     data.workflow = mergeWorkflow(originalDoc?.workflow, data.workflow ?? originalDoc?.workflow, {
-      hallCheckOnly,
+      mayCheck,
+      mayEditRest: scheduler || hasRole(user, 'treasurer'),
       ...(user ? { user: { id: user.id, name: user.name } } : {}),
     })
   }

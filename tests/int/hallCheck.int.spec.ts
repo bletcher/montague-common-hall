@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { checkerOnDuty, dayAfter, dayBefore, monthOf } from '@/lib/checkerDuty'
+import {
+  checkersOnDuty,
+  dayAfter,
+  dayBefore,
+  monthOf,
+  rentalCheckers,
+  type Duty,
+} from '@/lib/checkerDuty'
 import { checkerEmail, noCheckerEmail } from '@/lib/dailyJob'
 import { checklistItems, checklistOpen, DEFAULT_CHECKLIST } from '@/lib/renterChecklist'
 import { rentalReply, type ReplyContext } from '@/lib/rentalReplies'
@@ -17,13 +24,16 @@ import type { RentalInquiry } from '@/payload-types'
 const SECRET = 'test-secret'
 
 describe('hall checker duty', () => {
-  it('finds the checker for the event’s month', () => {
-    const duty = { march: 4, april: { id: 7 }, may: null as number | null }
+  it('finds the checkers for the event’s month', () => {
+    const duty: Duty = { march: [4, { id: 9 }, 4], april: { id: 7 }, may: null, june: [] }
     expect(monthOf('2027-03-20')).toBe('march')
-    expect(checkerOnDuty(duty, '2027-03-20')).toBe(4)
-    expect(checkerOnDuty(duty, '2027-04-01')).toBe(7)
-    expect(checkerOnDuty(duty, '2027-05-01')).toBeNull()
-    expect(checkerOnDuty(null, '2027-03-20')).toBeNull()
+    expect(checkersOnDuty(duty, '2027-03-20')).toEqual([4, 9])
+    expect(checkersOnDuty(duty, '2027-04-01')).toEqual([7])
+    expect(checkersOnDuty(duty, '2027-05-01')).toEqual([])
+    expect(checkersOnDuty(duty, '2027-06-01')).toEqual([])
+    expect(checkersOnDuty(null, '2027-03-20')).toEqual([])
+    expect(rentalCheckers({}, duty, '2027-03-20')).toEqual([4, 9])
+    expect(rentalCheckers({ check: 2 }, duty, '2027-03-20')).toEqual([2])
     expect(dayAfter('2027-02-28')).toBe('2027-03-01')
     expect(dayBefore('2027-03-01')).toBe('2027-02-28')
   })
@@ -39,7 +49,11 @@ describe('hall checker duty', () => {
     expect(email.subject).toContain('Hall check today')
     expect(email.text).toContain('Hello Ann,')
     expect(email.text).toContain('Saturday, March 20, 2027, 5:30 pm to 10:30 pm')
-    expect(email.text).toContain("You're the hall checker for March.")
+    expect(email.text).toContain("You're on hall checker duty for March.")
+    expect(email.text).not.toContain('on duty too')
+    expect(checkerEmail(r, '2027-03-20', { name: 'Ann Board' }, ['Bo', 'Cy']).text).toContain(
+      'Bo and Cy are on duty too. Only one of you needs to check.',
+    )
     expect(email.text).toContain('/admin/collections/rental-inquiries/12')
     expect(noCheckerEmail(r, '2027-03-20').text).toContain('no hall checker is on duty for March')
   })
@@ -75,10 +89,20 @@ describe('the hall check', () => {
   it('lets a hall checker change only the report', () => {
     const before = { access: 'key', sent: { available: { at: '2027-01-01T00:00:00Z' } } }
     const incoming = { access: 'lockbox', sent: {}, hallCheck: { condition: 'good', approved: true } }
-    const merged = mergeWorkflow(before, incoming, { hallCheckOnly: true, user: { id: 5 } })
+    const merged = mergeWorkflow(before, incoming, { mayEditRest: false, user: { id: 5 } })
     expect(merged.access).toBe('key')
     expect(Object.keys(merged.sent)).toEqual(['available'])
     expect(merged.hallCheck).toMatchObject({ condition: 'good', approved: true, by: 5 })
+  })
+
+  it('keeps the report from anyone who isn’t the rental’s checker', () => {
+    const before = { access: 'key', hallCheck: { condition: 'bad', notes: 'Broken chair' } }
+    const incoming = { access: 'lockbox', hallCheck: { condition: 'good', approved: true } }
+    const treasurer = mergeWorkflow(before, incoming, { mayCheck: false, user: { id: 6 } })
+    expect(treasurer.access).toBe('lockbox')
+    expect(treasurer.hallCheck).toEqual({ condition: 'bad', notes: 'Broken chair' })
+    const neither = mergeWorkflow(before, incoming, { mayCheck: false, mayEditRest: false })
+    expect(neither).toMatchObject({ access: 'key', hallCheck: { condition: 'bad' } })
   })
 
   it('ignores a report that isn’t one', () => {

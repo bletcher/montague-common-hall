@@ -220,11 +220,7 @@ export interface User {
    */
   roleTreasurer?: boolean | null;
   /**
-   * Checks the hall the day after events, in the months they are on the Hall checker duty list, and records how it was left.
-   */
-  roleChecker?: boolean | null;
-  /**
-   * Sent the morning after each event in your months on the Hall checker duty list, with a link to the rental.
+   * For your months on Board → Hall checker duty (or a rental whose step 6 you’re handling), with a link to the rental.
    */
   dayAfterEmail?: boolean | null;
   roles?: string | null;
@@ -809,7 +805,6 @@ export interface UsersSelect<T extends boolean = true> {
   roleEditor?: T;
   roleScheduler?: T;
   roleTreasurer?: T;
-  roleChecker?: T;
   dayAfterEmail?: T;
   roles?: T;
   updatedAt?: T;
@@ -975,13 +970,37 @@ export interface Rental {
   createdAt?: string | null;
 }
 /**
- * The emails schedulers send renters from each rental’s steps. Words in {braces} are filled in for each rental. Editors and schedulers can change these; the scheduler can still change any email in Gmail before sending it.
+ * The emails renters get. Words in {braces} are filled in for each rental. Editors and schedulers can change these; the scheduler can still change any reply in Gmail before sending it.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rental-emails".
  */
 export interface RentalEmail {
   id: number;
+  received?: {
+    /**
+     * Leave empty for the standard subject shown here.
+     */
+    subject?: string | null;
+    /**
+     * Leave empty to go back to the standard wording. It’s sent as plain text: bold and italics don’t carry over, and a link shows as its text followed by the address.
+     */
+    body?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
   available?: {
     /**
      * Leave empty for the standard subject shown here.
@@ -1175,25 +1194,25 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * Choose a hall checker for each month. They check the hall the morning after each event that month, and are emailed a link to the rental if they’ve asked for it. Only board members ticked as Hall checker are listed. Schedulers can change this.
+ * Choose who checks the hall each month: any board member, and more than one if you like. They check the hall the morning after each event that month, are emailed a link to the rental (unless they’ve turned that off on their account), and can record the check in the rental’s step 6. Schedulers can change this.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hall-checker-duty".
  */
 export interface HallCheckerDuty {
   id: number;
-  january?: (number | null) | User;
-  february?: (number | null) | User;
-  march?: (number | null) | User;
-  april?: (number | null) | User;
-  may?: (number | null) | User;
-  june?: (number | null) | User;
-  july?: (number | null) | User;
-  august?: (number | null) | User;
-  september?: (number | null) | User;
-  october?: (number | null) | User;
-  november?: (number | null) | User;
-  december?: (number | null) | User;
+  january?: (number | User)[] | null;
+  february?: (number | User)[] | null;
+  march?: (number | User)[] | null;
+  april?: (number | User)[] | null;
+  may?: (number | User)[] | null;
+  june?: (number | User)[] | null;
+  july?: (number | User)[] | null;
+  august?: (number | User)[] | null;
+  september?: (number | User)[] | null;
+  october?: (number | User)[] | null;
+  november?: (number | User)[] | null;
+  december?: (number | User)[] | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1207,7 +1226,7 @@ export interface UserGuide {
   sections?:
     | {
         title: string;
-        audience?: ('everyone' | 'editor' | 'scheduler' | 'treasurer' | 'checker' | 'admin')[] | null;
+        audience?: ('everyone' | 'editor' | 'scheduler' | 'treasurer' | 'admin')[] | null;
         body?: {
           root: {
             type: string;
@@ -1325,6 +1344,12 @@ export interface RentalsSelect<T extends boolean = true> {
  * via the `definition` "rental-emails_select".
  */
 export interface RentalEmailsSelect<T extends boolean = true> {
+  received?:
+    | T
+    | {
+        subject?: T;
+        body?: T;
+      };
   available?:
     | T
     | {

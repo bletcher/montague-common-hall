@@ -196,6 +196,14 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       'Reply to this email to answer the renter directly.',
     ].join('\n'),
   })
+  // The wording under Content → Rental emails → Request received (the standard wording if that
+  // can't be read).
+  const received = await payload
+    .findGlobal({ slug: 'rental-emails', depth: 0, overrideAccess: true })
+    .then(
+      (g) => g.received,
+      (): null => null,
+    )
   const copy = sendMail({
     to: email,
     replyTo: settings.notificationEmail,
@@ -215,7 +223,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       alcohol: data.alcohol,
       alcoholPolicy: alcoholPolicy(settings.alcoholPolicy),
       contactEmail: settings.notificationEmail,
-    }),
+    }, received),
   })
   await Promise.all([alert, copy])
 

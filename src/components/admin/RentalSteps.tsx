@@ -13,7 +13,7 @@ import type { ClientField } from 'payload'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 
 import { CHECK_FAILED } from '@/lib/calendarCheck'
-import { checkerOnDuty, dayAfter, monthLabel, monthOf, type Month } from '@/lib/checkerDuty'
+import { checkersOnDuty, dayAfter, monthLabel, monthOf, type Duty } from '@/lib/checkerDuty'
 import { formatDay, formatTime } from '@/lib/confirmations'
 import { eventTypes, spaces } from '@/lib/options'
 import { hallToday } from '@/lib/rentalsPanel'
@@ -96,12 +96,12 @@ export const NotShown = (): null => null
 
 type BoardMember = Pick<
   User,
-  'id' | 'name' | 'email' | 'roleAdmin' | 'roleScheduler' | 'roleTreasurer' | 'roleChecker'
+  'id' | 'name' | 'email' | 'roleAdmin' | 'roleScheduler' | 'roleTreasurer'
 >
 let boardOnce: Promise<BoardMember[]> | null = null
 const loadBoard = () => {
   boardOnce ??= fetch(
-    '/api/users?limit=200&depth=0&sort=name&select[name]=true&select[email]=true&select[roleAdmin]=true&select[roleScheduler]=true&select[roleTreasurer]=true&select[roleChecker]=true',
+    '/api/users?limit=200&depth=0&sort=name&select[name]=true&select[email]=true&select[roleAdmin]=true&select[roleScheduler]=true&select[roleTreasurer]=true',
     { credentials: 'include' },
   )
     .then((r) => {
@@ -117,7 +117,6 @@ const loadBoard = () => {
 const nameOf = (u?: BoardMember) => u?.name || u?.email || 'someone'
 
 /** The hall checker duty list (Board → Hall checker duty), loaded once a page. */
-type Duty = Partial<Record<Month, number | null>>
 let dutyOnce: Promise<Duty> | null = null
 const loadDuty = () => {
   dutyOnce ??= fetch('/api/globals/hall-checker-duty?depth=0', { credentials: 'include' }).then(
@@ -129,16 +128,17 @@ const loadDuty = () => {
   return dutyOnce
 }
 
-/** Who's on hall checker duty for the rental's month, by name. */
+/** Who's on hall checker duty for the rental's month: their IDs, and their names as one line. */
 function useCheckerOnDuty(day: string) {
-  const [state, setState] = useState<{ id: number | null; name: string | null } | null>(null)
+  const [state, setState] = useState<{ ids: number[]; name: string | null } | null>(null)
   useEffect(() => {
     let active = true
     Promise.all([loadDuty(), loadBoard()]).then(
       ([duty, board]) => {
-        const id = checkerOnDuty(duty, day)
-        const who = board.find((u) => u.id === id)
-        if (active) setState({ id, name: who ? nameOf(who) : null })
+        const ids = checkersOnDuty(duty, day)
+        const names = ids.map((id) => board.find((u) => u.id === id)).filter(Boolean).map(nameOf)
+        const name = names.length ? names.join(' and ').replace(/ and (?=.* and )/g, ', ') : null
+        if (active) setState({ ids, name })
       },
       () => {},
     )
@@ -184,8 +184,9 @@ function HandlerPicker({ step, day }: { step: StepKey; day: string }) {
     if (id) return <span className="rs-handler">Handled by {nameOf(chosen)}</span>
     return isCheck && onDuty?.name ? <span className="rs-handler">{nobody}</span> : null
   }
+  // Any board member can check the hall.
   const suits = (u: BoardMember) =>
-    u.roleAdmin || u.roleScheduler || (treasurerToo && u.roleTreasurer) || (isCheck && u.roleChecker)
+    isCheck || u.roleAdmin || u.roleScheduler || (treasurerToo && u.roleTreasurer)
   const choices = board.some(suits) ? board.filter((u) => suits(u) || u.id === id) : board
   return (
     <label className="rs-handler">
@@ -491,7 +492,12 @@ function HallCheckForm({ r }: { r: Rental }) {
   const wf = readWorkflow(field.value)
   const check: HallCheck = wf.hallCheck ?? {}
   const onDuty = useCheckerOnDuty(r.day)
-  const canCheck = Boolean(user?.roleAdmin || user?.roleScheduler || user?.roleChecker)
+  const handlers = readHandlers(useField<StepHandlers | null>({ path: 'stepHandlers' }).value)
+  // Schedulers, and the rental's checker: whoever handles step 6, or else whoever is on duty.
+  const checkers = handlers.check ? [handlers.check] : (onDuty?.ids ?? [])
+  const canCheck = Boolean(
+    user?.roleAdmin || user?.roleScheduler || (user && checkers.includes(user.id)),
+  )
   const set = (patch: Partial<HallCheck>) =>
     field.setValue({ ...wf, hallCheck: { ...check, ...patch } })
   const month = monthOf(r.day)
@@ -506,7 +512,9 @@ function HallCheckForm({ r }: { r: Rental }) {
       {month && onDuty && (
         <p className="rs-muted">
           {onDuty.name
-            ? `${onDuty.name} is on hall checker duty for ${monthLabel(month)}, and is emailed the morning after the event if they’ve asked to be.`
+            ? onDuty.ids.length > 1
+              ? `${onDuty.name} are on hall checker duty for ${monthLabel(month)}, and are emailed the morning after the event unless they’ve turned that off. Only one of them needs to check.`
+              : `${onDuty.name} is on hall checker duty for ${monthLabel(month)}, and is emailed the morning after the event unless they’ve turned that off.`
             : `No one is on hall checker duty for ${monthLabel(month)}. Choose someone under Board → Hall checker duty, or in Handled by above.`}
         </p>
       )}
@@ -552,7 +560,10 @@ function HallCheckForm({ r }: { r: Rental }) {
         </p>
       )}
       {!canCheck && (
-        <p className="rs-muted">Only hall checkers and schedulers can record the hall check.</p>
+        <p className="rs-muted">
+          Only the hall checker on duty (or whoever handles this step) and schedulers can record the
+          hall check.
+        </p>
       )}
     </>
   )

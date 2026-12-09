@@ -59,8 +59,9 @@ Nothing changes until you click **Save**, or **Publish changes** on pages and ne
 - **Editor**: the website's content: pages, news, the home page, photos and files, contact messages, the mailing list, and this guide.
 - **Scheduler**: rentals. Gets an email for each new rental request, replies to renters, holds dates, puts rentals on the calendar, records paperwork, and sends the lock box combination. Schedulers can see and change the lock box combination, the attendance limit and the alcohol policy, under **Admin → Site settings → Rentals**.
 - **Treasurer**: records the rent and deposit checks on each rental, settles deposits, and sees the income summary on the dashboard.
-- **Hall checker**: checks the hall the morning after events in their months on the **Hall checker duty** list, and records how it was left in step 6 of the rental. A checker can ask for an email the day after each event they're checking.
-- **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.`,
+- **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.
+
+**Hall checker** isn't a role. Any board member can be put on **Board → Hall checker duty** for a month; while they're on it, they check the hall after that month's events and record it in step 6 of the rental.`,
   },
   {
     key: 'dashboard',
@@ -124,7 +125,7 @@ The buttons in the steps fill in the rental for you. When they do, a **Save** bu
 
 ### Who handles each step
 
-Each step has a small **Handled by** choice at the right of its heading, so different schedulers can take different steps. Whoever does a step is filled in by itself (for example, the scheduler who sends the Date available reply), unless someone was already chosen. You can also choose someone ahead of time, such as whoever will send the lock box email. Step 6 falls to the hall checker on duty for the event's month (it shows **On duty:** and their name) unless you choose someone else. On the dashboard, each rental shows who's handling its current step.
+Each step has a small **Handled by** choice at the right of its heading, so different schedulers can take different steps. Whoever does a step is filled in by itself (for example, the scheduler who sends the Date available reply), unless someone was already chosen. You can also choose someone ahead of time, such as whoever will send the lock box email. Step 6 falls to whoever is on hall checker duty for the event's month (it shows **On duty:** and their names) unless you choose someone else. On the dashboard, each rental shows who's handling its current step.
 
 ### Changing your mind
 
@@ -233,16 +234,18 @@ On the dashboard, **Coming up** shows a tick when each rental is on the calendar
   {
     key: 'rentals-check',
     title: 'Rentals: checking the hall after an event',
-    audience: ['scheduler', 'checker'],
+    audience: ['everyone'],
     markdown: `Step 6, **Check the hall**. The morning after each event, a hall checker looks over the hall and records how it was left. The deposit goes back only once they've said it's OK.
 
 ### Who checks
 
-Under **Board → Hall checker duty**, choose a checker for each month of the year from the board members ticked as **Hall checker**. Schedulers and admins can change it. Each rental's step 6 goes to the checker on duty for the event's month, shown as **On duty:** and their name. To have someone else do it, choose them in the step's **Handled by**.
+Under **Board → Hall checker duty**, choose who checks the hall in each month of the year. Any board member can be chosen, and a month can have more than one: click the month's box and pick as many as you like. Schedulers and admins can change the list. Being on it is what makes someone the hall checker: there's no Hall checker tick box on board members.
+
+Each rental's step 6 goes to whoever is on duty for the event's month, shown as **On duty:** and their names. Only they, and schedulers, can record the check. To have someone else do it for one rental, choose them in the step's **Handled by**: then only they (and schedulers) can.
 
 ### The day-after email
 
-Each morning the website emails the checker for any event held the day before, with a link to the rental, if they have **Email me the day after each event I'm checking** ticked on their account. If no one is on duty that month, the schedulers get the email instead, so someone can arrange it.
+Each morning the website emails the checkers for any event held the day before, with a link to the rental. With more than one on duty, each gets the email, which names the others, and only one of you needs to check. Anyone who'd rather not get these can untick **When I'm on hall checker duty, email me the morning after each event** on their account. If no one is on duty that month, the schedulers get the email instead, so someone can arrange it.
 
 ### Recording the check
 
@@ -303,14 +306,15 @@ The Rent the Hall page's title, introduction and photo are under **Pages → Ren
     key: 'rental-emails',
     title: 'Rentals: changing the emails to renters',
     audience: ['scheduler', 'editor'],
-    markdown: `The emails schedulers send renters from a rental's steps (**Date available**, **Date taken**, **Paperwork reminder**, **Before your event** and **Thank you**) are written under **Content → Rental emails**. Editors and schedulers can change them. There's a tab for each email, with its **Subject** and the **Email** itself, in the same kind of edit box as the website's pages.
+    markdown: `The emails to renters are written under **Content → Rental emails**: **Request received**, which the website sends by itself as soon as someone sends the Rent the Hall form, and the emails schedulers send from a rental's steps (**Date available**, **Date taken**, **Paperwork reminder**, **Before your event** and **Thank you**). Editors and schedulers can change them. There's a tab for each email, with its **Subject** and the **Email** itself, in the same kind of edit box as the website's pages.
 
-Words in curly brackets, like **{greeting}** or **{when}**, are filled in for each rental when a scheduler clicks **Draft in Gmail** or **Copy**. Each tab lists the ones it can use and what they become. Type them exactly as listed, braces included. Some, such as **{alcohol policy}**, are empty for some rentals: then the whole line they're on is left out, so give them a line of their own.
+Words in curly brackets, like **{greeting}** or **{when}**, are filled in for each rental (when a scheduler clicks **Draft in Gmail** or **Copy**, or when Request received is sent). Each tab lists the ones it can use and what they become. Type them exactly as listed, braces included. Some, such as **{alcohol policy}**, are empty for some rentals: then the whole line they're on is left out, so give them a line of their own.
 
-- **Bold**, italics and headings don't carry over: Gmail drafts are plain text. A link shows as its words followed by the address.
+- **Request received** goes out by itself, so check it carefully after changing it. Its fill-ins repeat only what the renter chose on the form (the date, times and so on), never their own words.
+- **Bold**, italics and headings don't carry over: the emails are plain text. A link shows as its words followed by the address.
 - To go back to the standard wording of an email, empty its Email box and save. An empty Subject uses the standard subject, shown greyed out in the box.
 - The scheduler can still change anything in Gmail before sending.
-- **Save** keeps the change for every rental from then on. The automatic email a renter gets when they send the Rent the Hall form isn't here; ask the maintainers to change it.`,
+- **Save** keeps the change for every rental from then on.`,
   },
   {
     key: 'calendar',
@@ -399,7 +403,7 @@ The "Coming up at the hall" list comes from the hall calendar, and the latest ne
 
 Photos and files are sorted into folders: **Images** (with **The hall**, **Events**, **Repairs and improvements**, and **Maps and graphics** inside it) and **Files** (with **Rental documents** and **Posters and notices**).
 
-- Click **By Folder** at the top right of **Photos & files** to see the folders. Click a folder to go into it, and use the path at the top of the page to go back. **All Photos & files** shows everything in one list, with each one's folder.
+- **Photos & files** opens showing the folders. Click a folder to go into it, and use the path at the top of the page to go back. To see everything in one long list instead, with each one's folder, click **All Photos & files** at the top right; **By Folder** goes back. The admin remembers which you used last.
 - **To make a folder**, open the folder it belongs in and click **Create New → Folder** (at the top level, **Create folder**).
 - **To move a photo or file**, open it and click the folder button above the picture (it shows the folder it's in now). Choose the new folder, then click **Save**.
 - Photos uploaded from a page or a news post start outside the folders. Move them into one when you have a moment.
@@ -465,7 +469,7 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
 - **To remove someone**: open them and delete them.
 - At least one member must stay an admin. The site won't let you remove or untick the last one.
 
-Schedulers get an email for every rental request, so keep the scheduler ticks up to date. Hall checkers also have **Email me the day after each event I'm checking**, ticked to start with; they can untick it on their own account.`,
+Schedulers get an email for every rental request, so keep the scheduler ticks up to date. Every member also has **When I'm on hall checker duty, email me the morning after each event**, ticked to start with; they can untick it on their own account.`,
   },
   {
     key: 'email-accounts',

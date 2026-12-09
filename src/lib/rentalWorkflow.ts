@@ -96,18 +96,25 @@ export function hallCheckSummary(check?: HallCheck): string | undefined {
  * What a save keeps, when the rental page sends the field back: the page may have been open a
  * while, so emails noted as sent and a hall check recorded elsewhere in the meantime are kept
  * (neither can be removed from the page), and so is the daily job's record of the checker's
- * email. Someone who may only record the hall check changes only that.
+ * email. Who saves decides what changes: the hall check only if they `mayCheck` (schedulers, and
+ * the rental's hall checker), the rest only if they `mayEditRest` (schedulers and the treasurer).
  */
 export function mergeWorkflow(
   before: unknown,
   incoming: unknown,
-  opts: { hallCheckOnly?: boolean; user?: { id: number; name?: string | null } } = {},
+  opts: {
+    mayCheck?: boolean
+    mayEditRest?: boolean
+    user?: { id: number; name?: string | null }
+  } = {},
 ): Workflow {
+  const { mayCheck = true, mayEditRest = true } = opts
   const was = readWorkflow(before)
   const now = readWorkflow(incoming)
-  const merged: Workflow = opts.hallCheckOnly
-    ? { ...was, hallCheck: now.hallCheck }
-    : { ...now, sent: { ...was.sent, ...now.sent }, hallCheck: now.hallCheck ?? was.hallCheck }
+  const merged: Workflow = mayEditRest
+    ? { ...now, sent: { ...was.sent, ...now.sent } }
+    : { ...was }
+  merged.hallCheck = mayCheck ? (now.hallCheck ?? was.hallCheck) : was.hallCheck
   if (was.checkerNotified) merged.checkerNotified = was.checkerNotified
   if (!merged.hallCheck) delete merged.hallCheck
   // A new or changed report is stamped with who recorded it and when.

@@ -15,7 +15,7 @@ import {
   isWorkflowEditorField,
 } from '../access'
 import { rentalCheckers, type Duty } from '../lib/checkerDuty'
-import { eventTypes, spaces } from '../lib/options'
+import { EVENT_TITLE_MAX, eventTypes, spaces } from '../lib/options'
 import { CHECK_FAILED, checkCalendar } from '../lib/calendarCheck'
 import { rentalPrice } from '../lib/rentalPrice'
 import { FULL_DAY } from '../lib/rentalTimes'
@@ -105,7 +105,11 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
     let mayCheck = scheduler
     if (!mayCheck && user && readWorkflow(data.workflow).hallCheck) {
       const day = String(
-        data.bookedDate ?? originalDoc?.bookedDate ?? data.preferredDate ?? originalDoc?.preferredDate ?? '',
+        data.bookedDate ??
+          originalDoc?.bookedDate ??
+          data.preferredDate ??
+          originalDoc?.preferredDate ??
+          '',
       ).slice(0, 10)
       const duty = (await req.payload.findGlobal({
         slug: 'hall-checker-duty',
@@ -144,11 +148,13 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
     (data.bookedStart ?? doc.bookedStart) !== originalDoc.bookedStart ||
     (data.bookedEnd ?? doc.bookedEnd) !== originalDoc.bookedEnd
   // A missing or failed check is retried only while the rental isn't on the calendar yet.
-  const stale = !doc.calendarCheck || doc.calendarCheck.startsWith(CHECK_FAILED)
+  // Kept in the workflow field (the rentals table is at the database's column limit).
+  const stale = !wf.calendarCheck || wf.calendarCheck.startsWith(CHECK_FAILED)
   const notYetOn = ['new', 'replied', 'held'].includes(doc.status ?? 'new') && !doc.onCalendar
   if (day && (moved || (stale && notYetOn))) {
     const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0, req })
-    data.calendarCheck = await checkCalendar(settings.googleCalendarId, day, start, end)
+    const calendarCheck = await checkCalendar(settings.googleCalendarId, day, start, end)
+    data.workflow = { ...wf, calendarCheck }
   }
 
   const rates = await req.payload.findGlobal({ slug: 'rentals', depth: 0, req })
@@ -190,7 +196,10 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
       (doc.depositReceived && !was.depositReceived),
   )
   handled('lockbox', doc.lockBoxCodeSent && !was.lockBoxCodeSent)
-  handled('check', hallCheckDone(wf.hallCheck) && !hallCheckDone(readWorkflow(was.workflow).hallCheck))
+  handled(
+    'check',
+    hallCheckDone(wf.hallCheck) && !hallCheckDone(readWorkflow(was.workflow).hallCheck),
+  )
   handled(
     'after',
     (doc.keyReturned && !was.keyReturned) ||
@@ -205,7 +214,9 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
     const giveBack = ['destroyed', 'returned'].includes(doc.depositOutcome)
     const missing = [
       !hallCheckDone(wf.hallCheck) && 'the hall check (step 6)',
-      giveBack && hallCheckDone(wf.hallCheck) && !wf.hallCheck?.approved &&
+      giveBack &&
+        hallCheckDone(wf.hallCheck) &&
+        !wf.hallCheck?.approved &&
         'the hall checker’s OK to return the deposit (step 6)',
       giveBack && !doc.checklistReturned && 'the renter’s checklist',
     ].filter(Boolean)
@@ -232,8 +243,9 @@ export const RentalInquiries: CollectionConfig = {
   slug: 'rental-inquiries',
   labels: { singular: 'Rental', plural: 'Rentals' },
   admin: {
-    useAsTitle: 'name',
-    defaultColumns: ['name', 'eventType', 'bookedDate', 'status'],
+    useAsTitle: 'eventTitle',
+    defaultColumns: ['eventTitle', 'name', 'eventType', 'bookedDate', 'status'],
+    listSearchableFields: ['eventTitle', 'name', 'organization', 'email'],
     group: 'Inbox',
     description:
       'Every rental, from the request on the Rent the Hall page to the deposit. Schedulers take each one through its steps; the treasurer can record checks; any board member can add notes.',
@@ -300,15 +312,6 @@ export const RentalInquiries: CollectionConfig = {
           },
         ],
       },
-    },
-    {
-      name: 'calendarCheck',
-      label: 'Hall calendar that day',
-      type: 'textarea',
-      // Written only by the check itself (collection hooks run after field access), and shown
-      // in words in the first step.
-      access: { create: () => false, update: () => false },
-      admin: { hidden: true, readOnly: true },
     },
     {
       name: 'overview',
@@ -455,6 +458,17 @@ export const RentalInquiries: CollectionConfig = {
       'What the renter asked for',
       editableBy(isSchedulerField, [
         {
+          name: 'eventTitle',
+          label: 'Event title',
+          type: 'text',
+          required: true,
+          maxLength: EVENT_TITLE_MAX,
+          admin: {
+            description:
+              'What the renter calls it. A public event is listed on the hall calendar under this title; a private one shows there only as “Private event.”',
+          },
+        },
+        {
           type: 'row',
           fields: [
             { name: 'name', type: 'text', required: true },
@@ -472,9 +486,7 @@ export const RentalInquiries: CollectionConfig = {
         { name: 'isPublic', label: 'Open to the public', type: 'checkbox' },
         {
           type: 'row',
-          fields: [
-            { name: 'preferredDate', type: 'date', required: true, admin: dayOnly },
-          ],
+          fields: [{ name: 'preferredDate', type: 'date', required: true, admin: dayOnly }],
         },
         {
           name: 'fullDay',

@@ -39,14 +39,26 @@ describe('rentals panel', () => {
     expect(g.rows[0].detail).toBe('Sat, Feb 13')
   })
 
+  it('leads with the event’s title', () => {
+    const [g] = groupRentals(
+      [rental({ name: 'Ann', eventTitle: 'Winter Contra', eventType: 'dance' })],
+      today,
+    )
+    expect(g.rows[0].title).toBe('Winter Contra')
+    expect(g.rows[0].detail).toBe('Ann · Dance · Sat, Feb 13')
+  })
+
   it('flags a request that clashes with the hall calendar', () => {
     const clash =
       'On the hall calendar that day (checked Dec 3): Contra dance, 7 – 10 pm (overlaps).'
     const [g] = groupRentals(
       [
-        rental({ name: 'Clash', calendarCheck: clash }),
-        rental({ name: 'Free', calendarCheck: 'Nothing on the hall calendar that day.' }),
-        rental({ name: 'Held', status: 'held', calendarCheck: clash }),
+        rental({ name: 'Clash', workflow: { calendarCheck: clash } }),
+        rental({
+          name: 'Free',
+          workflow: { calendarCheck: 'Nothing on the hall calendar that day.' },
+        }),
+        rental({ name: 'Held', status: 'held', workflow: { calendarCheck: clash } }),
       ],
       today,
     )
@@ -55,7 +67,8 @@ describe('rentals panel', () => {
       undefined,
     ])
     expect(
-      groupRentals([rental({ status: 'held', calendarCheck: clash })], today)[0].rows[0].warning,
+      groupRentals([rental({ status: 'held', workflow: { calendarCheck: clash } })], today)[0]
+        .rows[0].warning,
     ).toBeUndefined()
   })
 

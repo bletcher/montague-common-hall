@@ -8,6 +8,7 @@ import { hallCheckDone, readWorkflow } from './rentalWorkflow'
 
 export type PanelRental = {
   id: number
+  eventTitle?: string | null
   name: string
   eventType: string
   status: string
@@ -23,8 +24,7 @@ export type PanelRental = {
   keyReturned?: boolean | null
   checklistReturned?: boolean | null
   depositOutcome?: string | null
-  calendarCheck?: string | null
-  /** Emails sent to the renter, and how they get in (src/lib/rentalWorkflow). */
+  /** Emails sent to the renter, how they get in and the calendar check (src/lib/rentalWorkflow). */
   workflow?: unknown
 }
 
@@ -99,16 +99,19 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
   const byDate = [...rentals].sort((a, b) => eventDay(a).localeCompare(eventDay(b)))
   const row = (r: PanelRental, when: string, extra: Partial<Row> = {}): Row => ({
     id: r.id,
-    title: `${r.name} · ${typeLabel(r.eventType)}`,
+    // The event's title, with who it's for underneath; older rentals have no title.
+    title: r.eventTitle?.trim() || `${r.name} · ${typeLabel(r.eventType)}`,
     when,
     detail: [
+      r.eventTitle?.trim() && `${r.name} · ${typeLabel(r.eventType)}`,
       formatDay(eventDay(r), today),
       r.handledByName && `handled by ${r.handledByName}`,
       lastSent(r.workflow, today),
     ]
       .filter(Boolean)
       .join(' · '),
-    ...(['new', 'replied'].includes(r.status) && r.calendarCheck?.includes('(overlaps)')
+    ...(['new', 'replied'].includes(r.status) &&
+    readWorkflow(r.workflow).calendarCheck?.includes('(overlaps)')
       ? { warning: 'Clashes with something on the hall calendar' }
       : {}),
     ...extra,

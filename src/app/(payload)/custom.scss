@@ -573,3 +573,8 @@ html[data-theme='dark'] {
 .fill-in-help-empty {
   color: var(--theme-elevation-500);
 }
+
+/* Rentals are listed by their event title: make it stand out from the columns beside it. */
+.collection-list--rental-inquiries .cell-eventTitle {
+  font-weight: 600;
+}

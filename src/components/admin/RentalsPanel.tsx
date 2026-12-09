@@ -63,6 +63,11 @@ function RentalRow({ r }: { r: Row }) {
 /** A colour per group, so each list is easy to find: red needs a reply, amber is waiting on
  * paperwork, green is coming up, grey is waiting on the renter or wrapping up. */
 const accents: Record<string, { tint: string; bar: string; text: string }> = {
+  offCalendar: {
+    tint: 'var(--theme-error-100)',
+    bar: 'var(--theme-error-500)',
+    text: 'var(--theme-error-800)',
+  },
   reply: {
     tint: 'var(--theme-error-100)',
     bar: 'var(--theme-error-500)',
@@ -112,7 +117,13 @@ export async function RentalsPanel({ payload, user }: ServerProps) {
 
   const { docs } = await payload.find({
     collection: 'rental-inquiries',
-    where: { status: { not_in: ['closed', 'declined'] } },
+    where: {
+      or: [
+        { status: { not_in: ['closed', 'declined'] } },
+        // Withdrawn or declined, but still to be taken off the Google Calendar.
+        { and: [{ status: { equals: 'declined' } }, { onCalendar: { equals: true } }] },
+      ],
+    },
     depth: 0,
     limit: 500,
     pagination: false,

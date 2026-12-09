@@ -1063,8 +1063,8 @@ a:hover {
   padding: 18px 20px;
   margin-top: 20px;
 }
-.turnstile {
-  min-height: 65px;
+.turnstile:empty {
+  display: none;
 }
 
 .contact-card {

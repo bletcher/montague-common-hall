@@ -105,8 +105,6 @@ await payload.updateGlobal({
     ],
     extras: [
       { item: 'PA system (for music performances)', price: '$20 per event' },
-      { item: 'Cloakroom only', price: '$20 for the first hour, $10 each additional hour' },
-      { item: 'Cloakroom heating surcharge (Oct 2 – Apr 30)', price: '$10 per event' },
       { item: 'Security and cleaning deposit (separate check)', price: '$100' },
     ],
     rateNotes: [

@@ -3,6 +3,8 @@
  * Pure (no database), so it can be tested; RentalsPanel does the fetching.
  */
 import { eventTypes } from './options'
+import { replyLabels } from './rentalReplies'
+import { readWorkflow } from './rentalWorkflow'
 
 export type PanelRental = {
   id: number
@@ -22,6 +24,8 @@ export type PanelRental = {
   checklistReturned?: boolean | null
   depositOutcome?: string | null
   calendarCheck?: string | null
+  /** Emails sent to the renter, and how they get in (src/lib/rentalWorkflow). */
+  workflow?: unknown
 }
 
 export type Tick = { label: string; done: boolean }
@@ -77,6 +81,16 @@ const age = (createdAt: string, today: string) => {
 
 const typeLabel = (value: string) => eventTypes.find((t) => t.value === value)?.label ?? value
 
+/** The last email noted as sent to the renter: "Date available sent Dec 8". */
+export function lastSent(workflow: unknown, today: string): string | null {
+  const sent = Object.entries(readWorkflow(workflow).sent).sort(([, a], [, b]) =>
+    (b?.at ?? '').localeCompare(a?.at ?? ''),
+  )[0]
+  if (!sent?.[1]) return null
+  const [key, rec] = sent
+  return `${replyLabels[key as keyof typeof replyLabels]} sent ${formatDay(hallDate(rec.at), today)}`
+}
+
 export const COMING_UP_DAYS = 30
 /** A new request unanswered for longer than this is flagged. */
 export const REPLY_WITHIN_DAYS = 2
@@ -87,7 +101,11 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
     id: r.id,
     title: `${r.name} · ${typeLabel(r.eventType)}`,
     when,
-    detail: [formatDay(eventDay(r), today), r.handledByName && `handled by ${r.handledByName}`]
+    detail: [
+      formatDay(eventDay(r), today),
+      r.handledByName && `handled by ${r.handledByName}`,
+      lastSent(r.workflow, today),
+    ]
       .filter(Boolean)
       .join(' · '),
     ...(['new', 'replied'].includes(r.status) && r.calendarCheck?.includes('(overlaps)')
@@ -98,6 +116,14 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
   const future = (r: PanelRental) => dayNumber(eventDay(r)) >= dayNumber(today)
 
   const groups: Group[] = [
+    {
+      key: 'offCalendar',
+      heading: 'Take off the calendar',
+      hint: 'Withdrawn or declined, but still on the Google Calendar. Delete the entry there.',
+      rows: byDate
+        .filter((r) => r.status === 'declined' && r.onCalendar)
+        .map((r) => row(r, relative(eventDay(r), today), { late: true })),
+    },
     {
       key: 'reply',
       heading: 'Needs a reply',
@@ -139,7 +165,7 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
     {
       key: 'coming',
       heading: `Coming up (next ${COMING_UP_DAYS} days)`,
-      hint: 'Confirmed. Send the lock box combination the week before.',
+      hint: 'Confirmed. Send the Before your event email the week before.',
       rows: byDate
         .filter(
           (r) =>
@@ -151,7 +177,7 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
           row(r, relative(eventDay(r), today), {
             ticks: [
               { label: 'On the calendar', done: Boolean(r.onCalendar) },
-              { label: 'Code sent', done: Boolean(r.lockBoxCodeSent) },
+              { label: 'Email sent', done: Boolean(r.lockBoxCodeSent) },
             ],
           }),
         ),

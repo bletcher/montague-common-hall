@@ -31,6 +31,7 @@ import * as migration_20261207_194347_check_destroyed_option from './20261207_19
 import * as migration_20261207_201619_merge_check_destroyed from './20261207_201619_merge_check_destroyed';
 import * as migration_20261208_224543_rental_rules from './20261208_224543_rental_rules';
 import * as migration_20261208_232631_folders_and_authors from './20261208_232631_folders_and_authors';
+import * as migration_20261209_005734_step5_access_and_sent from './20261209_005734_step5_access_and_sent';
 
 export const migrations = [
   {
@@ -196,6 +197,11 @@ export const migrations = [
   {
     up: migration_20261208_232631_folders_and_authors.up,
     down: migration_20261208_232631_folders_and_authors.down,
-    name: '20261208_232631_folders_and_authors'
+    name: '20261208_232631_folders_and_authors',
   },
+  {
+    up: migration_20261209_005734_step5_access_and_sent.up,
+    down: migration_20261209_005734_step5_access_and_sent.down,
+    name: '20261209_005734_step5_access_and_sent',
+  }
 ];

@@ -14,7 +14,7 @@ export const STEPS: { key: StepKey; title: string }[] = [
   { key: 'yes', title: 'Hold the date when they say yes' },
   { key: 'calendar', title: 'Put the hold on the calendar' },
   { key: 'paperwork', title: 'Collect the agreement and checks' },
-  { key: 'lockbox', title: 'Send the lock box combination' },
+  { key: 'lockbox', title: 'Lock box combination or key' },
   { key: 'after', title: 'After the event' },
 ]
 

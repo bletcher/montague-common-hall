@@ -6,6 +6,7 @@ import {
   rentalReply,
   type ReplyContext,
 } from '@/lib/rentalReplies'
+import { readWorkflow, sentLine } from '@/lib/rentalWorkflow'
 
 const base: ReplyContext = {
   name: 'Jane Smith',
@@ -121,5 +122,43 @@ describe('rental replies', () => {
   it('builds a mailto link', () => {
     const link = mailtoLink('renter@example.test', { subject: 'Hi & bye', body: 'Line 1\nLine 2' })
     expect(link).toBe('mailto:renter@example.test?subject=Hi%20%26%20bye&body=Line%201%0ALine%202')
+  })
+})
+
+describe('lock box or key', () => {
+  it('asks to arrange the key handover and says where it goes back', () => {
+    const { body } = rentalReply('before', { ...base, access: 'key', lockBoxCode: '1234' })
+    expect(body).toContain('a board member will hand you the key in person')
+    expect(body).toContain(
+      'Return the key to the dropbox on the inside of the fence at 17 Main Street, Montague.',
+    )
+    expect(body).not.toContain('1234')
+    expect(rentalReply('before', { ...base, lockBoxCode: '1234' }).body).toContain(
+      'The combination is 1234',
+    )
+    expect(rentalReply('thanks', { ...base, access: 'key' }).body).toContain(
+      'return the key to the dropbox on the inside of the fence',
+    )
+  })
+
+  it('asks for the insurance rider when alcohol will be served', () => {
+    const { body } = rentalReply('paperwork', { ...base, alcohol: true })
+    expect(body).toContain('insurance rider')
+    expect(
+      rentalReply('paperwork', { ...base, alcohol: true, insuranceRiderReceived: true }).body,
+    ).not.toContain('insurance rider')
+  })
+})
+
+describe('emails noted as sent', () => {
+  it('reads what was sent and ignores anything else', () => {
+    const wf = readWorkflow({
+      access: 'key',
+      sent: { available: { at: '2026-12-08T15:00:00Z', by: 3, name: 'Ann' }, bogus: { at: 'x' } },
+    })
+    expect(wf.access).toBe('key')
+    expect(Object.keys(wf.sent)).toEqual(['available'])
+    expect(sentLine(wf.sent.available)).toBe('Sent Dec 8 by Ann')
+    expect(readWorkflow(null)).toEqual({ access: 'lockbox', sent: {} })
   })
 })

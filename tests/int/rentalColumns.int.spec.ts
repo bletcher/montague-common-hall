@@ -35,7 +35,9 @@ describe('collection tables stay under D1’s query limit', () => {
   }
 
   it('counts the rentals table as it is', () => {
-    // 46 fields of its own, plus id and the two timestamps. Update this when fields change.
-    expect(mainColumns(RentalInquiries)).toBe(49)
+    // 47 fields of its own, plus id and the two timestamps: AT THE LIMIT. New rental data has to
+    // go in a JSON field (like stepHandlers or workflow) or a collection of its own. Update this
+    // when fields change.
+    expect(mainColumns(RentalInquiries)).toBe(50)
   })
 })

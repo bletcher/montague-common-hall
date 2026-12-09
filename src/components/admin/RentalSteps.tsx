@@ -24,6 +24,7 @@ import {
   type StepKey,
 } from '@/lib/rentalSteps'
 import { FULL_DAY_HOURS } from '@/lib/rentalTimes'
+import { readWorkflow, sentLine, type Access } from '@/lib/rentalWorkflow'
 import type { User } from '@/payload-types'
 
 import { CalendarButton } from './AddToCalendar'
@@ -56,6 +57,7 @@ function useRental() {
       spaces: (get('spaces') as string[] | null) ?? [],
       needsPA: Boolean(get('needsPA')),
       alcohol: Boolean(get('alcohol')),
+      insuranceRiderReceived: Boolean(get('insuranceRiderReceived')),
       message: String(get('message') ?? '').trim(),
       rent: get('rentDue') as number | null,
       deposit: get('depositDue') as number | null,
@@ -239,6 +241,9 @@ function CalendarDay({ text }: { text: string }) {
 function StepGuide({ step, r }: { step: Step; r: Rental }) {
   const canSchedule = useCanSchedule()
   const status = useField<string>({ path: 'status' })
+  const workflowField = useField<unknown>({ path: 'workflow' })
+  const wf = readWorkflow(workflowField.value)
+  const setAccess = (access: Access) => workflowField.setValue({ ...wf, access })
   const modified = useFormModified()
   const [note, setNote] = useState('')
 
@@ -271,6 +276,11 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
     case 'yes':
       return (
         <>
+          <p className={`rs-sent-line${wf.sent.available ? '' : ' rs-sent-line--none'}`}>
+            {wf.sent.available
+              ? `Date available email: ${sentLine(wf.sent.available)}. No need to send it again.`
+              : 'No Date available email has been noted as sent yet. Send it from step 1.'}
+          </p>
           <p className="rs-text">
             Wait for the renter to answer. When they say yes, hold the date. If they’ve changed the
             date or times, change them in <DetailsLink>Details</DetailsLink> first.
@@ -326,6 +336,13 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
             The renter mails the signed agreement and two checks: the rent and the deposit. Fill in
             the date each one arrives. When all three are in, the rental is confirmed by itself.
           </p>
+          {r.alcohol && (
+            <p className={r.insuranceRiderReceived ? 'rs-text' : 'rs-sent-line rs-sent-line--none'}>
+              {r.insuranceRiderReceived
+                ? 'Alcohol insurance rider received.'
+                : 'They’re serving alcohol: also wait for a copy of their insurance rider, and tick Alcohol insurance rider received below when it comes.'}
+            </p>
+          )}
           {canSchedule && ['held', 'replied'].includes(r.status) && (
             <ReplyButtons
               keys={['paperwork']}
@@ -337,9 +354,33 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
     case 'lockbox':
       return (
         <>
+          <fieldset className="rs-access">
+            <legend>How will they get in?</legend>
+            <label>
+              <input
+                type="radio"
+                name="rs-access"
+                checked={wf.access === 'lockbox'}
+                disabled={!canSchedule}
+                onChange={() => setAccess('lockbox')}
+              />{' '}
+              Lock box combination, by email
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="rs-access"
+                checked={wf.access === 'key'}
+                disabled={!canSchedule}
+                onChange={() => setAccess('key')}
+              />{' '}
+              A board member hands them the key
+            </label>
+          </fieldset>
           <p className="rs-text">
-            About a week before the event, send the Before your event email. It has the lock box
-            combination, the heating or cooling instructions and the renter checklist.
+            {wf.access === 'key'
+              ? `About a week before the event, send the Before your event email. It asks them to reply to arrange the key handover, says where the key goes back (the dropbox inside the fence at 17 Main Street), and has the heating or cooling instructions and the renter checklist.`
+              : 'About a week before the event, send the Before your event email. It has the lock box combination, the heating or cooling instructions and the renter checklist.'}
           </p>
           {r.onCalendar && ['confirmed', 'after'].includes(r.status) && (
             <p className="rs-text">
@@ -538,7 +579,8 @@ export function RentalOverview() {
       )}
       {progress.finished === 'declined' && (
         <div className="rs-banner">
-          <strong>Declined or withdrawn.</strong> Nothing more to do.{' '}
+          <strong>Declined or withdrawn.</strong>{' '}
+          {r.onCalendar ? 'Take it off the calendar (below).' : 'Nothing more to do.'}{' '}
           {canSchedule && (
             <button type="button" className="rs-link" onClick={() => setStatus('new')}>
               Take it up again
@@ -546,6 +588,7 @@ export function RentalOverview() {
           )}
         </div>
       )}
+      {progress.finished === 'declined' && r.onCalendar && <OffTheCalendar day={r.day} />}
       <dl className="rs-glance">
         <div>
           <dt>When</dt>
@@ -587,6 +630,59 @@ export function RentalOverview() {
         )}
       </p>
       {changed && <SaveNow />}
+    </div>
+  )
+}
+
+/**
+ * A declined or withdrawn rental that was put on the Google Calendar: the website can't delete
+ * calendar entries, so this says where to delete it and records that it's gone.
+ */
+function OffTheCalendar({ day }: { day: string }) {
+  const canSchedule = useCanSchedule()
+  const onCalendar = useField<boolean>({ path: 'onCalendar' })
+  const [account, setAccount] = useState<string | null>(null)
+  useEffect(() => {
+    let active = true
+    fetch('/api/globals/site-settings?depth=0', { credentials: 'include' })
+      .then((res) => res.json() as Promise<{ googleCalendarId?: string | null }>)
+      .then((s) => active && setAccount(s.googleCalendarId ?? null))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+  const [y, m, d] = day.split('-').map(Number)
+  const dayView = `https://calendar.google.com/calendar/r/day/${y}/${m}/${d}`
+  const href = account?.includes('@')
+    ? `https://accounts.google.com/AccountChooser?Email=${encodeURIComponent(account)}&continue=${encodeURIComponent(`${dayView}?authuser=${encodeURIComponent(account)}`)}`
+    : dayView
+  return (
+    <div className="rs-banner rs-banner--warn">
+      <p>
+        <strong>It’s still on the Google Calendar,</strong> so the website’s calendar still shows
+        it. Open that day in the hall’s calendar, click the entry and delete it.
+      </p>
+      {canSchedule && (
+        <div className="rs-buttons">
+          <a
+            className="btn btn--style-primary btn--size-small"
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Open the calendar on {formatDay(day)}
+          </a>
+          <button
+            type="button"
+            className="btn btn--style-secondary btn--size-small"
+            onClick={() => onCalendar.setValue(false)}
+          >
+            It’s off the calendar
+          </button>
+        </div>
+      )}
+      <p className="rs-muted">Then click Save.</p>
     </div>
   )
 }

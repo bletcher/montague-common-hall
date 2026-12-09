@@ -95,6 +95,10 @@ export default buildConfig({
       ],
     },
   },
+  // The page behind both emailed links: choosing a first password, and a forgotten one.
+  i18n: {
+    translations: { en: { authentication: { resetPassword: 'Choose your password' } } },
+  },
   collections: [
     Pages,
     News,

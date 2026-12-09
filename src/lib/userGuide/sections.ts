@@ -29,10 +29,12 @@ export const GUIDE_SECTIONS: GuideSection[] = [
 ### Signing in
 
 - Click **Board login** at the bottom of any page on the website, or go to the website address followed by **/admin**.
-- Sign in with your email address and the password an admin gave you.
+- **New here?** When an admin adds you, you get an email from website@mail.montaguecommonhall.org with a link to choose your own password. It works for 7 days. If it has stopped working, use **Forgot password?** (below) to get a new one.
+- Sign in with your email address and the password you chose.
 - To change your password, name or email, open your account: the round icon at the top right of every admin page. Then click **Save**.
-- Forgot your password? Click **Forgot password?** on the sign-in page and enter your email. You'll get an email from website@mail.montaguecommonhall.org with a link to choose a new password. The link works for an hour. No email after a few minutes? Check your spam folder, or ask an admin to set a new password for you.
-- To sign out, or to sign in as someone else, click **Log out** on your account page.
+- Forgot your password? Click **Forgot password?** on the sign-in page and enter your email. You'll get an email from website@mail.montaguecommonhall.org with a link to choose a new password. The link works for an hour. No email after a few minutes? Check your spam folder, or ask an admin to email you a new link.
+- To sign out, or to sign in as someone else, click **Log out** on your account page. That page also says who you're signed in as.
+- On a computer other people use, log out when you finish, and don't let the browser save your password.
 
 ### Finding your way around
 
@@ -465,9 +467,11 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
     audience: ['admin'],
     markdown: `Board members are under **Admin → Board members**.
 
-- **To add someone**: click **Create new**, enter their name, email and a password, tick their roles, and click **Save**. Tell them their password; they can change it from their account.
+- **To add someone**: click **Create New**, enter their name and email, tick their roles, and click **Add and email them a link**. They get an email with a link to choose their own password, which works for 7 days. You never need to know it.
+- **If the email didn't arrive, or the link has run out**: ask them to check their spam folder and that their email address is right. Then open the member and click **Email them a link to choose a password**. Only the newest link works.
 - **To change roles**: open the member, tick or untick the boxes, and click **Save**. Members can change their own name, email and password, but not their own roles.
-- **To reset a forgotten password**: the member can click **Forgot password?** on the sign-in page to get an email with a link. Or open the member, use **Change password**, and tell them the new one.
+- **To reset a forgotten password**: the member can click **Forgot password?** on the sign-in page to get an email with a link. Or open the member and click **Email them a link to choose a password**.
+- **Change Password** on someone else's page is a last resort, for when email isn't reaching them. If your browser offers to save that password, say no: otherwise it may sign you in as them next time.
 - **To remove someone**: open them and delete them.
 - At least one member must stay an admin. The site won't let you remove or untick the last one.
 

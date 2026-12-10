@@ -6,8 +6,10 @@ import {
 import type { ComponentProps } from 'react'
 
 import { slugify } from '@/fields/slug'
+import { siteHref } from '@/lib/siteLinks'
 import type { Media } from '@/payload-types'
 import { isMapUrl, MapLink } from './MapLink'
+import { MediaImage } from './Media'
 import { PdfEmbed } from './PdfEmbed'
 
 type TextNode = { text?: string; children?: TextNode[] }
@@ -45,7 +47,12 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     if (isMapUrl(args.node.fields.url)) {
       return <MapLink href={args.node.fields.url!}>{args.nodesToJSX({ nodes: args.node.children })}</MapLink>
     }
-    return typeof links.link === 'function' ? links.link(args) : null
+    // A link pasted from the test address stays on this site.
+    const fields = { ...args.node.fields }
+    if (fields.url) fields.url = siteHref(fields.url)
+    return typeof links.link === 'function'
+      ? links.link({ ...args, node: { ...args.node, fields } })
+      : null
   },
   // PDFs added to page text show on the page, not as a bare filename link.
   upload: (args) => {
@@ -53,6 +60,7 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
     if (typeof doc === 'object' && doc.mimeType === 'application/pdf' && doc.url) {
       return <PdfEmbed url={doc.url} title={doc.alt || doc.filename || 'PDF'} />
     }
+    if (typeof doc === 'object' && doc.mimeType?.startsWith('image/')) return <MediaImage media={doc} />
     const fallback = defaultConverters.upload
     return typeof fallback === 'function' ? fallback(args) : null
   },

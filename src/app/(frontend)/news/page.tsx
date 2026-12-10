@@ -31,7 +31,7 @@ export default async function NewsPage() {
         <ul className="news-list">
           {docs.map((n) => (
             <li key={n.id}>
-              {n.image && <MediaImage media={n.image} className="news-thumb" />}
+              {n.image && <MediaImage media={n.image} className="news-thumb" sizes="210px" />}
               <div>
                 <p className="card-meta">{new Date(n.publishedDate).toLocaleDateString('en-US', { dateStyle: 'long' })}</p>
                 <h2>

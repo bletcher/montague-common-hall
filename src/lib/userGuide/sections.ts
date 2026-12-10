@@ -400,7 +400,7 @@ The "Coming up at the hall" list comes from the hall calendar, and the latest ne
     markdown: `**Content → Photos & files** holds every photo and PDF used on the site.
 
 - Upload images or PDFs. Each needs a **Description**: say what the photo shows for visitors who use screen readers (e.g. "The hall seen from the common in spring"). For a PDF, use the document's title.
-- The site can't crop photos, so crop them before uploading and keep them a sensible size (a few megabytes at most).
+- The site can't crop photos, so crop them before uploading. Large photos are fine, up to 20 MB: visitors are sent a smaller copy that suits their screen, and your original is kept as it is.
 - To use a photo, choose it in a page, a news post or the home page. You can also upload one from there directly.
 
 ### Folders

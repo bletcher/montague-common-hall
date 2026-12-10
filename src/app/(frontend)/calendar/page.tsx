@@ -16,13 +16,17 @@ import { getPage, pageMetadata } from '@/lib/pages'
 import { getSettings } from '@/lib/payload'
 import { descriptionText, withLinks } from '@/lib/rentalListing'
 
-export const generateMetadata = (): Promise<Metadata> =>
-  pageMetadata('calendar', {
+type Props = { searchParams: Promise<{ month?: string }> }
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const metadata = await pageMetadata('calendar', {
     title: 'Calendar',
     description: 'Dances, concerts, classes, and community events at the Montague Common Hall.',
   })
-
-type Props = { searchParams: Promise<{ month?: string }> }
+  // Search results show the calendar itself, not a page for every month.
+  if ((await searchParams).month === undefined) return metadata
+  return { ...metadata, robots: { index: false } }
+}
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
@@ -32,12 +36,21 @@ function thisMonth() {
   return { y, m }
 }
 
+/** How far the calendar goes. Without an end, search engines follow Previous and Next forever. */
+const YEARS_BACK = 5
+const YEARS_AHEAD = 2
+function inRange(y: number, m: number) {
+  const now = thisMonth()
+  const months = (y - now.y) * 12 + (m - now.m)
+  return months >= -12 * YEARS_BACK && months <= 12 * YEARS_AHEAD
+}
+
 function parseMonth(value?: string) {
   const match = value?.match(/^(\d{4})-(\d{2})$/)
   if (!match) return thisMonth()
   const y = Number(match[1])
   const m = Number(match[2])
-  return m >= 1 && m <= 12 && y > 2000 && y < 2100 ? { y, m } : thisMonth()
+  return m >= 1 && m <= 12 && inRange(y, m) ? { y, m } : thisMonth()
 }
 
 /**
@@ -111,13 +124,21 @@ export default async function CalendarPage({ searchParams }: Props) {
         )}
 
         <nav className="cal-nav" aria-label="Month">
-          <Link href={`/calendar?month=${monthParam(y, m - 1)}`} rel="prev">
-            ← Previous
-          </Link>
+          {inRange(y, m - 1) ? (
+            <Link href={`/calendar?month=${monthParam(y, m - 1)}`} rel="prev nofollow">
+              ← Previous
+            </Link>
+          ) : (
+            <span />
+          )}
           <h2>{monthLabel}</h2>
-          <Link href={`/calendar?month=${monthParam(y, m + 1)}`} rel="next">
-            Next →
-          </Link>
+          {inRange(y, m + 1) ? (
+            <Link href={`/calendar?month=${monthParam(y, m + 1)}`} rel="next nofollow">
+              Next →
+            </Link>
+          ) : (
+            <span />
+          )}
         </nav>
 
         <table className="cal-grid">

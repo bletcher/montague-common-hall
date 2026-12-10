@@ -13,6 +13,8 @@ const oldPages: Record<string, string> = {
   '54': '/get-involved',
   '55': '/calendar',
   '60': '/donate',
+  // Printed as a QR code on the rental agreement and the ramp poster, so it must keep working.
+  '62': '/donate',
 }
 
 // Old news posts (/n/<id>/<title>), loaded into News by src/seed/old-news.ts.
@@ -54,10 +56,29 @@ async function redirects() {
   ]
 }
 
+/** Standard protections for every page. */
+async function headers() {
+  return [
+    {
+      source: '/:path*',
+      headers: [
+        // Always use HTTPS. 30 days for now; raise to a year once the domain has settled in.
+        { key: 'Strict-Transport-Security', value: 'max-age=2592000' },
+        // Other sites can't show ours in a frame (our own pages do, for PDFs).
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ],
+    },
+  ]
+}
+
 const nextConfig: NextConfig = {
   redirects,
+  headers,
+  poweredByHeader: false,
   images: {
-    // Next's image optimizer isn't available on Cloudflare Workers; photos are served as uploaded.
+    // Next's own image optimizer stays off; src/app/photos makes the smaller photos.
     unoptimized: true,
     localPatterns: [
       {

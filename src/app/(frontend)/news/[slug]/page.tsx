@@ -21,7 +21,12 @@ async function getPost(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).slug)
-  return post ? { title: post.title, description: post.excerpt ?? undefined } : {}
+  if (!post) return {}
+  return {
+    title: post.title,
+    description: post.excerpt ?? undefined,
+    alternates: { canonical: `/news/${post.slug}` },
+  }
 }
 
 export default async function NewsPost({ params }: Props) {

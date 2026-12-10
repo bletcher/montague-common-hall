@@ -27,15 +27,17 @@ const colours: Record<string, string> = {
   editor: 'success',
   scheduler: 'warning',
   treasurer: 'warning',
+  checker: 'success',
   admin: 'error',
 }
 
-/** The roles a board member has, for "For me". Admins see everything. */
+/** Who a board member is, for "For me". Anyone can be a hall checker. Admins see everything. */
 const myAudiences = (user?: User | null): Audience[] | null => {
   if (!user) return null
   if (user.roleAdmin) return null
   return [
     'everyone',
+    'checker',
     ...(user.roleEditor ? (['editor'] as const) : []),
     ...(user.roleScheduler ? (['scheduler'] as const) : []),
     ...(user.roleTreasurer ? (['treasurer'] as const) : []),
@@ -70,11 +72,27 @@ const css = `
 .ug-body li > ul, .ug-body li > ol { margin: 0.3em 0 0.4em; padding-left: 1.8em; }
 .ug-body ul ul { list-style: circle; }
 .ug-body a { text-decoration: underline; }
+.ug-body blockquote { margin: 0 0 1em; padding: 10px 14px; border-left: 3px solid var(--theme-success-400); background: var(--theme-success-50); color: var(--theme-text); }
+.ug-body a { overflow-wrap: anywhere; }
 .ug-empty { color: var(--theme-elevation-500); }
 `
 
-/** The guide, laid out for reading, on its Read tab. Shows unsaved edits too. */
+/** Sections for the maintainer alone are on the Website maintainer tab, not the Read tab. */
+const maintainerOnly = (s: Section) =>
+  s.audience.length > 0 && s.audience.every((a) => a === 'maintainer')
+
+/** The guide, laid out for reading, on its Read tab. */
 export function UserGuideReader() {
+  return <Reader />
+}
+
+/** How to look after the website with VS Code and Claude, on the Website maintainer tab. */
+export function MaintainerGuideReader() {
+  return <Reader maintainer />
+}
+
+/** Shows unsaved edits too. */
+function Reader({ maintainer = false }: { maintainer?: boolean }) {
   const { user } = useAuth<User>()
   const sections = useFormFields(([fields]) => {
     const rows = (fields.sections?.rows ?? []) as { id: string }[]
@@ -99,12 +117,13 @@ export function UserGuideReader() {
   const shown = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean)
     return sections.filter((s) => {
+      if (maintainer ? !s.audience.includes('maintainer') : maintainerOnly(s)) return false
       const audience: Audience[] = s.audience.length ? s.audience : ['everyone']
       if (filter === 'mine' && mine && !audience.some((a) => mine.includes(a))) return false
       if (filter !== 'all' && filter !== 'mine' && !audience.includes(filter)) return false
       return words.every((w) => s.text.includes(w))
     })
-  }, [sections, filter, query, mine])
+  }, [sections, filter, query, mine, maintainer])
 
   const anchor = (s: Section) => `guide-${s.key}`
 
@@ -119,37 +138,45 @@ export function UserGuideReader() {
           placeholder="Search the guide"
           aria-label="Search the guide"
         />
-        <span role="group" aria-label="Show" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="ug-chip"
-            aria-pressed={filter === 'all'}
-            onClick={() => setFilter('all')}
+        {!maintainer && (
+          <span
+            role="group"
+            aria-label="Show"
+            style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
           >
-            Everything
-          </button>
-          {mine && (
             <button
               type="button"
               className="ug-chip"
-              aria-pressed={filter === 'mine'}
-              onClick={() => setFilter('mine')}
+              aria-pressed={filter === 'all'}
+              onClick={() => setFilter('all')}
             >
-              For me
+              Everything
             </button>
-          )}
-          {AUDIENCES.filter((a) => a.value !== 'everyone').map((a) => (
-            <button
-              key={a.value}
-              type="button"
-              className="ug-chip"
-              aria-pressed={filter === a.value}
-              onClick={() => setFilter(a.value)}
-            >
-              {a.label}
-            </button>
-          ))}
-        </span>
+            {mine && (
+              <button
+                type="button"
+                className="ug-chip"
+                aria-pressed={filter === 'mine'}
+                onClick={() => setFilter('mine')}
+              >
+                For me
+              </button>
+            )}
+            {AUDIENCES.filter((a) => a.value !== 'everyone' && a.value !== 'maintainer').map(
+              (a) => (
+                <button
+                  key={a.value}
+                  type="button"
+                  className="ug-chip"
+                  aria-pressed={filter === a.value}
+                  onClick={() => setFilter(a.value)}
+                >
+                  {a.label}
+                </button>
+              ),
+            )}
+          </span>
+        )}
       </div>
 
       {sections.length === 0 ? (
@@ -157,7 +184,9 @@ export function UserGuideReader() {
           The guide is empty. Editors and admins can add sections on the Change the guide tab.
         </p>
       ) : shown.length === 0 ? (
-        <p className="ug-empty">Nothing in the guide matches. Try fewer words, or Everything.</p>
+        <p className="ug-empty">
+          Nothing here matches. Try fewer words{maintainer ? '' : ', or Everything'}.
+        </p>
       ) : (
         <div className="ug-layout">
           <nav className="ug-toc" aria-label="Contents">
@@ -181,20 +210,22 @@ export function UserGuideReader() {
             {shown.map((s) => (
               <section key={s.id} id={anchor(s)} className="ug-section">
                 <h2>{s.title || 'Untitled section'}</h2>
-                <div className="ug-badges">
-                  {(s.audience.length ? s.audience : ['everyone']).map((a) => (
-                    <span
-                      key={a}
-                      className="ug-badge"
-                      style={{
-                        background: `var(--theme-${colours[a] ?? 'elevation'}-100)`,
-                        color: `var(--theme-${colours[a] ?? 'elevation'}-800)`,
-                      }}
-                    >
-                      {a === 'everyone' ? 'For everyone' : labelOf(a)}
-                    </span>
-                  ))}
-                </div>
+                {!maintainer && (
+                  <div className="ug-badges">
+                    {(s.audience.length ? s.audience : ['everyone']).map((a) => (
+                      <span
+                        key={a}
+                        className="ug-badge"
+                        style={{
+                          background: `var(--theme-${colours[a] ?? 'elevation'}-100)`,
+                          color: `var(--theme-${colours[a] ?? 'elevation'}-800)`,
+                        }}
+                      >
+                        {a === 'everyone' ? 'For everyone' : labelOf(a)}
+                      </span>
+                    ))}
+                  </div>
+                )}
                 <div className="ug-body">{s.body?.root && <RichText data={s.body} />}</div>
               </section>
             ))}

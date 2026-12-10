@@ -1,7 +1,8 @@
 # Runbook — montaguecommonhall.org
 
-For the people who maintain the site's code. Board members who only edit content need the
-**board guide** (to come), not this file.
+For the people who maintain the site's code. Board members who only edit content need the **User's
+guide** in the admin, not this file. **New to this job?** Start with the **Website maintainer** tab of
+that guide, which covers the accounts, setting up a computer, and working with Claude.
 
 ## How the pieces fit
 
@@ -86,7 +87,9 @@ members see or do, update the guide in the same PR.**
    `src/lib/userGuide/update.ts`. A section with an existing key is replaced; a new key is
    inserted after the section named in `after`, or at the end. The board's own sections and
    order are left alone.
-3. Because replacing a section overwrites any rewording the board made to it, check its live
+3. Sections for `maintainer` alone (`src/lib/userGuide/maintainer.ts`) show on the Website maintainer
+   tab. Never reload `maintainer-holders`: the board fills it in with who holds each account.
+4. Because replacing a section overwrites any rewording the board made to it, check its live
    text in the admin first and fold their changes in.
 
 Also update `sections.ts` with the same text, so that a fresh database starts with the current
@@ -135,11 +138,14 @@ address, two-factor on, at least two board members as members of the account).
    npx wrangler secret put PAYLOAD_SECRET           # same value as the GitHub secret
    npx wrangler secret put TURNSTILE_SECRET_KEY
    npx wrangler secret put GOOGLE_CALENDAR_API_KEY
+   npx wrangler secret put GIVEBUTTER_API_KEY       # adds mailing list signups to Givebutter
    ```
    Secrets can be set only after the first deploy has created the Worker; set them, then re-run
    the Deploy workflow.
 4. **API token for GitHub**: My Profile → API Tokens → Create Token → "Edit Cloudflare Workers"
    template, then add **D1: Edit** and **Workers R2 Storage: Edit**. Scope it to the hall's account.
+   The token belongs to whoever made it: if they're removed from the Cloudflare account, deploys and
+   backups stop. Make a new one first.
 
 ## GitHub settings
 
@@ -214,7 +220,8 @@ Cloudflare Images makes each once (free up to 5,000 a month) and it's kept in th
 
 - **Nightly**: the Backup workflow exports the database to
   `montague-common-hall-backups/db/db-YYYY-MM-DD.sql.gz`. Backups are deliberately not workflow
-  artifacts: the repo is public and the database contains personal information.
+  artifacts: the repo is public and the database contains personal information. **GitHub turns the
+  schedule off after 60 days without activity in the repo**: Actions → Nightly backup → Enable workflow.
 - **Point in time**: D1 Time Travel can put the live database back to any minute in the last 30 days.
   Use this first; it's quick, and prints a bookmark for undoing it. Everything saved since that minute
   is lost: `npx wrangler d1 time-travel restore montague-common-hall --timestamp=<ISO time>`.

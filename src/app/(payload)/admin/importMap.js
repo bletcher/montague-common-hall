@@ -34,6 +34,7 @@ import { BoardMemberView as BoardMemberView_c60b4b793d0486cc9b93c1619a176e2f } f
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { FillInHelp as FillInHelp_0295213dd85651792b65a025eb7a6958 } from '../../../components/admin/FillInHelp'
 import { UserGuideReader as UserGuideReader_77d7e2e081c885e77d67fe12b549fc42 } from '../../../components/admin/UserGuide'
+import { MaintainerGuideReader as MaintainerGuideReader_77d7e2e081c885e77d67fe12b549fc42 } from '../../../components/admin/UserGuide'
 import { GuideRowLabel as GuideRowLabel_77d7e2e081c885e77d67fe12b549fc42 } from '../../../components/admin/UserGuide'
 import { GuideLink as GuideLink_4fb90ed0d5c4361867afc6db806c9cc4 } from '../../../components/admin/GuideLink'
 import { RentalsPanel as RentalsPanel_cdbeba1277d00c16f23043d9817249b9 } from '../../../components/admin/RentalsPanel'
@@ -79,6 +80,7 @@ export const importMap = {
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "/components/admin/FillInHelp#FillInHelp": FillInHelp_0295213dd85651792b65a025eb7a6958,
   "/components/admin/UserGuide#UserGuideReader": UserGuideReader_77d7e2e081c885e77d67fe12b549fc42,
+  "/components/admin/UserGuide#MaintainerGuideReader": MaintainerGuideReader_77d7e2e081c885e77d67fe12b549fc42,
   "/components/admin/UserGuide#GuideRowLabel": GuideRowLabel_77d7e2e081c885e77d67fe12b549fc42,
   "/components/admin/GuideLink#GuideLink": GuideLink_4fb90ed0d5c4361867afc6db806c9cc4,
   "/components/admin/RentalsPanel#RentalsPanel": RentalsPanel_cdbeba1277d00c16f23043d9817249b9,

@@ -157,6 +157,8 @@ export default buildConfig({
   // Payload's own emails, such as "Forgot password?", go out like the rest of the site's.
   email: payloadEmailAdapter,
   secret: process.env.PAYLOAD_SECRET || '',
+  // The most Cloudflare Workers allow. With the default, no one could sign in. See RUNBOOK.md.
+  auth: { passwordHashIterations: 100000 },
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

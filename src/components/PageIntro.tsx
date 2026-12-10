@@ -37,7 +37,7 @@ export function PageIntro({ page, fallbackTitle, fallbackImage, bare, hideTitle,
   return (
     <div className={hasImage ? 'container page-grid' : 'container narrow'}>
       {text}
-      {hasImage && <MediaImage media={page?.image} fallback={fallbackImage} className="page-photo" embedPdf />}
+      {hasImage && <MediaImage media={page?.image} fallback={fallbackImage} className="page-photo" sizes="(min-width: 1140px) 420px, (min-width: 860px) 38vw, 100vw" embedPdf />}
     </div>
   )
 }

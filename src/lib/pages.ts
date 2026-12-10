@@ -18,8 +18,11 @@ export async function getPage(slug: string) {
   return docs[0] ?? null
 }
 
-export async function pageMetadata(slug: string, fallback: Metadata = {}): Promise<Metadata> {
+export async function pageMetadata(slug: string, fallback?: Metadata): Promise<Metadata> {
   const page = await getPage(slug)
-  if (!page) return fallback
-  return { title: page.title, description: page.summary ?? fallback.description }
+  if (!page && !fallback) return {}
+  // The page's one true address, whatever is added to it (?month=, ?fbclid=).
+  const alternates = { canonical: `/${slug}` }
+  if (!page) return { ...fallback, alternates }
+  return { title: page.title, description: page.summary ?? fallback?.description, alternates }
 }

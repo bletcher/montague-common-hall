@@ -5,6 +5,10 @@
   // The morning job: 13:00 UTC is 8 am in winter and 9 am in summer at the hall.
   "triggers": { "crons": ["0 13 * * *"] },
   "name": "montague-common-hall",
+  // Keeps what the site logs (the morning job's result, and errors) for a few days: dashboard →
+  // Workers → montague-common-hall → Logs. Not a record of each visit: those include renters'
+  // private checklist links and password links.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   // Friends of the Montague Common Hall. Pinned so a deploy can never land in someone's personal account.
   "account_id": "ce00c647d63be3f4c32067841fa63003",
   "compatibility_date": "2025-08-15",
@@ -46,6 +50,8 @@
     //   "service": "my-app"
     // },
   ],
+  // Makes smaller copies of uploaded photos (src/app/photos). Free up to 5,000 a month.
+  "images": { "binding": "IMAGES" },
   "r2_buckets": [
     {
       "binding": "R2",

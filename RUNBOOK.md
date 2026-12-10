@@ -174,20 +174,41 @@ required reviewer there if you want a human to approve each deploy.
 
 ## Patched dependency: Payload password hashing
 
-`patches/payload+3.90.2.patch` lowers Payload's password-hashing work factor (PBKDF2) from 600,000
-to 100,000 iterations, because Cloudflare Workers refuse anything higher and every login and signup
-fails otherwise ([payload#18274](https://github.com/payloadcms/payload/issues/18274)). Approved by
-the board in October 2026. `npm install` / `npm ci` re-apply it automatically (`postinstall`).
+Cloudflare Workers refuse password hashing (PBKDF2) above 100,000 iterations, so
+`auth.passwordHashIterations` in `src/payload.config.ts` is 100,000 rather than Payload's usual
+600,000 (approved by the board in October 2026). **Don't remove it**: no one could sign in.
+
+`patches/payload+3.94.2.patch` is for passwords saved before December 2026, when the site ran
+Payload 3.90 with its own patch. They were made at 100,000 iterations but are labelled as 600,000
+(`pbkdf2-sha256-v1:`). The patch checks them at 100,000, and Payload then re-saves each one with the
+right label (`pbkdf2-sha256-100k-v1:`) when its owner signs in. `npm install` / `npm ci` re-apply
+the patch automatically (`postinstall`).
 
 When upgrading Payload:
 
-- If the install fails with "patch-package: failed to apply", Payload changed that file. Check
-  whether the release includes the Workers fix (PR #18276) before deleting the patch.
-- **Never** let the count go back to 600,000 while users exist. Their stored passwords were made at
-  100,000, so every board member would be locked out.
+- If the install fails with "patch-package: failed to apply", Payload changed that file. See whether
+  the patch is still needed:
+  `npx wrangler d1 execute montague-common-hall --remote --command "SELECT count(*) FROM users WHERE hash LIKE 'pbkdf2-sha256-v1:%'"`.
+  At 0, delete it. Otherwise make the same change again, or those members must use "Forgot password?".
+- Run `tests/int/passwordHash.int.spec.ts`. If it fails, don't deploy.
+- Don't roll the site back to a version from before this change: anyone who has signed in since
+  couldn't sign in until they used "Forgot password?".
 - Create users through the admin panel, not `payload run` scripts, so hashing happens the same way.
 
 Use long, unique passwords from a password manager; that matters far more than the iteration count.
+
+## Logs
+
+Cloudflare dashboard → Workers → `montague-common-hall` → Logs keeps a few days of what the site
+logs: errors, and one "Daily job" line each morning (13:00 UTC) with what the morning job did. It
+doesn't record each visit, because addresses can include renters' private checklist links and
+password links.
+
+## Photos
+
+Visitors get smaller copies of uploaded photos from `/photos/<width>/<filename>` (`src/app/photos`).
+Cloudflare Images makes each once (free up to 5,000 a month) and it's kept in the media bucket under
+`sized/`, which is safe to empty. If a copy can't be made, the original is shown.
 
 ## Backups and restore
 
@@ -208,23 +229,21 @@ a migration; if the migration was the problem, restore the database with Time Tr
 
 ## Cutover checklist (moving montaguecommonhall.org)
 
-Order matters. WebWorks takes down the old site once DNS moves.
+The nameservers and mail moved to Cloudflare and Google in 2026. Only the website is left: the
+domain still points at the old WebWorks site (`A 38.147.104.123`). Not before January 4, 2027.
 
-1. Add `montaguecommonhall.org` to Cloudflare (don't change nameservers yet). Check the imported
-   records against the old ones: `A 38.147.104.123`, `MX 10 mail.montaguewebworks.com`, and the
-   SPF `TXT`.
-2. Google Workspace approved; mailboxes created; old mail migrated from WebWorks with Workspace's
-   data migration tool and checked.
-3. In Cloudflare DNS: Workspace MX records, Workspace SPF/DKIM, Email Sending's records for `mail.`, and
-   `_dmarc` set to `v=DMARC1; p=none; rua=mailto:info@montaguecommonhall.org`.
-4. Attach the custom domain to the Worker (Workers → montague-common-hall → Settings → Domains).
-   Update `SITE_URL` and the Turnstile hostnames.
-5. In Namecheap, switch nameservers to the two Cloudflare ones. Quiet weeknight; not between
-   Nov 23 and Jan 4.
-6. Check: the site loads over HTTPS; old addresses redirect (`/p/53/x` → `/rent`); a test rental
-   request arrives in `info@`; mail to and from `info@` works; Givebutter test gift.
+1. Ask WebWorks to keep the old site running for 30 days, as a way back.
+2. In Cloudflare DNS, delete the old `A @` and `CNAME www` records. Leave every mail record alone,
+   and never turn on Email Routing: it would replace Google's mail records.
+3. Attach `montaguecommonhall.org` and `www` to the Worker as custom domains, with `www` sent on to
+   the main address.
+4. Add the domain to the Turnstile hostnames, and turn on Always Use HTTPS.
+5. Change the GitHub variable `SITE_URL` to `https://montaguecommonhall.org` and redeploy.
+6. Check: the site loads over HTTPS; old addresses redirect (`/p/53/x` → `/rent`, and the printed QR
+   code's `/p/62/Make-a-Donation` → `/donate`); board members can sign in; a test rental request
+   arrives in `info@`; a Givebutter test gift works.
 7. Submit `https://montaguecommonhall.org/sitemap.xml` in Google Search Console.
-8. Tell WebWorks they can retire the old site and mail server.
+8. After 30 days, tell WebWorks they can retire the old site.
 
 ## Where things are in the code
 

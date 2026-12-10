@@ -1,9 +1,12 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { CampaignProgress } from '@/components/CampaignProgress'
 import { MediaImage } from '@/components/Media'
 import { formatShortDay, formatTimeRange, getEvents } from '@/lib/calendar'
 import { getClient, getSettings } from '@/lib/payload'
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
   const payload = await getClient()
@@ -47,6 +50,7 @@ export default async function HomePage() {
             media={home.heroImage}
             fallback={{ src: '/images/hall-crocus.jpg', alt: 'The Montague Common Hall in spring, crocuses on the lawn' }}
             className="hero-photo"
+            sizes="(min-width: 1140px) 480px, (min-width: 860px) 45vw, 100vw"
             priority
           />
         </div>
@@ -79,6 +83,7 @@ export default async function HomePage() {
                 alt: 'Architectural drawing of the planned accessible entrance ramp, terrace, and garden',
               }}
               className="campaign-photo"
+              sizes="(min-width: 1140px) 480px, (min-width: 860px) 45vw, 100vw"
             />
           </div>
         </section>

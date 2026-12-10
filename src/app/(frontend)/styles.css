@@ -9,7 +9,7 @@
   --sage-light: #e6efe9;
   --sage-deep: #3f6150;
   --terra: #df7861;
-  --terra-text: #b5533c;
+  --terra-text: #a84a34;
   --terra-dark: #8f3f2c;
   --blush: #e7d8d1;
   --blush-light: #f6efeb;
@@ -191,7 +191,7 @@ a:hover {
 .nav-list a {
   display: block;
   padding: 12px 14px;
-  color: var(--charcoal);
+  color: var(--ink);
   text-decoration: none;
   font-size: 1.1rem;
   font-weight: 400;
@@ -221,7 +221,6 @@ a:hover {
   background: transparent;
   border-color: rgba(255, 255, 255, 0.6);
   color: var(--ink);
-  opacity: 0.55;
   cursor: default;
 }
 
@@ -1136,7 +1135,7 @@ a:hover {
 }
 .cal-grid th {
   background: var(--sage);
-  color: var(--charcoal);
+  color: var(--ink);
   font-weight: 500;
   padding: 6px;
   font-size: var(--step--1);

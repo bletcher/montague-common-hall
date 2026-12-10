@@ -41,6 +41,7 @@ import * as migration_20261209_210715_calendar_check_into_workflow from './20261
 import * as migration_20261209_230000_member_invites_guide from './20261209_230000_member_invites_guide';
 import * as migration_20261210_010000_links_and_photos_guide from './20261210_010000_links_and_photos_guide';
 import * as migration_20261210_150000_guide_checkers_maintainer from './20261210_150000_guide_checkers_maintainer';
+import * as migration_20261210_190000_guide_backups from './20261210_190000_guide_backups';
 
 export const migrations = [
   {
@@ -257,5 +258,10 @@ export const migrations = [
     up: migration_20261210_150000_guide_checkers_maintainer.up,
     down: migration_20261210_150000_guide_checkers_maintainer.down,
     name: '20261210_150000_guide_checkers_maintainer',
+  },
+  {
+    up: migration_20261210_190000_guide_backups.up,
+    down: migration_20261210_190000_guide_backups.down,
+    name: '20261210_190000_guide_backups',
   },
 ];

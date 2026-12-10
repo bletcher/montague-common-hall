@@ -47,3 +47,6 @@ jobs:
 
       - name: Build the Cloudflare Worker
         run: npx opennextjs-cloudflare build
+
+      - name: Build the nightly backup
+        run: npx wrangler deploy --config backup/wrangler.jsonc --dry-run

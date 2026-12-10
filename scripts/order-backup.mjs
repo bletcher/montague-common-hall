@@ -1,4 +1,5 @@
-// Makes a nightly backup restorable. `wrangler d1 export` writes tables in the order they were
+// Makes a database export restorable: those from the Back up now workflow, and nightly ones up to
+// December 10, 2026. (Later nightly ones are already in order.) `wrangler d1 export` writes tables in the order they were
 // created, so a table can come before the one it points at (users_sessions before users), and D1
 // refuses the file with "no such table: main.users". This writes the same statements in a working
 // order: every table, then the rows (parents before children), then indexes. See RUNBOOK.md.

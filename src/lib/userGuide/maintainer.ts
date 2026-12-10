@@ -201,7 +201,7 @@ It doesn't remember the last maintainer's conversations: those stay on their com
 - **Never turn on Email Routing in Cloudflare.** It would take over the hall's incoming mail from Google.
 - **Don't change or delete mail records in Cloudflare's DNS settings** (MX, or TXT records for SPF, DKIM or DMARC). The hall's email depends on them.
 - **Practice on your own computer**, not on real rentals or real people's records. The live website sends real emails.
-- **Change the live database only through the normal route**: a change merged on GitHub. If Claude suggests changing live data directly, ask why, and have it run a backup first.
+- **Change the live database only through the normal route**: a change merged on GitHub. If Claude suggests changing live data directly, ask why, and run a backup first: on GitHub, **Actions → Back up now → Run workflow**.
 - **Renters' names never go on the public calendar.** Private events show as "Private event".
 - **Keep this guide up to date.** When a change alters what board members see or do, ask Claude to update the guide in the same pull request.`,
   },
@@ -213,7 +213,7 @@ It doesn't remember the last maintainer's conversations: those stay on their com
 
 ### Every month
 
-**Check that the backups are running.** On GitHub, open the project, click **Actions**, then **Nightly backup**. There should be a green tick for every day. **GitHub turns this job off if nothing in the project changes for 60 days.** If a message says it's disabled, click **Enable workflow**, then **Run workflow**.
+**Check that the backups are running.** In Cloudflare, open the hall's account, then **R2** (file storage), then **montague-common-hall-backups**, then the **db** folder. There's one file for each day, with the date in its name, and the newest should be from last night. If a backup fails, the website emails info@, but look yourself too.
 
 **Look at the website** as a visitor would, on a phone: the home page, the calendar, Rent the Hall and Donate.
 
@@ -280,9 +280,9 @@ The website is built with widely used tools (Next.js, Payload and Cloudflare Wor
 
 > I'm handing this project to someone else. Look through your saved memory for this project, and add anything the next maintainer's Claude will need to CLAUDE.md or RUNBOOK.md. The project is public, so leave out names, contact details and anything private.
 
-**5. Move the project on GitHub**, if it's in your personal account: **Settings → General → Transfer ownership**. A free GitHub **organization** belonging to the hall, with at least two owners, is better than another personal account, because it won't have to move again. The project's saved keys move with it. Afterwards, ask Claude to check that deploys and backups still work, and to correct the project's address in this guide.
+**5. Move the project on GitHub**, if it's in your personal account: **Settings → General → Transfer ownership**. A free GitHub **organization** belonging to the hall, with at least two owners, is better than another personal account, because it won't have to move again. The project's saved keys move with it. Afterwards, ask Claude to check that deploys still work, and to correct the project's address in this guide.
 
-**6. Replace the Cloudflare key that GitHub uses.** It belongs to the person who made it, so deploys and backups stop if that person is removed from Cloudflare. The new maintainer makes their own, following "API token for GitHub" in RUNBOOK.md, and saves it on GitHub as CLOUDFLARE_API_TOKEN. Then run **Nightly backup** and **Deploy** from the **Actions** tab, and check that both get a green tick.
+**6. Replace the Cloudflare key that GitHub uses.** It belongs to the person who made it, so changes stop reaching the website if that person is removed from Cloudflare. The new maintainer makes their own, following "API token for GitHub" in RUNBOOK.md, and saves it on GitHub as CLOUDFLARE_API_TOKEN. Then run **Back up now** and **Deploy** from the **Actions** tab, and check that both get a green tick.
 
 **7. Change who pays**, and which email address gets notices, in Cloudflare and Namecheap.
 

@@ -1,12 +1,13 @@
-name: Nightly backup
+name: Back up now
 
+# A backup on demand, before a risky change. The nightly one is started by Cloudflare (backup/), because
+# GitHub turns schedules off after 60 days without activity in a public repository.
+#
 # Copies the production database and the uploaded photos and PDFs to the private R2 bucket
 # "montague-common-hall-backups".
 # Backups are NOT stored as workflow artifacts: this repository is public, and the database holds
 # renters' and donors' names and email addresses.
 on:
-  schedule:
-    - cron: '17 7 * * *' # 3:17 am Eastern (2:17 am in winter)
   workflow_dispatch:
 
 jobs:

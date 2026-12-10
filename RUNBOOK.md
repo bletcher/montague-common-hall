@@ -16,7 +16,7 @@ that guide, which covers the accounts, setting up a computer, and working with C
 | Website email (form notifications) | Cloudflare Email Sending, from `website@mail.montaguecommonhall.org` | Maintainers |
 | Domain registration | Namecheap (board member's account) | Board |
 | DNS | Cloudflare (after cutover) | Maintainers |
-| Backups | R2 bucket `montague-common-hall-backups`, nightly | Automatic |
+| Backups | Worker `montague-common-hall-backup` (`backup/`) → R2 bucket `montague-common-hall-backups`, nightly | Automatic |
 | Morning job (rentals move to After the event; hall checkers emailed) | Cron Trigger on the Worker, 13:00 UTC (`wrangler.jsonc` → `custom-worker.ts` → `POST /api/daily`) | Automatic |
 
 Content edits never need a deploy. Code changes deploy automatically when merged to `main`.
@@ -144,8 +144,8 @@ address, two-factor on, at least two board members as members of the account).
    the Deploy workflow.
 4. **API token for GitHub**: My Profile → API Tokens → Create Token → "Edit Cloudflare Workers"
    template, then add **D1: Edit** and **Workers R2 Storage: Edit**. Scope it to the hall's account.
-   The token belongs to whoever made it: if they're removed from the Cloudflare account, deploys and
-   backups stop. Make a new one first.
+   The token belongs to whoever made it: if they're removed from the Cloudflare account, deploys
+   stop. Make a new one first. (The nightly backup doesn't use it.)
 
 ## GitHub settings
 
@@ -158,7 +158,7 @@ Settings → Secrets and variables → Actions.
 | `PAYLOAD_SECRET` | Secret | Long random string; same as the Worker secret. Changing it logs everyone out. |
 | `SITE_URL` | Variable | `https://montague-common-hall.<subdomain>.workers.dev` until cutover, then `https://montaguecommonhall.org` |
 | `TURNSTILE_SITE_KEY` | Variable | Cloudflare → Turnstile → the site's **site key** (public) |
-| `DEPLOY_ENABLED` | Variable | `true` once everything above exists. Until then, Deploy and Backup skip. |
+| `DEPLOY_ENABLED` | Variable | `true` once everything above exists. Until then, Deploy and Back up now skip. |
 
 The Deploy job uses the `production` environment; GitHub creates it on first run. Add a
 required reviewer there if you want a human to approve each deploy.
@@ -218,17 +218,21 @@ Cloudflare Images makes each once (free up to 5,000 a month) and it's kept in th
 
 ## Backups and restore
 
-- **Nightly**: the Backup workflow exports the database to
-  `montague-common-hall-backups/db/db-YYYY-MM-DD.sql.gz`. Backups are deliberately not workflow
-  artifacts: the repo is public and the database contains personal information. **GitHub turns the
-  schedule off after 60 days without activity in the repo**: Actions → Nightly backup → Enable workflow.
+- **Nightly**: a small Worker of its own, `montague-common-hall-backup` (`backup/`), started by
+  Cloudflare at 07:17 UTC. It writes the database to `db/db-YYYY-MM-DD.sql.gz` in the private bucket
+  `montague-common-hall-backups`, and reads it back to check it. If it fails twice, it emails info@
+  (`ALERT_TO` in `backup/wrangler.jsonc`). It needs no API token, and the website can't reach the
+  backups. The Deploy workflow deploys it.
+- **Is it running?** The newest file in the bucket's `db/` folder should have today's date (in UTC). Each
+  run's result is in the Worker's logs.
 - **Point in time**: D1 Time Travel can put the live database back to any minute in the last 30 days.
   Use this first; it's quick, and prints a bookmark for undoing it. Everything saved since that minute
   is lost: `npx wrangler d1 time-travel restore montague-common-hall --timestamp=<ISO time>`.
 - **From a nightly backup** (the database was deleted, or the damage is over 30 days old): below.
-- **Manual backup before a risky change**:
-  `npx wrangler d1 export montague-common-hall --remote --output backup.sql`
-- **Photos and PDFs**: the same workflow copies new uploads to `files/` in the backups bucket
+- **Before a risky change**: GitHub → Actions → Back up now → Run workflow. It writes to the same
+  places, over that day's nightly file. Backups are never workflow artifacts: the repo is public, and
+  the database contains personal information.
+- **Photos and PDFs**: both backups also copy new uploads to `files/` in the backups bucket
   (`scripts/backup-files.mjs`). Nothing is removed from there: files deleted on the site stay, and when
   one is replaced the earlier copy goes to `files-replaced/<date>/`. To erase a file for good, delete it
   in the admin and then from the backups bucket.
@@ -243,9 +247,9 @@ Cloudflare Images makes each once (free up to 5,000 a month) and it's kept in th
 
 ### Restoring a nightly backup
 
-Tested December 9, 2026, with a temporary database. A backup can't be loaded as it is (D1 says "no
-such table: main.users"); `scripts/order-backup.mjs` puts it in an order D1 accepts. It goes into a new
-database, so the old one is left alone.
+Tested December 2026, with a temporary database. The backup goes into a new database, so the old one is
+left alone. `scripts/order-backup.mjs` is for backups from the Back up now workflow, and all those up to
+December 10, 2026, which D1 otherwise refuses ("no such table: main.users"). It does no harm to others.
 
 ```sh
 npx wrangler r2 object get montague-common-hall-backups/db/db-YYYY-MM-DD.sql.gz --file db.sql.gz --remote
@@ -255,8 +259,8 @@ npx wrangler d1 create montague-common-hall-restored --update-config=false   # p
 npx wrangler d1 execute montague-common-hall-restored --remote --file restore.sql
 ```
 
-Then, in `wrangler.jsonc`, change `database_id` to the new one and leave `database_name` as it is: the
-workflows find the database by that name. Merge to `main`; the deploy applies any migrations newer than
+Then, in `wrangler.jsonc` and `backup/wrangler.jsonc`, change `database_id` to the new one
+and leave `database_name` as it is: the workflows find the database by that name. Merge to `main`; the deploy applies any migrations newer than
 the backup and moves the site over. Delete `db.sql` and `restore.sql` afterwards, and never commit them:
 they hold personal information.
 

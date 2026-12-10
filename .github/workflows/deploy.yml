@@ -50,6 +50,9 @@ jobs:
       - name: Build and deploy the Worker
         run: npm run deploy:app
 
+      - name: Deploy the nightly backup
+        run: npx wrangler deploy --config backup/wrangler.jsonc
+
       - name: Smoke test
         # A fresh deploy can take a little while to reach every edge location, so retry briefly.
         run: |

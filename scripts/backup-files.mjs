@@ -1,5 +1,5 @@
-// Copies uploaded photos and PDFs to the private backups bucket, under files/. Run nightly by
-// .github/workflows/backup.yml. Nothing is ever removed from the backup: a file deleted on the site
+// Copies uploaded photos and PDFs to the private backups bucket, under files/. Used by the
+// nightly backup (backup/worker.ts) and the Back up now workflow. Nothing is ever removed from the backup: a file deleted on the site
 // stays, and when a file is replaced, the earlier one moves to files-replaced/<date>/.
 //
 //   node scripts/backup-files.mjs             copy new and changed uploads to the backup

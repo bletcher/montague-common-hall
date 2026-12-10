@@ -33,8 +33,8 @@ Cloudflare. Their guide is the **Website maintainer** tab of the User's guide
   passes. Say that this will publish it.
 - `npm run dev` uses a local database. `npm run preview`, and production builds without
   `CLOUDFLARE_REMOTE_BINDINGS=false`, connect to the **live** one.
-- Change the live database only through migrations, which run in the Deploy workflow. Run the Nightly
-  backup workflow first if one changes or removes data.
+- Change the live database only through migrations, which run in the Deploy workflow. Run the Back up
+  now workflow first if one changes or removes data.
 - Never turn on Cloudflare **Email Routing**, or touch the mail records: the hall's mail is at Google.
 - The live site sends real email. Test forms and rentals locally.
 

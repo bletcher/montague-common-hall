@@ -1,0 +1,35 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The nightly backup (worker.ts): a small Worker of its own, so nothing in the website can touch
+  // the backups, and no API token or GitHub schedule can lapse. It has no web address.
+  "name": "montague-common-hall-backup",
+  "main": "worker.ts",
+  "account_id": "ce00c647d63be3f4c32067841fa63003",
+  "compatibility_date": "2025-09-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  // 3:17 am in summer and 2:17 am in winter at the hall.
+  "triggers": { "crons": ["17 7 * * *"] },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // Keep the same as in ../wrangler.jsonc.
+      "database_id": "bebf1045-4a06-4710-90c2-3fcfb23b8d40",
+      "database_name": "montague-common-hall",
+    },
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "montague-common-hall-media" },
+    { "binding": "BACKUPS", "bucket_name": "montague-common-hall-backups" },
+  ],
+  // Only used when a backup fails.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["website@mail.montaguecommonhall.org"],
+    },
+  ],
+  "vars": { "ALERT_TO": "info@montaguecommonhall.org" },
+}

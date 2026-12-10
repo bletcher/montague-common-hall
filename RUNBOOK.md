@@ -215,11 +215,32 @@ Cloudflare Images makes each once (free up to 5,000 a month) and it's kept in th
 - **Nightly**: the Backup workflow exports the database to
   `montague-common-hall-backups/db/db-YYYY-MM-DD.sql.gz`. Backups are deliberately not workflow
   artifacts: the repo is public and the database contains personal information.
-- **Point in time**: D1 Time Travel can restore the database to any minute in the last 30 days:
-  `npx wrangler d1 time-travel restore montague-common-hall --timestamp=<ISO time>`.
+- **Point in time**: D1 Time Travel can put the live database back to any minute in the last 30 days.
+  Use this first; it's quick, and prints a bookmark for undoing it. Everything saved since that minute
+  is lost: `npx wrangler d1 time-travel restore montague-common-hall --timestamp=<ISO time>`.
+- **From a nightly backup** (the database was deleted, or the damage is over 30 days old): below.
 - **Manual backup before a risky change**:
   `npx wrangler d1 export montague-common-hall --remote --output backup.sql`
-- Uploaded photos and PDFs live in R2 and aren't touched by deploys.
+- Uploaded photos and PDFs live in R2 and aren't touched by deploys. **They aren't in the backups.**
+
+### Restoring a nightly backup
+
+Tested December 9, 2026, with a temporary database. A backup can't be loaded as it is (D1 says "no
+such table: main.users"); `scripts/order-backup.mjs` puts it in an order D1 accepts. It goes into a new
+database, so the old one is left alone.
+
+```sh
+npx wrangler r2 object get montague-common-hall-backups/db/db-YYYY-MM-DD.sql.gz --file db.sql.gz --remote
+gunzip db.sql.gz
+node scripts/order-backup.mjs db.sql restore.sql
+npx wrangler d1 create montague-common-hall-restored --update-config=false   # prints the new database_id
+npx wrangler d1 execute montague-common-hall-restored --remote --file restore.sql
+```
+
+Then, in `wrangler.jsonc`, change `database_id` to the new one and leave `database_name` as it is: the
+workflows find the database by that name. Merge to `main`; the deploy applies any migrations newer than
+the backup and moves the site over. Delete `db.sql` and `restore.sql` afterwards, and never commit them:
+they hold personal information.
 
 ## Rolling back a bad deploy
 

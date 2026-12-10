@@ -221,7 +221,18 @@ Cloudflare Images makes each once (free up to 5,000 a month) and it's kept in th
 - **From a nightly backup** (the database was deleted, or the damage is over 30 days old): below.
 - **Manual backup before a risky change**:
   `npx wrangler d1 export montague-common-hall --remote --output backup.sql`
-- Uploaded photos and PDFs live in R2 and aren't touched by deploys. **They aren't in the backups.**
+- **Photos and PDFs**: the same workflow copies new uploads to `files/` in the backups bucket
+  (`scripts/backup-files.mjs`). Nothing is removed from there: files deleted on the site stay, and when
+  one is replaced the earlier copy goes to `files-replaced/<date>/`. To erase a file for good, delete it
+  in the admin and then from the backups bucket.
+
+### Getting back a photo or PDF
+
+- **One file**: Cloudflare dashboard → R2 → `montague-common-hall-backups` → `files/` → download it, then
+  upload it again under Photos & files and choose it on the page that used it.
+- **The whole media bucket was lost**: create it again if needed, then run
+  `node scripts/backup-files.mjs --restore` with `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` set.
+  It fills in what's missing and never overwrites a file that's there.
 
 ### Restoring a nightly backup
 

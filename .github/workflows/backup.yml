@@ -1,6 +1,7 @@
-name: Nightly database backup
+name: Nightly backup
 
-# Exports the production database to the private R2 bucket "montague-common-hall-backups".
+# Copies the production database and the uploaded photos and PDFs to the private R2 bucket
+# "montague-common-hall-backups".
 # Backups are NOT stored as workflow artifacts: this repository is public, and the database holds
 # renters' and donors' names and email addresses.
 on:
@@ -25,7 +26,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Export and upload
+      - name: Back up the database
         run: |
           stamp=$(date -u +%Y-%m-%d)
           npx wrangler d1 export montague-common-hall --remote --output "db-$stamp.sql"
@@ -33,3 +34,10 @@ jobs:
           npx wrangler r2 object put "montague-common-hall-backups/db/db-$stamp.sql.gz" \
             --file "db-$stamp.sql.gz" --remote
           echo "Backed up db-$stamp.sql.gz ($(stat -c%s db-$stamp.sql.gz) bytes)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Back up photos and PDFs
+        # Even if the database step failed: one shouldn't cost us the other.
+        if: ${{ !cancelled() }}
+        # Named so that a failure before the | fails the step.
+        shell: bash
+        run: node scripts/backup-files.mjs | tee -a "$GITHUB_STEP_SUMMARY"

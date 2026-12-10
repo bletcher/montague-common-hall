@@ -5,8 +5,8 @@ import { editedByField, versionsWithAuthor } from '../fields/editedBy'
 import { AUDIENCES } from '../lib/userGuide/audiences'
 
 /**
- * The board's User's guide: readable on the Read tab, editable by editors and admins on the
- * Change the guide tab. Its first edition, and later updates when the website changes, are loaded by migrations
+ * The board's User's guide: readable on the Read tab (with a Website maintainer tab for whoever
+ * looks after the code), editable by editors and admins on the Change the guide tab. Its first edition, and later updates when the website changes, are loaded by migrations
  * (src/lib/userGuide).
  */
 export const UserGuide: GlobalConfig = {
@@ -31,9 +31,19 @@ export const UserGuide: GlobalConfig = {
           ],
         },
         {
+          label: 'Website maintainer',
+          fields: [
+            {
+              name: 'maintainerReader',
+              type: 'ui',
+              admin: { components: { Field: '/components/admin/UserGuide#MaintainerGuideReader' } },
+            },
+          ],
+        },
+        {
           label: 'Change the guide',
           description:
-            'Editors and admins can change the guide here. Drag sections to reorder them, then click Save. The Read tab shows your changes straight away; earlier versions are kept under Versions.',
+            'Editors and admins can change the guide here. Drag sections to reorder them, then click Save. The reading tabs show your changes straight away; earlier versions are kept under Versions.',
           fields: [
             {
               name: 'sections',

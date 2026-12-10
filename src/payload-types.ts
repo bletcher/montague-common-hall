@@ -1229,7 +1229,7 @@ export interface UserGuide {
   sections?:
     | {
         title: string;
-        audience?: ('everyone' | 'editor' | 'scheduler' | 'treasurer' | 'admin')[] | null;
+        audience?: ('everyone' | 'editor' | 'scheduler' | 'treasurer' | 'checker' | 'admin' | 'maintainer')[] | null;
         body?: {
           root: {
             type: string;

@@ -10,6 +10,7 @@
  */
 
 import type { Audience } from './audiences'
+import { MAINTAINER_SECTIONS } from './maintainer'
 
 export type GuideSection = {
   /** Stable name for code updates. Never change one once it is published. */
@@ -63,7 +64,9 @@ Nothing changes until you click **Save**, or **Publish changes** on pages and ne
 - **Treasurer**: records the rent and deposit checks on each rental, settles deposits, and sees the income summary on the dashboard.
 - **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.
 
-**Hall checker** isn't a role. Any board member can be put on **Board → Hall checker duty** for a month; while they're on it, they check the hall after that month's events and record it in step 6 of the rental.`,
+**Hall checker** isn't a role. Any board member can be put on **Board → Hall checker duty** for a month; while they're on it, they check the hall after that month's events and record it in step 6 of the rental. For their part of this guide, click **Hall checkers** at the top.
+
+**Website maintainer** isn't a role either. It's whoever looks after the website's code and accounts. Their part of this guide is on the **Website maintainer** tab.`,
   },
   {
     key: 'dashboard',
@@ -236,9 +239,53 @@ The combination comes from **Site settings → Rentals**. If it's missing there,
 On the dashboard, **Coming up** shows a tick when each rental is on the calendar and its combination has been sent.`,
   },
   {
+    key: 'hall-checkers',
+    title: 'Hall checkers: start here',
+    audience: ['checker'],
+    markdown: `A hall checker looks over the hall the morning after each event in their month, and records how it was left. The renter's deposit goes back only once the checker says it's OK.
+
+### Before your month
+
+- See which months are yours under **Board → Hall checker duty**.
+- Look at the website's **Calendar** page for what's on that month, and at **Coming up** on the dashboard for the rentals.
+- Make sure you can get in. If you don't have a key, ask a scheduler for the lock box combination: only schedulers and admins can see it.
+- If you can't do a month, or one of its events, tell a scheduler early. They can change the month's checkers, or choose someone else in step 6 (**Handled by**) of that rental.
+
+### The morning after an event
+
+1. At about 8 am (9 am in summer), the website emails you a link to the rental. If someone else is on duty too, the email says so: agree which of you will go.
+2. Look over the hall that day, before anyone else uses it if you can.
+3. Open the link in the email and sign in. Open step 6, **Check the hall**, and record what you found. The next section, "Rentals: checking the hall after an event", shows how.
+
+The email covers only events that have a confirmed rental on the website. Events added straight to the Google Calendar don't send one.
+
+### What to look at
+
+Renters are asked to leave the hall in this state:
+
+- **Trash**: all taken away, including from the kitchen and bathrooms.
+- **Floors**: the main hall dry mopped; the front hall and cloakroom swept and vacuumed.
+- **Kitchen**: oven and burners off, coffeemakers unplugged, and dishes, pots and carafes clean.
+- **Bathrooms**: clean, with the toilets flushed and not running. The hot water heater, in the bathroom next to the kitchen, is off.
+- **Heat**: in cooler months, the thermostat set as the instructions beside it say.
+- **Downstairs**: the doors left open, and the dehumidifier working.
+- **Lights, windows and doors**: lights off, windows closed, and the front door locked at the top and bottom.
+- **The key**: back in the lock box, if that's how they got in.
+
+Look too for anything broken, missing or left behind.
+
+The full list renters get is under **Content → Rental rates & FAQ → Checklist**. If the renter has sent theirs in, their answers are in step 7 of the rental.
+
+### If something is wrong
+
+- Take photos, and write what you found in step 6. Leave **OK to return the deposit** unticked until it's settled.
+- **Tell a scheduler yourself.** The website doesn't email anyone when you record a check.
+- For anything urgent, such as a leak, no heat in winter or a door that won't lock, call another board member straight away.`,
+  },
+  {
     key: 'rentals-check',
     title: 'Rentals: checking the hall after an event',
-    audience: ['everyone'],
+    audience: ['checker', 'scheduler'],
     markdown: `Step 6, **Check the hall**. The morning after each event, a hall checker looks over the hall and records how it was left. The deposit goes back only once they've said it's OK.
 
 ### Who checks
@@ -500,7 +547,7 @@ A separate browser profile for the hall's accounts makes this easier.`,
     key: 'help',
     title: 'Getting help and keeping this guide up to date',
     audience: ['everyone'],
-    markdown: `If something on the website doesn't work, tell the board's technical maintainers. Say what you were doing, which page you were on, and what you saw.
+    markdown: `If something on the website doesn't work, tell the website maintainer. Say what you were doing, which page you were on, and what you saw. The **Website maintainer** tab, at the top of this page, has a list of who holds that job and the hall's accounts, and explains how to take it over.
 
 ### Editing this guide
 
@@ -513,4 +560,5 @@ Editors and admins can change this guide on the **Change the guide** tab:
 
 When the website gets new features, the maintainers update the matching sections here. Each section's **Key** lets them find it, so leave the keys as they are. If you've rewritten a section, tell the maintainers, so an update doesn't overwrite your wording.`,
   },
+  ...MAINTAINER_SECTIONS,
 ]

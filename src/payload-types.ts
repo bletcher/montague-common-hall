@@ -293,6 +293,8 @@ export interface FolderInterface {
   createdAt: string;
 }
 /**
+ * The website no longer has a News page, and nothing on it links to these. Each published post still opens at its own address, so old links keep working.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "news".
  */
@@ -306,7 +308,7 @@ export interface News {
   slug: string;
   publishedDate: string;
   /**
-   * A short summary shown on the News page and the home page.
+   * A short summary, used by search engines.
    */
   excerpt?: string | null;
   /**

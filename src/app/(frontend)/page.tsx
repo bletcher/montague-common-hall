@@ -10,16 +10,9 @@ export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 export default async function HomePage() {
   const payload = await getClient()
-  const [home, settings, news] = await Promise.all([
+  const [home, settings] = await Promise.all([
     payload.findGlobal({ slug: 'home', depth: 1 }),
     getSettings(),
-    payload.find({
-      collection: 'news',
-      where: { _status: { equals: 'published' } },
-      limit: 3,
-      sort: '-publishedDate',
-      depth: 0,
-    }),
   ])
 
   const now = new Date()
@@ -131,25 +124,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {news.docs.length > 0 && (
-        <section className="section section-tight">
-          <div className="container">
-            <h2>News</h2>
-            <ul className="card-list">
-              {news.docs.map((n) => (
-                <li key={n.id} className="card">
-                  <p className="card-meta">{new Date(n.publishedDate).toLocaleDateString('en-US', { dateStyle: 'long' })}</p>
-                  <h3>
-                    <Link href={`/news/${n.slug}`}>{n.title}</Link>
-                  </h3>
-                  {n.excerpt && <p>{n.excerpt}</p>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
     </>
   )
 }

@@ -1,6 +1,5 @@
 import { RichText } from '@/components/RichText'
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { MediaImage } from '@/components/Media'
@@ -37,7 +36,7 @@ export default async function NewsPost({ params }: Props) {
     <article className="section">
       <div className="container narrow prose">
         <p className="card-meta">
-          <Link href="/news">News</Link> · {new Date(post.publishedDate).toLocaleDateString('en-US', { dateStyle: 'long' })}
+          {new Date(post.publishedDate).toLocaleDateString('en-US', { dateStyle: 'long' })}
         </p>
         <h1>{post.title}</h1>
         {post.image && <MediaImage media={post.image} className="post-photo" embedPdf />}

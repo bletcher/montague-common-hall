@@ -17,7 +17,7 @@ const oldPages: Record<string, string> = {
   '62': '/donate',
 }
 
-// Old news posts (/n/<id>/<title>), loaded into News by src/seed/old-news.ts.
+// Old news posts (/n/<id>/<title>), loaded into Old news posts by src/seed/old-news.ts.
 const oldNews: Record<string, string> = {
   '28': 'mch-fall-2017-newsletter',
   '29': 'mch-winter-2018-newsletter',
@@ -49,7 +49,9 @@ async function redirects() {
       destination: `/news/${slug}`,
       permanent: true,
     })),
-    { source: '/n/:id/:title*', destination: '/news', permanent: true },
+    { source: '/n/:id/:title*', destination: '/get-involved', permanent: true },
+    // The News page went in December 2026. The posts are still at /news/<slug>.
+    { source: '/news', destination: '/get-involved', permanent: true },
     { source: '/d/:id/:title*', destination: '/calendar', permanent: true },
     { source: '/index.cfm', destination: '/', permanent: true },
     { source: '/files/:name', destination: '/api/media/file/:name', permanent: true },

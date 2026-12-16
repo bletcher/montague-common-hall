@@ -37,7 +37,7 @@ export function Footer({ settings, siteKey }: { settings: SiteSetting; siteKey: 
               <Link href="/get-involved">Volunteer</Link>
             </li>
             <li>
-              <Link href="/rent">Rent the hall</Link>
+              <Link href="/rent">Rent the Hall</Link>
             </li>
           </ul>
         </div>

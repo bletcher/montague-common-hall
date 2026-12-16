@@ -916,7 +916,7 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
- * The rates, other charges, FAQ, and documents on the Rent the Hall page, and the renter’s checklist. Only admins can change these. The page title, introduction, and photo are under Pages → Rent the Hall.
+ * The rates, other charges, FAQ, documents and PA system video on the Rent the Hall page, and the renter’s checklist. Only admins can change these. The page title, introduction, and photo are under Pages → Rent the Hall.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rentals".
@@ -925,17 +925,9 @@ export interface Rental {
   id: number;
   intro: string;
   image?: (number | null) | Media;
-  seasons?:
-    | {
-        name: string;
-        dates: string;
-        hourly: number;
-        hourlyLimit?: number | null;
-        dayRate: number;
-        note?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  hourlyRate: number;
+  hourlyLimit: number;
+  dayRate: number;
   extras?:
     | {
         item: string;
@@ -963,6 +955,11 @@ export interface Rental {
         id?: string | null;
       }[]
     | null;
+  /**
+   * For example, its address on YouTube or Google Drive.
+   */
+  paVideoUrl?: string | null;
+  paVideoText?: string | null;
   checklist?:
     | {
         text: string;
@@ -1146,20 +1143,6 @@ export interface SiteSetting {
    * From Google Calendar → Settings → this calendar → "Integrate calendar" → Calendar ID. The calendar must be set to public.
    */
   googleCalendarId?: string | null;
-  oneTime?: {
-    heading?: string | null;
-    text?: string | null;
-    note?: string | null;
-    buttonLabel?: string | null;
-    /**
-     * The campaign’s public page, e.g. https://givebutter.com/montaguecommonhall. The button opens it if there is no widget ID, and it is also shown as a backup link.
-     */
-    link?: string | null;
-    /**
-     * Optional. Makes the button open Givebutter’s checkout in a pop-up on this page. In the campaign: Sharing > Widgets > Button; copy the id="…" value from its code. Set the button’s colour and wording in Givebutter.
-     */
-    widgetId?: string | null;
-  };
   monthly?: {
     heading?: string | null;
     text?: string | null;
@@ -1174,6 +1157,24 @@ export interface SiteSetting {
      */
     widgetId?: string | null;
   };
+  oneTime?: {
+    heading?: string | null;
+    text?: string | null;
+    note?: string | null;
+    buttonLabel?: string | null;
+    /**
+     * The campaign’s public page, e.g. https://givebutter.com/montaguecommonhall. The button opens it if there is no widget ID, and it is also shown as a backup link.
+     */
+    link?: string | null;
+    /**
+     * Optional. Makes the button open Givebutter’s checkout in a pop-up on this page. In the campaign: Sharing > Widgets > Button; copy the id="…" value from its code. Set the button’s colour and wording in Givebutter.
+     */
+    widgetId?: string | null;
+  };
+  /**
+   * Shown under the two boxes. Leave empty to show nothing.
+   */
+  tipNote?: string | null;
   /**
    * Needed for the Givebutter pop-up buttons. In Givebutter: Settings > Developers > Widgets; it is the part after "acct=" in the install code.
    */
@@ -1294,17 +1295,9 @@ export interface HomeSelect<T extends boolean = true> {
 export interface RentalsSelect<T extends boolean = true> {
   intro?: T;
   image?: T;
-  seasons?:
-    | T
-    | {
-        name?: T;
-        dates?: T;
-        hourly?: T;
-        hourlyLimit?: T;
-        dayRate?: T;
-        note?: T;
-        id?: T;
-      };
+  hourlyRate?: T;
+  hourlyLimit?: T;
+  dayRate?: T;
   extras?:
     | T
     | {
@@ -1332,6 +1325,8 @@ export interface RentalsSelect<T extends boolean = true> {
         file?: T;
         id?: T;
       };
+  paVideoUrl?: T;
+  paVideoText?: T;
   checklist?:
     | T
     | {
@@ -1399,16 +1394,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   facebookUrl?: T;
   mapUrl?: T;
   googleCalendarId?: T;
-  oneTime?:
-    | T
-    | {
-        heading?: T;
-        text?: T;
-        note?: T;
-        buttonLabel?: T;
-        link?: T;
-        widgetId?: T;
-      };
   monthly?:
     | T
     | {
@@ -1419,6 +1404,17 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         link?: T;
         widgetId?: T;
       };
+  oneTime?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        note?: T;
+        buttonLabel?: T;
+        link?: T;
+        widgetId?: T;
+      };
+  tipNote?: T;
   givebutterAccountId?: T;
   announcementOn?: T;
   announcementText?: T;

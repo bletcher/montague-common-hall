@@ -334,12 +334,13 @@ The **Thank you** email in the step thanks the renter and asks only for whatever
     audience: ['scheduler', 'treasurer', 'admin'],
     markdown: `The rent is worked out from **Content → Rental rates & FAQ**:
 
-- The **season** is the one whose dates include the rental's date.
-- **By the hour**: the hours from arrival to leaving (setup and cleanup are included) at the season's hourly rate, with a 2-hour minimum. A booking longer than the season's hourly limit (6 hours unless the rates say otherwise) is charged the full-day rate.
-- **Full day**: the season's full-day rate.
+- **By the hour**: the hours from arrival to leaving (setup and cleanup are included) at the hourly rate, with a 2-hour minimum. A booking longer than the hourly limit (6 hours unless the rates say otherwise) is charged the full-day rate.
+- **Full day**: the full-day rate.
 - Extras, such as the PA system, are added from **Other charges**.
 
-The booking at the top of each rental shows the rent, the deposit and how the rent was worked out.
+The rates are the same all year. The booking at the top of each rental shows the rent, the deposit and how the rent was worked out.
+
+**When the rates change, rentals already on the website keep the rent they had.** If you then change a rental's date, times, spaces or PA system, its rent is worked out again at the new rates. To keep the old price, set the rent by hand.
 
 To charge something different (for a recurring or low-impact discount, a sustaining member's free hours, or a cloakroom-only rental), open **Details → Date, times and rent** on the rental, tick **Set the rent by hand**, enter the **Agreed rent** and say **Why**, then save. The **Deposit** starts at the amount in the rates; change it there if needed.
 
@@ -347,9 +348,10 @@ To charge something different (for a recurring or low-impact discount, a sustain
 
 Open **Content → Rental rates & FAQ**:
 
-- **Rates** tab: each season's name and dates (written like "October 2 – April 30"), the hourly rate, how many hours the hourly rate applies for, and the full-day rate. Also the **Other charges** and **Rate notes**.
+- **Rates** tab: the hourly rate, how many hours it applies up to, and the full-day rate. Also the **Other charges** and **Rate notes**. The Rent the Hall page and the rental form change as soon as you save. The rental agreement is a PDF that gives the rates too, so replace it at the same time (see Documents below).
 - **FAQ** tab: the questions and answers on the Rent the Hall page.
 - **Documents** tab: the rental agreement, the renter checklist, and the heating and cooling instructions. The replies to renters find these by their labels, so keep the words "agreement", "checklist", "heating" and "cooling" in the labels. To replace one, upload the new PDF under Photos & files first, then choose it here.
+- **PA system video** tab: the link to the video that shows renters how to use the PA system, and a few words about it. Until there's a link, the page says the video is coming soon.
 
 The Rent the Hall page's title, introduction and photo are under **Pages → Rent the Hall**.`,
   },
@@ -489,7 +491,7 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
     audience: ['editor', 'admin'],
     markdown: `Donations go through **Givebutter**. Nothing about donors is stored on the website.
 
-- The **Donate** page's two options (a one-time gift and a sustaining membership) are set in **Site settings → Donations** (admins). Each has a heading, text, small print, a button label and its Givebutter campaign link. The optional widget ID makes the button open Givebutter's checkout in a pop-up.
+- The **Donate** page's two options (a sustaining membership and a one-time gift) and the note about Givebutter's optional tip are set in **Site settings → Donations** (admins). Each has a heading, text, small print, a button label and its Givebutter campaign link. The optional widget ID makes the button open Givebutter's checkout in a pop-up.
 - The home page's campaign progress is updated by hand: **Content → Home page → Fundraising campaign → Raised so far** (editors).`,
   },
   {

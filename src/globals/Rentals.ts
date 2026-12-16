@@ -1,6 +1,8 @@
 import type { GlobalConfig } from 'payload'
 
 import { anyone, isAdmin } from '../access'
+import { PA_VIDEO_TEXT } from '../lib/paVideo'
+import { httpsOnly } from '../lib/validate'
 
 export const Rentals: GlobalConfig = {
   slug: 'rentals',
@@ -8,7 +10,7 @@ export const Rentals: GlobalConfig = {
   admin: {
     group: 'Content',
     description:
-      'The rates, other charges, FAQ, and documents on the Rent the Hall page, and the renter’s checklist. Only admins can change these. The page title, introduction, and photo are under Pages → Rent the Hall.',
+      'The rates, other charges, FAQ, documents and PA system video on the Rent the Hall page, and the renter’s checklist. Only admins can change these. The page title, introduction, and photo are under Pages → Rent the Hall.',
   },
   access: { read: anyone, update: isAdmin },
   fields: [
@@ -23,27 +25,35 @@ export const Rentals: GlobalConfig = {
         {
           label: 'Rates',
           fields: [
+            // Before December 2026 there were summer and winter rates, in the table rentals_seasons.
+            // It's still in the database, unused.
             {
-              name: 'seasons',
-              type: 'array',
-              minRows: 1,
+              type: 'row',
               fields: [
                 {
-                  type: 'row',
-                  fields: [
-                    { name: 'name', type: 'text', required: true },
-                    { name: 'dates', type: 'text', required: true },
-                  ],
+                  name: 'hourlyRate',
+                  label: 'Per hour ($)',
+                  type: 'number',
+                  required: true,
+                  min: 0,
+                  defaultValue: 50,
                 },
                 {
-                  type: 'row',
-                  fields: [
-                    { name: 'hourly', label: 'Per hour ($)', type: 'number', required: true },
-                    { name: 'hourlyLimit', label: 'Hourly rate applies for the first … hours', type: 'number', defaultValue: 6 },
-                    { name: 'dayRate', label: 'Full day ($)', type: 'number', required: true },
-                  ],
+                  name: 'hourlyLimit',
+                  label: 'Hourly rate applies up to … hours',
+                  type: 'number',
+                  required: true,
+                  min: 2,
+                  defaultValue: 6,
                 },
-                { name: 'note', type: 'text' },
+                {
+                  name: 'dayRate',
+                  label: 'Full day, and anything longer ($)',
+                  type: 'number',
+                  required: true,
+                  min: 0,
+                  defaultValue: 300,
+                },
               ],
             },
             {
@@ -92,6 +102,26 @@ export const Rentals: GlobalConfig = {
                 { name: 'label', type: 'text', required: true },
                 { name: 'file', type: 'upload', relationTo: 'media', required: true },
               ],
+            },
+          ],
+        },
+        {
+          label: 'PA system video',
+          description:
+            'Shown on the Rent the Hall page, under the documents. Until there’s a link, the page says the video is coming soon.',
+          fields: [
+            {
+              name: 'paVideoUrl',
+              label: 'Link to the video',
+              type: 'text',
+              validate: httpsOnly,
+              admin: { description: 'For example, its address on YouTube or Google Drive.' },
+            },
+            {
+              name: 'paVideoText',
+              label: 'About the video',
+              type: 'textarea',
+              defaultValue: PA_VIDEO_TEXT,
             },
           ],
         },

@@ -83,7 +83,7 @@ function SubscribeRound({ siteKey, again }: { siteKey: string; again: () => void
     return (
       <p className="subscribe-done" role="status">
         You&apos;re on the list. Thank you! Want to do more?{' '}
-        <Link href="/donate">Support the hall</Link>{' '}
+        <Link href="/donate">Support the Hall</Link>{' '}
         <button type="button" className="subscribe-again" onClick={again}>
           Sign up another address
         </button>

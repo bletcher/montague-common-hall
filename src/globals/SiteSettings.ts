@@ -1,7 +1,9 @@
 import type { Field, GlobalConfig } from 'payload'
 
 import { anyone, isAdminField, isScheduler, isSchedulerField } from '../access'
+import { TIP_NOTE } from '../lib/donations'
 import { ALCOHOL_POLICY, MAX_ATTENDANCE } from '../lib/rentalRules'
+import { httpsOnly } from '../lib/validate'
 
 /** Everything except the Rentals tab: only admins can change it. */
 const adminsOnly = (fields: Field[]): Field[] =>
@@ -12,9 +14,6 @@ const adminsOnly = (fields: Field[]): Field[] =>
         access: { ...('access' in f ? f.access : {}), update: isAdminField },
       }) as Field,
   )
-
-const httpsOnly = (value: unknown) =>
-  !value || /^https:\/\/\S+$/.test(String(value)) || 'Use a full link starting with https://'
 
 /** One of the two giving boxes on the Donate page. */
 const donateOption = (
@@ -124,15 +123,8 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Donations',
           description:
-            'The two ways to give shown on the Donate page. The page title, intro, photo, and the text under the two boxes (check and tax details) are edited under Pages → Donate.',
+            'The two ways to give shown on the Donate page, in the order they appear. The page title, intro, photo, and the text under the two boxes (check and tax details) are edited under Pages → Donate.',
           fields: adminsOnly([
-            donateOption('oneTime', {
-              label: 'One-time gift',
-              heading: 'Make a one-time gift',
-              text: 'Help bring our accessibility plans to life and support future improvements to the Hall.',
-              note: 'Donors of $500 or more may request a personalized engraved brick.',
-              buttonLabel: 'Donate now',
-            }),
             donateOption('monthly', {
               label: 'Sustaining membership',
               heading: 'Become a sustaining member',
@@ -140,6 +132,20 @@ export const SiteSettings: GlobalConfig = {
               note: 'Members giving $10 or more per month receive four free rental hours a year after their first year.',
               buttonLabel: 'Give monthly',
             }),
+            donateOption('oneTime', {
+              label: 'One-time gift',
+              heading: 'Make a one-time gift',
+              text: 'Help bring our accessibility plans to life and support future improvements to the Hall.',
+              note: 'Donors of $500 or more may request a personalized engraved brick.',
+              buttonLabel: 'Donate now',
+            }),
+            {
+              name: 'tipNote',
+              label: 'Note about Givebutter’s tip',
+              type: 'textarea',
+              defaultValue: TIP_NOTE,
+              admin: { description: 'Shown under the two boxes. Leave empty to show nothing.' },
+            },
             {
               name: 'givebutterAccountId',
               type: 'text',

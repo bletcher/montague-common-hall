@@ -42,6 +42,7 @@ import * as migration_20261209_230000_member_invites_guide from './20261209_2300
 import * as migration_20261210_010000_links_and_photos_guide from './20261210_010000_links_and_photos_guide';
 import * as migration_20261210_150000_guide_checkers_maintainer from './20261210_150000_guide_checkers_maintainer';
 import * as migration_20261210_190000_guide_backups from './20261210_190000_guide_backups';
+import * as migration_20261216_195435_board_suggestions from './20261216_195435_board_suggestions';
 
 export const migrations = [
   {
@@ -232,7 +233,7 @@ export const migrations = [
   {
     up: migration_20261209_135110_duty_for_anyone_and_received_email.up,
     down: migration_20261209_135110_duty_for_anyone_and_received_email.down,
-    name: '20261209_135110_duty_for_anyone_and_received_email'
+    name: '20261209_135110_duty_for_anyone_and_received_email',
   },
   {
     up: migration_20261209_210615_event_title.up,
@@ -263,5 +264,10 @@ export const migrations = [
     up: migration_20261210_190000_guide_backups.up,
     down: migration_20261210_190000_guide_backups.down,
     name: '20261210_190000_guide_backups',
+  },
+  {
+    up: migration_20261216_195435_board_suggestions.up,
+    down: migration_20261216_195435_board_suggestions.down,
+    name: '20261216_195435_board_suggestions'
   },
 ];

@@ -12,7 +12,7 @@ export function MapLink({ href, children = 'Open in Google Maps', className, tex
   const map = (
     <img
       src="/images/map-thumb.png"
-      alt="Street map of Montague Center with the hall marked"
+      alt="Street map of Montague Center with the Hall marked"
       width={400}
       height={200}
       loading="lazy"

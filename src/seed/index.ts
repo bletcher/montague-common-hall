@@ -76,7 +76,7 @@ await payload.updateGlobal({
       { title: 'Two bathrooms', text: null },
     ],
     campaignOn: true,
-    campaignHeading: '2026 Fundraiser: $100,000 for the hall',
+    campaignHeading: '2026 Fundraiser: $100,000 for the Hall',
     campaignText:
       'We need to raise $100,000 by the end of the year to move forward with some much-needed building repairs and updates. Donations of any size are welcome, and all donations are tax-deductible.',
     campaignGoal: 100000,
@@ -99,10 +99,9 @@ await payload.updateGlobal({
   slug: 'rentals',
   data: {
     intro: '(retired: edit the introduction under Pages, Rent the Hall)',
-    seasons: [
-      { name: 'Spring and summer', dates: 'May 1 – October 1', hourly: 30, hourlyLimit: 6, dayRate: 200 },
-      { name: 'Fall and winter', dates: 'October 2 – April 30', hourly: 40, hourlyLimit: 6, dayRate: 275, note: 'Heat included.' },
-    ],
+    hourlyRate: 50,
+    hourlyLimit: 6,
+    dayRate: 300,
     extras: [
       { item: 'PA system (for music performances)', price: '$20 per event' },
       { item: 'Security and cleaning deposit (separate check)', price: '$100' },
@@ -110,14 +109,14 @@ await payload.updateGlobal({
     rateNotes: [
       { text: 'The minimum rental is 2 hours.' },
       { text: 'Include time for setup and cleanup — typically at least half an hour before and after your event.' },
-      { text: 'Recurring events and events with unusually low impact on the hall can sometimes have a lower rate. Ask us.' },
+      { text: 'Recurring events and events with unusually low impact on the Hall can sometimes have a lower rate. Ask us.' },
       {
         text: 'Sustaining members who give at least $10 a month receive 4 free rental hours a year, after their first year.',
       },
     ],
     faq: [
       {
-        question: 'How many people does the hall hold?',
+        question: 'How many people does the Hall hold?',
         answer: 'Upstairs capacity is 100 in the main hall and 120 in total. The downstairs holds 80.',
       },
       {
@@ -133,17 +132,17 @@ await payload.updateGlobal({
       {
         question: 'Is there a time limit on music?',
         answer:
-          'All amplified sound must stop by 10:00 PM, and we may ask for an earlier stop on weekday evenings. Please leave quietly at night — the hall has close neighbors.',
+          'All amplified sound must stop by 10:00 PM, and we may ask for an earlier stop on weekday evenings. Please leave quietly at night — the Hall has close neighbors.',
       },
       {
         question: 'Who cleans up?',
         answer:
-          'We have no paid custodian, so renters leave the hall as they found it: complete the renter’s checklist, pack out all garbage and recycling, and return the checklist and key to the mailbox at 17 Main Street, Montague Center.',
+          'We have no paid custodian, so renters leave the Hall as they found it: complete the renter’s checklist, pack out all garbage and recycling, and return the checklist and key to the mailbox at 17 Main Street, Montague Center.',
       },
       {
         question: 'How does the security deposit work?',
         answer:
-          'Include a separate $100 check. We shred it once we’re satisfied the hall was left in good order, or mail it back if you include a stamped, self-addressed envelope. If the hall is a mess when you arrive, tell us right away with photos.',
+          'Include a separate $100 check. We shred it once we’re satisfied the Hall was left in good order, or mail it back if you include a stamped, self-addressed envelope. If the Hall is a mess when you arrive, tell us right away with photos.',
       },
       {
         question: 'Do we need insurance?',
@@ -196,12 +195,12 @@ await upsert('pages', 'about', {
     ),
     h('h2', 'How you can help'),
     p(
-      'The hall depends on donations and volunteers. ',
+      'The Hall depends on donations and volunteers. ',
       link('Make a donation', '/donate'),
       ', ',
       link('volunteer your time', '/get-involved'),
       ', or ',
-      link('rent the hall', '/rent'),
+      link('rent the Hall', '/rent'),
       ' for your next event.',
     ),
   ),
@@ -214,23 +213,23 @@ await upsert('pages', 'directions', {
     p(text('34 Main Street, Montague, MA 01351', true), ' (mail: PO Box 223). ', link('Open in Google Maps', 'https://maps.app.goo.gl/1Y94fMWp59Ld51Ez7'), '.'),
     h('h2', 'Parking'),
     p(
-      'Parking is no longer permitted directly in front of the hall on Main Street. There is plenty of on-street parking just south of the hall and around the town common.',
+      'Parking is no longer permitted directly in front of the Hall on Main Street. There is plenty of on-street parking just south of the Hall and around the town common.',
     ),
     h('h2', 'From Route 2 (east)'),
     p(
-      'Take Route 63 south from Route 2 in Erving. Follow Route 63 through all the turns in Millers Falls, then continue about 5 miles until you see the Montague Center sign at Center Street. Turn right and go one mile into the village; the hall is diagonally to the left across the common.',
+      'Take Route 63 south from Route 2 in Erving. Follow Route 63 through all the turns in Millers Falls, then continue about 5 miles until you see the Montague Center sign at Center Street. Turn right and go one mile into the village; the Hall is diagonally to the left across the common.',
     ),
     h('h2', 'From Greenfield'),
     p(
-      'Follow Main Street east to the blinking light, then continue through the turns and up the long hill on Mountain Road and Greenfield Road to the town common. The hall is on the right.',
+      'Follow Main Street east to the blinking light, then continue through the turns and up the long hill on Mountain Road and Greenfield Road to the town common. The Hall is on the right.',
     ),
     h('h2', 'From I-91'),
     p(
-      'Take exit 24 and follow Routes 5 and 10 north, then Route 116 south. Turn left on Route 47 north and travel about 4 miles. Where Route 47 turns, continue straight (do not take the connector to Route 63). As you enter Montague Center and the road bears left, the hall is on your left.',
+      'Take exit 24 and follow Routes 5 and 10 north, then Route 116 south. Turn left on Route 47 north and travel about 4 miles. Where Route 47 turns, continue straight (do not take the connector to Route 63). As you enter Montague Center and the road bears left, the Hall is on your left.',
     ),
     h('h2', 'From Amherst (Route 63)'),
     p(
-      'Drive about 18 minutes north on Route 63 to the Route 47 junction. Take the connector, turn right toward Montague Center, and look for the hall on the left side of the common.',
+      'Drive about 18 minutes north on Route 63 to the Route 47 junction. Take the connector, turn right toward Montague Center, and look for the Hall on the left side of the common.',
     ),
   ),
 })
@@ -240,10 +239,10 @@ await upsert('pages', 'get-involved', {
   summary: 'There’s a job for anyone willing to pitch in.',
   content: doc(
     p(
-      'The Montague Common Hall Corporation, formerly the Montague Grange Hall Corporation and owner of the hall since 1936, is committed to keeping the hall open and available at a reasonable cost. To fulfill that commitment, we need all the help we can get.',
+      'The Montague Common Hall Corporation, formerly the Montague Grange Hall Corporation and owner of the Hall since 1936, is committed to keeping the Hall open and available at a reasonable cost. To fulfill that commitment, we need all the help we can get.',
     ),
     p(
-      'An architect has evaluated the building and made recommendations for stabilizing the structure, improving the interior, and making the building accessible. It’s a daunting prospect, but exciting, too, and necessary if the hall is to survive as a community resource.',
+      'An architect has evaluated the building and made recommendations for stabilizing the structure, improving the interior, and making the building accessible. It’s a daunting prospect, but exciting, too, and necessary if the Hall is to survive as a community resource.',
     ),
     p(
       'Want to know what you can do to help? Truly, there’s a job for anyone willing to pitch in. A sampling from the endless list: raking leaves, trimming shrubs, cleaning, more cleaning, window-washing, minor miscellaneous repairs, major miscellaneous repairs, paperwork of various sorts, decision-making large and small, and, in a big way, fundraising. Oh, and did we mention cleaning?',
@@ -258,7 +257,7 @@ await upsert('pages', 'get-involved', {
 
 // ---------- News ----------
 await upsert('news', '2026-fundraiser', {
-  title: 'Our 2026 fundraiser: $100,000 for the hall',
+  title: 'Our 2026 fundraiser: $100,000 for the Hall',
   excerpt:
     'We need to raise $100,000 by the end of the year for a heat pump system, an accessible ramp, dehumidification, and repairs.',
   image: terracePlan.id,

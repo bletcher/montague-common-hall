@@ -69,7 +69,7 @@ export default async function ChecklistPage({
                 day: 'numeric',
                 timeZone: 'America/New_York',
               })}
-              . A board member checks the hall after each event; once that’s done, we settle your
+              . A board member checks the Hall after each event; once that’s done, we settle your
               deposit.
             </p>
             <ul className="cl-sent">

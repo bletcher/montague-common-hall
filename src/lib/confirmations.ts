@@ -86,7 +86,7 @@ export function receivedFillIns(r: RentalCopy): FillIns {
       ? `Time: full day, ${FULL_DAY_HOURS}. ${QUIET_RULE}`
       : [
           ...(eventTime !== 'not given' && eventTime !== time ? [`Event time: ${eventTime}`] : []),
-          `Time in the hall, including setup and cleanup: ${time}`,
+          `Time in the Hall, including setup and cleanup: ${time}`,
         ].join('\n'),
     attendance: r.attendance ? `about ${r.attendance}` : '',
     spaces: r.spaceLabels.join(', '),
@@ -123,11 +123,11 @@ export function messageConfirmation(m: { name: string; contactEmail: string }): 
     greeting(m.name),
     '',
     'Thank you for writing to the Montague Common Hall. Your message reached us, and a board member',
-    'will reply by email. The hall is run entirely by volunteers, so it may take a few days.',
+    'will reply by email. The Hall is run entirely by volunteers, so it may take a few days.',
     '',
     `If it is urgent, or you need to add something, reply to this email or write to ${m.contactEmail}.`,
     '',
-    `Events at the hall: ${SITE}/calendar`,
+    `Events at the Hall: ${SITE}/calendar`,
     '',
     'Friends of the Montague Common Hall',
     '34 Main Street, Montague Center, MA',

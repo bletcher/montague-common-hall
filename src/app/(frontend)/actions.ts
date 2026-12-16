@@ -61,7 +61,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   if (Number.isFinite(attendance) && attendance > maxAttendance) {
     return {
       status: 'error',
-      message: `The hall holds at most ${maxAttendance} people. Please check the expected attendance.`,
+      message: `The Hall holds at most ${maxAttendance} people. Please check the expected attendance.`,
     }
   }
 
@@ -185,7 +185,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
       ...(eventStart ? [`Event: ${formatTime(eventStart)} to ${formatTime(eventEnd)}`] : []),
       ...(fullDay
         ? []
-        : [`In the hall (setup to cleanup): ${formatTime(startTime)} to ${formatTime(endTime)}`]),
+        : [`In the Hall (setup to cleanup): ${formatTime(startTime)} to ${formatTime(endTime)}`]),
       ...(data.attendance ? [`About ${data.attendance} people`] : []),
       ...(data.needsPA || data.alcohol
         ? [

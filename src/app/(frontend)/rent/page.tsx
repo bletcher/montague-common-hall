@@ -4,7 +4,9 @@ import { RentalInquiryForm } from '@/components/Forms'
 import { PageIntro } from '@/components/PageIntro'
 import { getPage, pageMetadata } from '@/lib/pages'
 import { getClient, getSettings } from '@/lib/payload'
+import { PA_VIDEO_TEXT } from '@/lib/paVideo'
 import { alcoholPolicy, attendanceLimit } from '@/lib/rentalRules'
+import { FULL_DAY_HOURS } from '@/lib/rentalTimes'
 import { turnstileSiteKey } from '@/lib/turnstile'
 
 export const generateMetadata = (): Promise<Metadata> =>
@@ -38,21 +40,22 @@ export default async function RentPage() {
         <div className="container">
           <h2>Rates</h2>
           <div className="rate-grid">
-            {rentals.seasons?.map((s) => (
-              <div key={s.id} className="rate-card">
-                <h3>{s.name}</h3>
-                <p className="rate-dates">{s.dates}</p>
-                <p className="rate-price">
-                  <span className="num">${s.hourly}</span>/hour
-                  <span className="rate-sub">for the first {s.hourlyLimit ?? 6} hours</span>
-                </p>
-                <p className="rate-price">
-                  <span className="num">${s.dayRate}</span>/day
-                  <span className="rate-sub">for longer events</span>
-                </p>
-                {s.note && <p className="small">{s.note}</p>}
-              </div>
-            ))}
+            <div className="rate-card">
+              <h3>By the hour</h3>
+              <p className="rate-price">
+                <span className="num">${rentals.hourlyRate}</span>/hour
+                <span className="rate-sub">for up to {rentals.hourlyLimit} hours</span>
+              </p>
+            </div>
+            <div className="rate-card">
+              <h3>Full day</h3>
+              <p className="rate-price">
+                <span className="num">${rentals.dayRate}</span>/day
+                <span className="rate-sub">
+                  for more than {rentals.hourlyLimit} hours, or the whole day ({FULL_DAY_HOURS})
+                </span>
+              </p>
+            </div>
           </div>
           {rentals.extras && rentals.extras.length > 0 && (
             <table className="extras">
@@ -77,35 +80,46 @@ export default async function RentPage() {
         </div>
       </section>
 
-      {rentals.faq && rentals.faq.length > 0 && (
-        <section className="section">
-          <div className="container narrow">
-            <h2>Questions renters ask</h2>
-            <div className="faq">
-              {rentals.faq.map((q) => (
-                <details key={q.id}>
-                  <summary>{q.question}</summary>
-                  <p>{q.answer}</p>
-                </details>
-              ))}
-            </div>
-            {rentals.documents && rentals.documents.length > 0 && (
-              <>
-                <h3>Documents</h3>
-                <ul className="doc-list">
-                  {rentals.documents.map((d) =>
-                    typeof d.file === 'object' && d.file?.url ? (
-                      <li key={d.id}>
-                        <a href={d.file.url}>{d.label}</a> <span className="small">(PDF)</span>
-                      </li>
-                    ) : null,
-                  )}
-                </ul>
-              </>
+      <section className="section">
+        <div className="container narrow">
+          {rentals.faq && rentals.faq.length > 0 && (
+            <>
+              <h2 id="faq">Frequently asked questions</h2>
+              <div className="faq">
+                {rentals.faq.map((q) => (
+                  <details key={q.id}>
+                    <summary>{q.question}</summary>
+                    <p>{q.answer}</p>
+                  </details>
+                ))}
+              </div>
+            </>
+          )}
+          {rentals.documents && rentals.documents.length > 0 && (
+            <>
+              <h3>Documents</h3>
+              <ul className="doc-list">
+                {rentals.documents.map((d) =>
+                  typeof d.file === 'object' && d.file?.url ? (
+                    <li key={d.id}>
+                      <a href={d.file.url}>{d.label}</a> <span className="small">(PDF)</span>
+                    </li>
+                  ) : null,
+                )}
+              </ul>
+            </>
+          )}
+          <h3 id="pa-system">Using the PA system</h3>
+          <p>{rentals.paVideoText || PA_VIDEO_TEXT}</p>
+          <p>
+            {rentals.paVideoUrl ? (
+              <a href={rentals.paVideoUrl}>Watch the PA system video</a>
+            ) : (
+              <em>Video coming soon.</em>
             )}
-          </div>
-        </section>
-      )}
+          </p>
+        </div>
+      </section>
 
       <section className="section band-sage-light" id="request">
         <div className="container narrow">
@@ -117,7 +131,12 @@ export default async function RentPage() {
           <RentalInquiryForm
             siteKey={turnstileSiteKey()}
             email={settings.email}
-            rates={{ seasons: rentals.seasons, extras: rentals.extras }}
+            rates={{
+              hourlyRate: rentals.hourlyRate,
+              hourlyLimit: rentals.hourlyLimit,
+              dayRate: rentals.dayRate,
+              extras: rentals.extras,
+            }}
             maxAttendance={attendanceLimit(settings.maxAttendance)}
             alcoholPolicy={alcoholPolicy(settings.alcoholPolicy)}
           />

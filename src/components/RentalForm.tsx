@@ -7,7 +7,7 @@ import { submitRentalInquiry, type FormState } from '@/app/(frontend)/actions'
 import { formatTime } from '@/lib/confirmations'
 import { EVENT_TITLE_MAX, eventTypes } from '@/lib/options'
 import { LIMITS } from '@/lib/rentalListing'
-import { rentalPrice, seasonFor, type Rates } from '@/lib/rentalPrice'
+import { DEFAULT_HOURLY_LIMIT, rentalPrice, type Rates } from '@/lib/rentalPrice'
 import {
   CLEANUP_CHOICES,
   DEFAULT_PREP,
@@ -48,14 +48,6 @@ const dollars = (text?: string) => {
   const m = text?.match(/\$\s*(\d+(?:\.\d+)?)/)
   return m ? Number(m[1]) : null
 }
-/** "$40" or "$35–$40" across the seasons. */
-const range = (values: number[]) => {
-  if (values.length === 0) return null
-  const lo = Math.min(...values)
-  const hi = Math.max(...values)
-  return lo === hi ? money(lo) : `${money(lo)}–${money(hi)}`
-}
-
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section className="rf-step" aria-labelledby={`rf-step-${n}`}>
@@ -278,11 +270,7 @@ export function RentalInquiryForm({
   const fullDay = length === 'full'
   const timesWrong = !fullDay && !hall.ok
 
-  const season = seasonFor(rates, day)
-  const seasons = season ? [season] : (rates.seasons ?? [])
-  const hourly = range(seasons.map((s) => s.hourly))
-  const dayRate = range(seasons.map((s) => s.dayRate))
-  const limit = season?.hourlyLimit ?? rates.seasons?.[0]?.hourlyLimit ?? 6
+  const limit = rates.hourlyLimit ?? DEFAULT_HOURLY_LIMIT
   const paPrice = dollars(rates.extras?.find((e) => /^PA\b|PA system/i.test(e.item))?.price)
   const estimate =
     day && !timesWrong
@@ -294,13 +282,13 @@ export function RentalInquiryForm({
       <div className="form-done" role="status">
         <h3>Thank you — your request is in.</h3>
         <p>
-          A board member will reply by email, usually within a few days. The hall is run entirely by
+          A board member will reply by email, usually within a few days. The Hall is run entirely by
           volunteers, so if you have not heard back in a week, please write to{' '}
           <a href={`mailto:${email}`}>{email}</a>.
         </p>
         <p className="form-done-extra">
           <strong>Renting often?</strong> Sustaining members giving $10 or more a month receive four
-          free rental hours a year after their first year, and help keep the hall open.{' '}
+          free rental hours a year after their first year, and help keep the Hall open.{' '}
           <Link href="/donate">Become a sustaining member</Link>
         </p>
       </div>
@@ -322,7 +310,7 @@ export function RentalInquiryForm({
             placeholder="For example, Winter Contra Dance, or Sam’s 40th birthday"
           />
           <span className="rf-hint rf-field-note">
-            A public event is listed on the hall calendar under this title. A private one shows
+            A public event is listed on the Hall calendar under this title. A private one shows
             there only as “Private event.”
           </span>
         </label>
@@ -369,7 +357,7 @@ export function RentalInquiryForm({
               checked={!isPublic}
               onChange={() => setAudience('private')}
               title="Private event"
-              detail="Just your guests. The hall calendar shows it only as “Private event.”"
+              detail="Just your guests. The Hall calendar shows it only as “Private event.”"
             />
             <Choice
               name="audience"
@@ -377,15 +365,15 @@ export function RentalInquiryForm({
               checked={isPublic}
               onChange={() => setAudience('public')}
               title="Open to the public"
-              detail="Listed on the hall calendar with its title and times."
+              detail="Listed on the Hall calendar with its title and times."
             />
           </fieldset>
         )}
         {isPublic && (
           <fieldset className="rf-public">
-            <legend>For the hall calendar</legend>
+            <legend>For the Hall calendar</legend>
             <p className="rf-public-note">
-              Everything in this box goes on the public hall calendar, for anyone to see.
+              Everything in this box goes on the public Hall calendar, for anyone to see.
             </p>
             <label>
               <span className="label-text">
@@ -461,7 +449,7 @@ export function RentalInquiryForm({
             checked={!fullDay}
             onChange={() => setLength('hourly')}
             title="By the hour"
-            price={hourly && `${hourly} an hour`}
+            price={rates.hourlyRate != null && `${money(rates.hourlyRate)} an hour`}
             detail={`At least 2 hours. Past ${limit} hours, the full-day rate applies.`}
           />
           <Choice
@@ -470,14 +458,10 @@ export function RentalInquiryForm({
             checked={fullDay}
             onChange={() => setLength('full')}
             title="Full day"
-            price={dayRate && `${dayRate} for the day`}
-            detail={`The hall is yours from ${FULL_DAY_HOURS}. ${QUIET_RULE}`}
+            price={rates.dayRate != null && `${money(rates.dayRate)} for the day`}
+            detail={`The Hall is yours from ${FULL_DAY_HOURS}. ${QUIET_RULE}`}
           />
         </fieldset>
-        {!season && rates.seasons && rates.seasons.length > 1 && (
-          <p className="form-note">Rates depend on the season. Choose a date to see yours.</p>
-        )}
-
         {!fullDay && (
           <div className="rf-times">
             <div className="form-row">
@@ -524,11 +508,11 @@ export function RentalInquiryForm({
                   leave={leave}
                 />
                 <p className="rf-summary">
-                  You have the hall from {formatTime(arrive)} to {formatTime(leave)},{' '}
+                  You have the Hall from {formatTime(arrive)} to {formatTime(leave)},{' '}
                   {hoursBetween(arrive, leave)} in all. The rent covers setup and cleanup.{' '}
                   {isPublic
-                    ? `The hall calendar lists your event from ${short(eventStart)} to ${short(eventEnd)}, and notes that the hall is in use from ${short(arrive)} to ${short(leave)}.`
-                    : `The hall calendar shows “Private event” from ${short(arrive)} to ${short(leave)}.`}
+                    ? `The Hall calendar lists your event from ${short(eventStart)} to ${short(eventEnd)}, and notes that the Hall is in use from ${short(arrive)} to ${short(leave)}.`
+                    : `The Hall calendar shows “Private event” from ${short(arrive)} to ${short(leave)}.`}
                 </p>
               </>
             )}
@@ -576,7 +560,7 @@ export function RentalInquiryForm({
             name="message"
             rows={4}
             maxLength={3000}
-            placeholder="Questions, or anything we should know to get the hall ready"
+            placeholder="Questions, or anything we should know to get the Hall ready"
           />
         </label>
       </Step>

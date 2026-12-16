@@ -14,7 +14,7 @@ export const DEFAULT_REPLIES: Record<ReplyKey, { subject: string; body: string }
     subject: 'The Montague Common Hall is available for your date',
     body: `{greeting}
 
-Good news: the hall is available for your {event} on {when}.
+Good news: the Hall is available for your {event} on {when}.
 
 {the rent}, plus a separate {deposit} security deposit check.
 
@@ -40,9 +40,9 @@ ${SIGN_OFF}`,
     subject: 'Your request for the Montague Common Hall',
     body: `{greeting}
 
-Thank you for asking about the Montague Common Hall for {date}. I'm sorry, but the hall is already booked then.
+Thank you for asking about the Montague Common Hall for {date}. I'm sorry, but the Hall is already booked then.
 
-If another date would work, reply with it and I'll check. You can see what's already on at the hall at {calendar link}.
+If another date would work, reply with it and I'll check. You can see what's already on at the Hall at {calendar link}.
 
 ${SIGN_OFF}`,
   },
@@ -92,9 +92,9 @@ Thank you for using the Montague Common Hall for your {event}. We hope it went w
 
 If you haven't yet, please {still to do}.
 
-Once we've checked the hall and have your checklist, we'll shred your deposit check, or mail it back if you sent a stamped, self-addressed envelope.
+Once we've checked the Hall and have your checklist, we'll shred your deposit check, or mail it back if you sent a stamped, self-addressed envelope.
 
-We would love to see you at the hall again.
+We would love to see you at the Hall again.
 
 ${SIGN_OFF}`,
   },
@@ -112,7 +112,7 @@ export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = 
   { name: 'agreement', means: 'link to the rental agreement *' },
   { name: 'agreement if needed', means: 'the same link, only while the agreement hasn’t arrived *', in: ['paperwork'] },
   { name: 'payee', means: '“Friends of the Montague Common Hall”' },
-  { name: 'mailing address', means: 'the payee and the hall’s mailing address, on two lines' },
+  { name: 'mailing address', means: 'the payee and the Hall’s mailing address, on two lines' },
   { name: 'full day hours', means: '“8 am to 11 pm”, for a full-day rental only *', in: ['available'] },
   { name: 'quiet rule', means: '“No loud music or noise after 10 pm.”' },
   { name: 'alcohol policy', means: 'the alcohol policy, only if they’re serving alcohol *', in: ['available'] },
@@ -122,7 +122,7 @@ export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = 
   { name: 'heating or cooling', means: 'link to the heating (Oct–Apr) or cooling instructions *', in: ['before'] },
   { name: 'checklist link', means: 'the renter’s private link to the online checklist' },
   { name: 'still to do', means: 'filling in the checklist and returning the key, whichever are still to do *', in: ['thanks'] },
-  { name: 'calendar link', means: 'link to the hall calendar on the website' },
+  { name: 'calendar link', means: 'link to the Hall calendar on the website' },
   { name: 'your name', means: 'the name of the board member sending it *' },
 ]
 
@@ -150,7 +150,7 @@ What happens next
 
 This request does not reserve the date yet. A board member will check the calendar and reply by email, usually within a few days, with the price and the rental agreement. The date is yours once the signed agreement and checks arrive.
 
-The hall is run entirely by volunteers. If you have not heard back in a week, or need to change anything, reply to this email or write to {contact email}.
+The Hall is run entirely by volunteers. If you have not heard back in a week, or need to change anything, reply to this email or write to {contact email}.
 
 Rates, the rental agreement and common questions: {rates link}
 
@@ -164,12 +164,12 @@ export const RECEIVED_FILL_IN_HELP: { name: string; means: string }[] = [
   { name: 'date', means: 'the date they asked for, e.g. “Saturday, February 13, 2027”' },
   {
     name: 'times',
-    means: 'for a full day, “Time: full day, 8 am to 11 pm.” and the noise rule; otherwise the event’s times and the time in the hall, on two lines',
+    means: 'for a full day, “Time: full day, 8 am to 11 pm.” and the noise rule; otherwise the event’s times and the time in the Hall, on two lines',
   },
   { name: 'attendance', means: '“about 60” *' },
   { name: 'spaces', means: 'the spaces they chose *' },
   { name: 'also', means: 'the PA system and serving alcohol, whichever they asked for *' },
   { name: 'alcohol policy', means: 'the alcohol policy, only if they’re serving alcohol *' },
-  { name: 'contact email', means: 'the hall’s email address' },
+  { name: 'contact email', means: 'the Hall’s email address' },
   { name: 'rates link', means: 'link to the Rent the Hall page' },
 ]

@@ -3,25 +3,24 @@
  * so a quote always matches what the Rent the Hall page says.
  *
  * Rules, from the rates and the 2026 rental agreement:
- * - The season is the one whose dates (e.g. "October 2 – April 30") include the event date.
- * - A full-day rental is the season's full-day rate.
- * - Otherwise, up to the season's hourly limit (6 hours), rent is per hour with a 2-hour
- *   minimum; longer than that, it is the full-day rate.
+ * - A full-day rental is the full-day rate.
+ * - Otherwise, up to the hourly limit (6 hours), rent is per hour with a 2-hour minimum; longer
+ *   than that, it is the full-day rate.
  * - The PA system and the deposit come from the "Other charges" list.
  * Cloakroom-only rentals have their own pricing and are left for a person to work out.
  */
 
 export const MINIMUM_HOURS = 2
+export const DEFAULT_HOURLY_LIMIT = 6
 
-export type Season = {
-  name: string
-  dates: string
-  hourly: number
-  hourlyLimit?: number | null
-  dayRate: number
-}
 type Extra = { item: string; price: string }
-export type Rates = { seasons?: Season[] | null; extras?: Extra[] | null }
+export type Rates = {
+  hourlyRate?: number | null
+  /** The hourly rate is for bookings up to this many hours. */
+  hourlyLimit?: number | null
+  dayRate?: number | null
+  extras?: Extra[] | null
+}
 
 export type PriceInput = {
   date?: string | null
@@ -36,39 +35,6 @@ export type PriceInput = {
 export type Price =
   | { ok: true; rent: number; deposit: number | null; breakdown: string }
   | { ok: false; deposit: number | null; breakdown: string }
-
-const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-]
-
-/** "October 2" → 1002, so dates compare as numbers within a year. */
-const monthDay = (text: string): number | null => {
-  const m = text.trim().match(/^([a-z]+)\.?\s+(\d{1,2})$/i)
-  if (!m) return null
-  const month = MONTHS.findIndex((name) => name.startsWith(m[1].toLowerCase().slice(0, 3)))
-  return month < 0 ? null : (month + 1) * 100 + Number(m[2])
-}
-
-/** Whether a season's dates ("May 1 – October 1") include the given month-day number. */
-const seasonIncludes = (dates: string, md: number): boolean | null => {
-  const parts = dates.split(/\s*[–—-]\s*|\s+to\s+/i)
-  if (parts.length !== 2) return null
-  const from = monthDay(parts[0])
-  const to = monthDay(parts[1])
-  if (from === null || to === null) return null
-  return from <= to ? md >= from && md <= to : md >= from || md <= to // wraps past New Year
-}
 
 /** "14:30" → 14.5 */
 const hourOf = (time?: string | null): number | null => {
@@ -85,12 +51,21 @@ const dollars = (text?: string) => {
 const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`
 const hoursText = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(2).replace(/0$/, '')} hours`
 
-/** The season whose dates include the day ("2027-02-13…"), if any. */
-export function seasonFor(rates: Rates, date?: string | null): Season | undefined {
-  const day = date ? new Date(date.length === 10 ? `${date}T12:00:00Z` : date) : null
-  if (!day || Number.isNaN(day.getTime())) return undefined
-  const md = (day.getUTCMonth() + 1) * 100 + day.getUTCDate()
-  return rates.seasons?.find((s) => seasonIncludes(s.dates, md)) ?? undefined
+/**
+ * Whether two versions of a rental would be priced alike, so the rent a renter was told doesn't
+ * change by itself when the rates do.
+ */
+export function samePriceInput(a: PriceInput, b: PriceInput): boolean {
+  const key = (p: PriceInput) =>
+    JSON.stringify([
+      p.date?.slice(0, 10) ?? '',
+      p.startTime ?? '',
+      p.endTime ?? '',
+      Boolean(p.fullDay),
+      Boolean(p.needsPA),
+      [...(p.spaces ?? [])].sort(),
+    ])
+  return key(a) === key(b)
 }
 
 export function rentalPrice(rates: Rates, input: PriceInput): Price {
@@ -110,31 +85,30 @@ export function rentalPrice(rates: Rates, input: PriceInput): Price {
     return { ok: false, deposit, breakdown: 'Needs start and end times to work out the price.' }
   }
 
-  const season = seasonFor(rates, input.date)
-  if (!season) {
+  const { hourlyRate, dayRate } = rates
+  if (typeof hourlyRate !== 'number' || typeof dayRate !== 'number') {
     return {
       ok: false,
       deposit,
-      breakdown:
-        'No season in the rates covers this date. Check the season dates under Rental rates.',
+      breakdown: 'The rates are missing. An admin can set them under Rental rates & FAQ.',
     }
   }
 
   const hours = (end ?? 0) - (start ?? 0)
-  const limit = season.hourlyLimit ?? 6
-  const lines: string[] = [season.name]
+  const limit = rates.hourlyLimit ?? DEFAULT_HOURLY_LIMIT
+  const lines: string[] = []
   let rent: number
   if (input.fullDay) {
-    rent = season.dayRate
+    rent = dayRate
     lines.push(`Full day ${money(rent)}`)
   } else if (hours > limit) {
-    rent = season.dayRate
+    rent = dayRate
     lines.push(`${hoursText(hours)}: full-day rate ${money(rent)}`)
   } else {
     const billed = Math.max(hours, MINIMUM_HOURS)
-    rent = billed * season.hourly
+    rent = billed * hourlyRate
     const minimum = billed > hours ? ` (${MINIMUM_HOURS}-hour minimum)` : ''
-    lines.push(`${hoursText(billed)} × ${money(season.hourly)} = ${money(rent)}${minimum}`)
+    lines.push(`${hoursText(billed)} × ${money(hourlyRate)} = ${money(rent)}${minimum}`)
   }
 
   if (input.needsPA) {

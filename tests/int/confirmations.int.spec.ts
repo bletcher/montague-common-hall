@@ -45,7 +45,7 @@ describe('visitor confirmation emails', () => {
     expect(text).toContain('Hello Jane,')
     expect(text).toContain('Saturday, February 13, 2027')
     expect(text).toContain('Event time: 3:00 pm to 6:00 pm')
-    expect(text).toContain('Time in the hall, including setup and cleanup: 2:00 pm to 7:00 pm')
+    expect(text).toContain('Time in the Hall, including setup and cleanup: 2:00 pm to 7:00 pm')
     expect(text).toContain('the PA system')
     expect(text).toContain('does not reserve the date')
     expect(text).toContain('info@montaguecommonhall.org')
@@ -67,7 +67,7 @@ describe('visitor confirmation emails', () => {
       contactEmail: 'info@montaguecommonhall.org',
     })
     expect(text).toContain('\nTime: full day, 8 am to 11 pm. No loud music or noise after 10 pm.')
-    expect(text).not.toContain('Time in the hall')
+    expect(text).not.toContain('Time in the Hall')
     expect(text).not.toContain('Expected attendance')
     expect(text).not.toContain('Spaces:')
     expect(text).toContain('serving alcohol (see the alcohol policy below)')
@@ -104,7 +104,7 @@ describe('visitor confirmation emails', () => {
         '',
         'Thanks! You asked for Saturday, February 13, 2027:',
         'Event time: 7:00 pm to 10:00 pm',
-        'Time in the hall, including setup and cleanup: 6:30 pm to 10:30 pm',
+        'Time in the Hall, including setup and cleanup: 6:30 pm to 10:30 pm',
         '',
         'Write to info@montaguecommonhall.org.',
       ].join('\n'),

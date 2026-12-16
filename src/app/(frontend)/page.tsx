@@ -35,14 +35,14 @@ export default async function HomePage() {
             <h1>{home.heroHeading}</h1>
             <p className="lede">{home.heroText}</p>
             <div className="button-row">
-              <Link href="/calendar" className="button">
-                Event calendar
-              </Link>
-              <Link href="/directions#parking" className="button button-quiet">
+              <Link href="/directions#parking" className="button">
                 Where do I park?
               </Link>
+              <Link href="/calendar" className="button button-quiet">
+                Event calendar
+              </Link>
               <Link href="/rent" className="button button-quiet">
-                Rent the hall
+                Rent the Hall
               </Link>
             </div>
           </div>
@@ -91,8 +91,8 @@ export default async function HomePage() {
 
       <section className="section">
         <div className="container two-col">
-          <div>
-            <h2>Coming up at the hall</h2>
+          <div className="panel panel-sage">
+            <h2>Coming up at the Hall</h2>
             {calendarStatus === 'not-configured' && events.length > 0 && (
               <p className="notice">Sample events — the Google Calendar isn&apos;t connected yet.</p>
             )}
@@ -113,8 +113,8 @@ export default async function HomePage() {
               Full calendar →
             </Link>
           </div>
-          <div>
-            <h2>The hall</h2>
+          <div className="panel panel-blush">
+            <h2>The Hall</h2>
             {home.spaces && home.spaces.length > 0 && (
               <dl className="space-list">
                 {home.spaces.map((s) => (
@@ -126,7 +126,7 @@ export default async function HomePage() {
               </dl>
             )}
             <Link href="/about" className="more-link">
-              About the hall →
+              About the Hall →
             </Link>
           </div>
         </div>

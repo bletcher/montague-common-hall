@@ -82,7 +82,7 @@ const when = (c: ReplyContext) => {
   return `${formatDay(c.day)}${start && end ? `, ${start} to ${end}${event}` : ''}`
 }
 
-/** October 2 to April 30 is the heating season in the rates. */
+/** October 2 to April 30, when renters need the heating instructions rather than the cooling ones. */
 const heatingSeason = (day: string) => {
   const md = Number(day.slice(5, 7)) * 100 + Number(day.slice(8, 10))
   return md >= 1002 || md <= 430
@@ -136,7 +136,7 @@ export function replyFillIns(c: ReplyContext): FillIns {
     'getting in':
       c.access === 'key'
         ? 'a board member will hand you the key in person. Reply to this email to arrange a time.'
-        : `the key is in the lock box at the hall. The combination is ${c.lockBoxCode || '[combination]'}. Please put the key back in the lock box and close it when you leave.`,
+        : `the key is in the lock box at the Hall. The combination is ${c.lockBoxCode || '[combination]'}. Please put the key back in the lock box and close it when you leave.`,
     'key return': c.access === 'key' ? KEY_RETURN : '',
     'heating or cooling': heatOrCool || '',
     'checklist link': checklist,

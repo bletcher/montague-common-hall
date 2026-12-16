@@ -29,8 +29,8 @@ export function RenterChecklistForm({
       <div className="form-done" role="status">
         <h3>Thank you, we have your checklist.</h3>
         <p>
-          A board member checks the hall after each event; once that’s done, we settle your
-          deposit. We hope to see you at the hall again.
+          A board member checks the Hall after each event; once that’s done, we settle your
+          deposit. We hope to see you at the Hall again.
         </p>
       </div>
     )
@@ -59,7 +59,7 @@ export function RenterChecklistForm({
         ))}
       </ol>
       <label>
-        Anything broken, or needing attention at the hall?
+        Anything broken, or needing attention at the Hall?
         <textarea name="notes" rows={4} maxLength={3000} />
       </label>
       <label>

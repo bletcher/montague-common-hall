@@ -36,21 +36,21 @@ export function HallCalendarDay({ day, start, end }: { day: string; start: strin
   if (!looked || looked.day !== day) {
     return (
       <p className="day-check" aria-live="polite">
-        Checking the hall calendar…
+        Checking the Hall calendar…
       </p>
     )
   }
   if (looked.status !== 'ok') {
     return (
       <p className="day-check" aria-live="polite">
-        Couldn’t check the hall calendar just now. See the <Link href="/calendar">calendar</Link>.
+        Couldn’t check the Hall calendar just now. See the <Link href="/calendar">calendar</Link>.
       </p>
     )
   }
   if (looked.entries.length === 0) {
     return (
       <p className="day-check day-check-free" aria-live="polite">
-        Nothing on the hall calendar that day yet.
+        Nothing on the Hall calendar that day yet.
       </p>
     )
   }
@@ -61,7 +61,7 @@ export function HallCalendarDay({ day, start, end }: { day: string; start: strin
   const anyClash = looked.entries.some(clash)
   return (
     <div className="day-check" aria-live="polite">
-      <p>Already on the hall calendar that day:</p>
+      <p>Already on the Hall calendar that day:</p>
       <ul>
         {looked.entries.map((e, i) => (
           <li key={i} className={clash(e) ? 'day-check-clash' : undefined}>

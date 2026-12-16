@@ -84,7 +84,7 @@ export default async function DonatePage() {
         fallbackTitle="Donate"
         fallbackImage={{
           src: '/images/donation-box.jpg',
-          alt: 'The yellow donation box at the hall, stenciled "Donate here"',
+          alt: 'The yellow donation box at the Hall, stenciled "Donate here"',
         }}
       >
         <CampaignProgress
@@ -103,8 +103,9 @@ export default async function DonatePage() {
         )}
         {online ? (
           <div className="give-options">
-            <GiveOption option={oneTime} link={oneTime.link} widgets={widgets} />
             <GiveOption option={monthly} link={monthlyLink} widgets={widgets} />
+            <GiveOption option={oneTime} link={oneTime.link} widgets={widgets} />
+            {settings.tipNote && <p className="give-tip">{settings.tipNote}</p>}
           </div>
         ) : (
           <p className="notice">

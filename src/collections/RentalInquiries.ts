@@ -17,7 +17,7 @@ import {
 import { rentalCheckers, type Duty } from '../lib/checkerDuty'
 import { EVENT_TITLE_MAX, eventTypes, spaces } from '../lib/options'
 import { CHECK_FAILED, checkCalendar } from '../lib/calendarCheck'
-import { rentalPrice } from '../lib/rentalPrice'
+import { rentalPrice, samePriceInput, type PriceInput } from '../lib/rentalPrice'
 import { FULL_DAY } from '../lib/rentalTimes'
 import { readHandlers, type StepKey } from '../lib/rentalSteps'
 import { hallCheckDone, mergeWorkflow, readWorkflow } from '../lib/rentalWorkflow'
@@ -158,17 +158,33 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
   }
 
   const rates = await req.payload.findGlobal({ slug: 'rentals', depth: 0, req })
-  const price = rentalPrice(rates, {
-    date: data.bookedDate ?? doc.bookedDate,
-    startTime: data.bookedStart ?? doc.bookedStart,
-    endTime: data.bookedEnd ?? doc.bookedEnd,
-    fullDay: doc.fullDay,
-    needsPA: doc.needsPA,
-    spaces: doc.spaces,
+  const priceInput = (r: Partial<RentalInquiry>): PriceInput => ({
+    date: r.bookedDate,
+    startTime: r.bookedStart,
+    endTime: r.bookedEnd,
+    fullDay: r.fullDay,
+    needsPA: r.needsPA,
+    spaces: r.spaces,
   })
+  const booking = priceInput({
+    ...doc,
+    bookedDate: data.bookedDate ?? doc.bookedDate,
+    bookedStart: data.bookedStart ?? doc.bookedStart,
+    bookedEnd: data.bookedEnd ?? doc.bookedEnd,
+  })
+  const price = rentalPrice(rates, booking)
   if (doc.priceByHand && typeof doc.agreedRent === 'number') {
     data.rentDue = doc.agreedRent
     data.priceBreakdown = `Set by hand${doc.priceReason ? `: ${doc.priceReason}` : ''}. From the rates: ${price.ok ? `$${price.rent} (${price.breakdown})` : price.breakdown}`
+  } else if (
+    typeof originalDoc?.rentDue === 'number' &&
+    !originalDoc.priceByHand &&
+    samePriceInput(priceInput(originalDoc), booking)
+  ) {
+    // Nothing that sets the price has changed, so keep the rent the renter was told, even if the
+    // rates have changed since.
+    data.rentDue = originalDoc.rentDue
+    data.priceBreakdown = originalDoc.priceBreakdown
   } else {
     data.rentDue = price.ok ? price.rent : null
     data.priceBreakdown = price.breakdown
@@ -626,7 +642,7 @@ export const RentalInquiries: CollectionConfig = {
       ]),
       {
         description:
-          'The date and times agreed with the renter. They start as what was requested; change them here if the renter moves the date. The rent is worked out from the current rates when you save.',
+          'The date and times agreed with the renter. They start as what was requested; change them here if the renter moves the date. If you change the date, times, spaces or PA system, the rent is worked out again from the current rates when you save. Otherwise it stays as it was, even if the rates change.',
       },
     ),
   ],

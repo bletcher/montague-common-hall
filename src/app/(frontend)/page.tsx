@@ -35,14 +35,14 @@ export default async function HomePage() {
             <h1>{home.heroHeading}</h1>
             <p className="lede">{home.heroText}</p>
             <div className="button-row">
-              <Link href="/directions#parking" className="button">
-                Where do I park?
-              </Link>
-              <Link href="/calendar" className="button button-quiet">
+              <Link href="/calendar" className="button">
                 Event calendar
               </Link>
               <Link href="/rent" className="button button-quiet">
                 Rent the Hall
+              </Link>
+              <Link href="/directions#parking" className="button button-quiet">
+                Where do I park?
               </Link>
             </div>
           </div>

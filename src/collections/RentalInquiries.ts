@@ -86,7 +86,7 @@ export const rentalStages = [
  * - the booking starts as the requested date and times;
  * - the rent and deposit come from the rates (unless a scheduler set the rent by hand);
  * - whoever does a step is recorded as handling it, unless someone was already chosen;
- * - agreement, rent check and deposit check all in → Confirmed (and back to Date held if one
+ * - agreement, rent and deposit check all in → Confirmed (and back to Date held if one
  *   is taken out);
  * - key and checklist back and the deposit settled → Closed (and back if one is undone);
  * - the deposit goes back only once the hall checker has approved and the checklist is in.
@@ -264,7 +264,7 @@ export const RentalInquiries: CollectionConfig = {
     listSearchableFields: ['eventTitle', 'name', 'organization', 'email'],
     group: 'Inbox',
     description:
-      'Every rental, from the request on the Request a date page to the deposit. Schedulers take each one through its steps; the treasurer can record checks; any board member can add notes.',
+      'Every rental, from the request on the Request a date page to the deposit. Schedulers take each one through its steps; the treasurer can record payments; any board member can add notes.',
   },
   defaultSort: '-createdAt',
   access: {
@@ -351,7 +351,7 @@ export const RentalInquiries: CollectionConfig = {
     ]),
     step(
       'paperwork',
-      'Collect the agreement and checks',
+      'Collect the agreement, rent and deposit',
       editableBy(isSchedulerOrTreasurerField, [
         {
           name: 'agreementReceived',
@@ -364,11 +364,11 @@ export const RentalInquiries: CollectionConfig = {
           fields: [
             {
               name: 'rentReceived',
-              label: 'Rent check received',
+              label: 'Rent received',
               type: 'date',
               admin: dayOnly,
             },
-            { name: 'rentCheckNumber', label: 'Check #', type: 'text' },
+            { name: 'rentCheckNumber', label: 'Check #, or “Zeffy”', type: 'text' },
             { name: 'rentAmountReceived', label: 'Amount ($)', type: 'number', min: 0 },
           ],
         },

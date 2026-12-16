@@ -67,6 +67,7 @@ You won't need these on the first day, but someone at the hall must always be ab
 - **Google Cloud**: the project that holds the key the website uses to read the calendar.
 - **Namecheap**: where the name montaguecommonhall.org is registered. Its renewal date is in February. If it lapses, the website and the hall's email both stop.
 - **Givebutter**: donations and the newsletter.
+- **Zeffy**: rent paid online. The website only links to it; the link is in **Site settings → Rentals**.
 
 The people who hold each account are listed under **Who holds each account**, at the end of this tab. Never write passwords there.`,
   },
@@ -304,6 +305,7 @@ The website is built with widely used tools (Next.js, Payload and Cloudflare Wor
 - **Google Workspace, admin@**: (names)
 - **Google Cloud, the calendar key**: (which account)
 - **Givebutter**: (names)
+- **Zeffy**: (names)
 - **Claude plan, who pays**: (name)
 - **Where the passwords are kept**: (for example, the hall's password manager, and who can open it)`,
   },

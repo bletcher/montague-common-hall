@@ -24,6 +24,7 @@ type Lookups = {
   hallEmail: string
   mailingAddress: string
   lockBoxCode?: string | null
+  rentPaymentUrl?: string | null
   alcoholPolicy: string
   docs: ReplyContext['docs']
   /** The wording under Content → Rental emails. */
@@ -53,6 +54,7 @@ function loadLookups(): Promise<Lookups> {
       hallEmail: settings.email,
       mailingAddress: settings.mailingAddress,
       lockBoxCode: settings.lockBoxCode,
+      rentPaymentUrl: settings.rentPaymentUrl,
       alcoholPolicy: alcoholPolicy(settings.alcoholPolicy),
       docs: {
         agreement: doc(/agreement/i),
@@ -141,6 +143,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
     eventTypeLabel: eventTypes.find((t) => t.value === v.eventType)?.label ?? 'event',
     mailingAddress: lookups.mailingAddress,
     lockBoxCode: lookups.lockBoxCode,
+    rentPaymentUrl: lookups.rentPaymentUrl,
     access: workflow.access,
     alcoholPolicy: lookups.alcoholPolicy,
     siteUrl: lookups.siteUrl,

@@ -12,6 +12,7 @@ that guide, which covers the accounts, setting up a computer, and working with C
 | Content (pages, rates, photos, inquiries) | Cloudflare D1 database `montague-common-hall`, files in R2 bucket `montague-common-hall-media` | Board members, at `/admin` |
 | Events | The hall's public Google Calendar | Board members, in Google Calendar |
 | Donations and newsletter | Givebutter | Treasurer / board |
+| Rent paid online | Zeffy (the link is in Site settings → Rentals; nothing comes back to the website) | Treasurer / board |
 | Mailboxes (`info@`) | Google Workspace for Nonprofits | Workspace admin |
 | Website email (form notifications) | Cloudflare Email Sending, from `website@mail.montaguecommonhall.org` | Maintainers |
 | Domain registration | Namecheap (board member's account) | Board |

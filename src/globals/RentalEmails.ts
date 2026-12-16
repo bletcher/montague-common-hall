@@ -15,7 +15,7 @@ const when: Record<EmailKey, string> = {
   received: 'Sent by itself to the renter as soon as they send the Request a date form.',
   available: 'Sent from step 1, when the date is free.',
   taken: 'Sent from step 1, when the date is already booked.',
-  paperwork: 'Sent from step 4, when the agreement or checks are slow to arrive.',
+  paperwork: 'Sent from step 4, when the agreement, rent or deposit is slow to arrive.',
   before: 'Sent from step 5, about a week before the event.',
   thanks: 'Sent from step 7, after the event.',
 }

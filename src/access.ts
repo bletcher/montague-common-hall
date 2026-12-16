@@ -38,7 +38,7 @@ export const isSchedulerField: FieldAccess = ({ req }) => hasRole(req.user, 'sch
 /** Rental money (rent and deposit checks, income summary): used by the rental records to come. */
 export const isTreasurerField: FieldAccess = ({ req }) => hasRole(req.user, 'treasurer')
 
-/** Checks received and their numbers: recorded by whoever opens the mail. */
+/** Rent, deposit and agreement received: recorded by whoever sees them arrive. */
 export const isSchedulerOrTreasurerField: FieldAccess = ({ req }) =>
   hasRole(req.user, 'scheduler') || hasRole(req.user, 'treasurer')
 

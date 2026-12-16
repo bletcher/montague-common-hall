@@ -46,6 +46,7 @@ import * as migration_20261216_195435_board_suggestions from './20261216_195435_
 import * as migration_20261216_210000_agreement_and_dimensions from './20261216_210000_agreement_and_dimensions';
 import * as migration_20261216_230000_remove_news_page from './20261216_230000_remove_news_page';
 import * as migration_20261217_000000_request_a_date_page from './20261217_000000_request_a_date_page';
+import * as migration_20261217_010000_rent_online from './20261217_010000_rent_online';
 
 export const migrations = [
   {
@@ -287,5 +288,10 @@ export const migrations = [
     up: migration_20261217_000000_request_a_date_page.up,
     down: migration_20261217_000000_request_a_date_page.down,
     name: '20261217_000000_request_a_date_page',
+  },
+  {
+    up: migration_20261217_010000_rent_online.up,
+    down: migration_20261217_010000_rent_online.down,
+    name: '20261217_010000_rent_online',
   },
 ];

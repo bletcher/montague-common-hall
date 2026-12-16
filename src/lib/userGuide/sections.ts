@@ -61,7 +61,7 @@ Nothing changes until you click **Save**, or **Publish changes** on pages. If yo
 - **No role ticked**: can sign in, see everything, use the To-do list, add board notes to rentals, and change their own account.
 - **Editor**: the website's content: pages, the home page, photos and files, contact messages, the mailing list, and this guide.
 - **Scheduler**: rentals. Gets an email for each new rental request, replies to renters, holds dates, puts rentals on the calendar, records paperwork, and sends the lock box combination. Schedulers can see and change the lock box combination, the attendance limit and the alcohol policy, under **Admin → Site settings → Rentals**.
-- **Treasurer**: records the rent and deposit checks on each rental, settles deposits, and sees the income summary on the dashboard.
+- **Treasurer**: records the rent and deposit on each rental, settles deposits, and sees the income summary on the dashboard.
 - **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.
 
 **Hall checker** isn't a role. Any board member can be put on **Board → Hall checker duty** for a month; while they're on it, they check the hall after that month's events and record it in step 6 of the rental. For their part of this guide, click **Hall checkers** at the top.
@@ -79,7 +79,7 @@ The Rentals panel lists every rental that needs something done, in coloured grou
 - **Take off the calendar**: rentals that were withdrawn or declined but are still on the Google Calendar, so the website's calendar still shows them. Delete the entry in Google Calendar (see **Changing your mind** under Rentals).
 - **Needs a reply**: new requests, oldest first. Someone should answer within a day or two.
 - **Waiting to hear back**: the renter has been told the date is free; waiting for them to say yes.
-- **Waiting on paperwork**: the date is held. Ticks show whether the agreement, the rent check and the deposit check have arrived.
+- **Waiting on paperwork**: the date is held. Ticks show whether the agreement, the rent and the deposit check have arrived.
 - **Coming up (next 30 days)**: confirmed rentals. Ticks show whether each is on the Google Calendar and whether the Before your event email has been sent.
 - **After the event**: ticks show whether the hall has been checked, the key is back, the checklist is in, and the deposit is settled.
 
@@ -115,7 +115,7 @@ The steps are:
 1. **Check the date and reply**: see what's on the hall calendar that day, read the request, and reply to the renter.
 2. **Hold the date when they say yes**.
 3. **Put the hold on the calendar**.
-4. **Collect the agreement and checks**.
+4. **Collect the agreement, rent and deposit**.
 5. **Lock box combination or key**: a week or so before the event, send the Before your event email.
 6. **Check the hall**: the hall checker looks over the hall the morning after the event.
 7. **Checklist, key and deposit**: the renter's online checklist, the key, and the deposit.
@@ -167,7 +167,7 @@ On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole bo
 2. The first box in the step says what's on the hall calendar that day: nothing, other things that don't overlap, or something that **overlaps** the requested times (marked with a red bar). It's checked when the request arrives and again whenever the date or times change. If it says the calendar couldn't be checked, look at the hall calendar yourself.
 3. Read the booking at the top of the page, and what the renter wrote, which is shown in the step.
 4. If the date is free, click **Draft in Gmail** next to **Date available**. If it isn't, use **Date taken**. Google asks for the hall's info@ account first: choose it, or sign in to it if asked.
-5. Gmail opens a new message to the renter, already written: the date and times, the rent, the deposit, a link to the rental agreement, and where to mail the checks. For a full day it gives the hours (8 am to 11 pm) and the noise rule, and if the renter said alcohol will be served it includes the alcohol policy. Change anything you like. (The wording of all these emails is under **Content → Rental emails**; see "Rentals: changing the emails to renters".) **Check that the From line shows info@ before you send.**
+5. Gmail opens a new message to the renter, already written: the date and times, the rent with the link for paying it online, the deposit, a link to the rental agreement, and where to bring or mail the agreement and checks. For a full day it gives the hours (8 am to 11 pm) and the noise rule, and if the renter said alcohol will be served it includes the alcohol policy. Change anything you like. (The wording of all these emails is under **Content → Rental emails**; see "Rentals: changing the emails to renters".) **Check that the From line shows info@ before you send.**
 6. Back on the rental, it asks **Did you send it?** Once you've sent the email, click **Yes, it's sent**. (Click **Not yet** if you didn't.) Then click **Save** in the step. **Date available** marks the rental as replied and moves it on to step 2. **Date taken** marks it as declined.
 
 Each reply then shows **Sent** with the date and who sent it, and step 2 says whether the Date available email has gone, so no one sends it twice. The dashboard shows it too.
@@ -197,21 +197,31 @@ To change the times, or set the rent by hand, before you reply: click **Details*
   },
   {
     key: 'rentals-paperwork',
-    title: 'Rentals: paperwork and checks',
+    title: 'Rentals: paperwork and payments',
     audience: ['scheduler', 'treasurer'],
-    markdown: `Step 4, **Collect the agreement and checks**. A rental is confirmed once three things arrive: the signed rental agreement, the rent check and the deposit check. They're two separate checks, both payable to **Friends of the Montague Common Hall**, mailed to the hall's mailing address (from Site settings). While you wait, the step says **Waiting for the renter** and how many have arrived, such as "1 of 3 in".
+    markdown: `Step 4, **Collect the agreement, rent and deposit**. A rental is confirmed once three things arrive: the signed rental agreement, the rent and the deposit check.
+
+- **The rent** can be paid online or by check. The **Date available** email gives the renter the link to the hall's **Zeffy** page and the exact amount to enter. The link isn't on the public website, so nobody pays before they've been told the date is free.
+- **The deposit** is always a separate check, even when the rent is paid online. It's held until the hall has been checked.
+- The agreement and any checks go in the mailbox at 17 Main Street, or to the hall's mailing address (from Site settings). Checks are payable to **Friends of the Montague Common Hall**.
+
+While you wait, the step says **Waiting for the renter** and how many have arrived, such as "1 of 3 in".
 
 As each one arrives, open step 4 and fill in:
 
 - **Signed agreement received**: the date it came.
-- **Rent check received**: the date, the check number and the amount.
+- **Rent received**: the date, the check number (or "Zeffy" if it was paid online) and the amount.
 - **Deposit check received**: the date and the check number.
 
 Click **Save**. When all three are in, the rental is confirmed by itself.
 
+### Rent paid online
+
+The website doesn't know when someone pays on Zeffy. Someone who can sign in to the hall's Zeffy account has to look there, then record the payment here. **Renters type the amount themselves, so compare it with the rent on the rental before you record it.** If they paid too little, reply and ask for the rest. If they paid too much, or the rental is called off, refund them in Zeffy.
+
 If the renter is serving alcohol, they also need a one-day insurance rider. Step 4 reminds you, and has an **Alcohol insurance rider received** box to tick when their copy arrives. The rental is confirmed without it, so check it before the event.
 
-If something is slow to arrive, the **Paperwork reminder** in the step lists only what's still missing (including the insurance rider, if they're serving alcohol), with a link to the agreement and the mailing address.
+If something is slow to arrive, the **Paperwork reminder** in the step lists only what's still missing (including the insurance rider, if they're serving alcohol), with the payment link if the rent hasn't come, a link to the agreement, and where to bring things.
 
 The treasurer can fill these in too.`,
   },
@@ -361,7 +371,7 @@ The Rent the Hall page's title, introduction and photo are under **Pages → Ren
     audience: ['scheduler', 'editor'],
     markdown: `The emails to renters are written under **Content → Rental emails**: **Request received**, which the website sends by itself as soon as someone sends the Request a date form, and the emails schedulers send from a rental's steps (**Date available**, **Date taken**, **Paperwork reminder**, **Before your event** and **Thank you**). Editors and schedulers can change them. There's a tab for each email, with its **Subject** and the **Email** itself, in the same kind of edit box as the website's pages.
 
-Words in curly brackets, like **{greeting}** or **{when}**, are filled in for each rental (when a scheduler clicks **Draft in Gmail** or **Copy**, or when Request received is sent). Each tab lists the ones it can use and what they become. Type them exactly as listed, braces included. Some, such as **{alcohol policy}**, are empty for some rentals: then the whole line they're on is left out, so give them a line of their own.
+Words in curly brackets, like **{greeting}** or **{when}**, are filled in for each rental (when a scheduler clicks **Draft in Gmail** or **Copy**, or when Request received is sent). Each tab lists the ones it can use and what they become. Type them exactly as listed, braces included. Some, such as **{alcohol policy}** or **{payment link}**, are empty for some rentals: then the whole line they're on is left out, so give them a line of their own.
 
 - **Request received** goes out by itself, so check it carefully after changing it. Its fill-ins repeat only what the renter chose on the form (the date, times and so on), never their own words.
 - **Bold**, italics and headings don't carry over: the emails are plain text. A link shows as its words followed by the address.
@@ -497,7 +507,7 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
 - **Calendar**: the Google Calendar ID the website reads from.
 - **Donations**: the Donate page's options; see "Donations".
 - **Announcement bar**: a short notice at the top of every page, with an optional link. Tick **Show announcement** to turn it on, and untick it to take it down.
-- **Rentals**: the lock box combination, the most people allowed in the hall (the Request a date form won't take a larger attendance), and the alcohol policy sent to renters who serve alcohol. Schedulers can change this tab too.`,
+- **Rentals**: the lock box combination, the most people allowed in the hall (the Request a date form won't take a larger attendance), and the alcohol policy sent to renters who serve alcohol. It also has the **Link for paying rent online**, the hall's Zeffy page, which goes in the emails to renters. If it's empty, the emails ask for a check. Schedulers can change this tab too, except the payment link: only admins can, because it decides where renters' money goes.`,
   },
   {
     key: 'board-members',

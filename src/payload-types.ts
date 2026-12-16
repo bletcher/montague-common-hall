@@ -335,7 +335,7 @@ export interface News {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * Every rental, from the request on the Request a date page to the deposit. Schedulers take each one through its steps; the treasurer can record checks; any board member can add notes.
+ * Every rental, from the request on the Request a date page to the deposit. Schedulers take each one through its steps; the treasurer can record payments; any board member can add notes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rental-inquiries".
@@ -1189,6 +1189,10 @@ export interface SiteSetting {
    */
   lockBoxCode?: string | null;
   /**
+   * The Hall’s Zeffy page for rent. The “Date available” and “Paperwork reminder” emails give it to renters with the exact amount to enter. Leave empty to take checks only. Only admins can change it.
+   */
+  rentPaymentUrl?: string | null;
+  /**
    * The Request a date form won’t accept a larger expected attendance, and says what the limit is.
    */
   maxAttendance?: number | null;
@@ -1422,6 +1426,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   announcementText?: T;
   announcementLink?: T;
   lockBoxCode?: T;
+  rentPaymentUrl?: T;
   maxAttendance?: T;
   alcoholPolicy?: T;
   updatedAt?: T;

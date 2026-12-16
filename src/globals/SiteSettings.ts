@@ -167,7 +167,7 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Rentals',
           description:
-            'Schedulers and admins can change this tab. The lock box combination is never shown on the public website; the attendance limit and alcohol policy are.',
+            'Schedulers and admins can change this tab, except the payment link, which only admins can. The lock box combination and the payment link are never shown on the public website; the attendance limit and alcohol policy are.',
           fields: [
             {
               name: 'lockBoxCode',
@@ -177,6 +177,18 @@ export const SiteSettings: GlobalConfig = {
               admin: {
                 description:
                   'The combination for the key lock box at the hall. Schedulers give it to renters once a rental is confirmed. Change it here whenever the box is reset.',
+              },
+            },
+            {
+              name: 'rentPaymentUrl',
+              label: 'Link for paying rent online',
+              type: 'text',
+              validate: httpsOnly,
+              // Admins only, because it decides where renters' money goes.
+              access: { read: isSchedulerField, update: isAdminField },
+              admin: {
+                description:
+                  'The Hall’s Zeffy page for rent. The “Date available” and “Paperwork reminder” emails give it to renters with the exact amount to enter. Leave empty to take checks only. Only admins can change it.',
               },
             },
             {

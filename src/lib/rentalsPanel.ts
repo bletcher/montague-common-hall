@@ -159,7 +159,7 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
             late: dayNumber(eventDay(r)) - dayNumber(today) < 7,
             ticks: [
               { label: 'Agreement', done: Boolean(r.agreementReceived) },
-              { label: 'Rent check', done: Boolean(r.rentReceived) },
+              { label: 'Rent', done: Boolean(r.rentReceived) },
               { label: 'Deposit check', done: Boolean(r.depositReceived) },
             ],
           }),

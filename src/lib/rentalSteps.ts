@@ -14,7 +14,7 @@ export const STEPS: { key: StepKey; title: string }[] = [
   { key: 'reply', title: 'Check the date and reply' },
   { key: 'yes', title: 'Hold the date when they say yes' },
   { key: 'calendar', title: 'Put the hold on the calendar' },
-  { key: 'paperwork', title: 'Collect the agreement and checks' },
+  { key: 'paperwork', title: 'Collect the agreement, rent and deposit' },
   { key: 'lockbox', title: 'Lock box combination or key' },
   { key: 'check', title: 'Check the hall' },
   { key: 'after', title: 'Checklist, key and deposit' },
@@ -123,7 +123,7 @@ export function rentalProgress(v: StepValues, today: string): Progress {
     reply: done.reply ? 'Replied' : undefined,
     yes: done.yes ? 'Date held' : undefined,
     calendar: done.calendar ? 'On the calendar' : undefined,
-    paperwork: done.paperwork ? 'Agreement and both checks in' : `${paperwork} of 3 in`,
+    paperwork: done.paperwork ? 'Agreement, rent and deposit in' : `${paperwork} of 3 in`,
     lockbox: v.lockBoxCodeSent ? `Sent ${when(v.lockBoxCodeSent.slice(0, 10))}` : undefined,
     check: hallCheckSummary(v.hallCheck) ?? (hasDay ? `The day after, ${when(shift(v.day, 1))}` : undefined),
     after:

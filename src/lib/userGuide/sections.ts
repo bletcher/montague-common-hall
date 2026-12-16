@@ -106,7 +106,7 @@ Everything else (pages, photos, messages and the rest) is in the menu on the lef
     markdown: `Every rental is a record under **Inbox → Rentals**, from the request to the returned deposit. Each is listed by its **event title**, the name the renter gave the event (older rentals were given one from the kind of event and who it's for; change it under **Details** if you like). The list also shows the renter, the kind of event, the date and the stage, and the search box finds rentals by title, renter, group or email. Open one and it shows, from the top:
 
 - **The booking at a glance**: the date, the hall and event times, the kind of event, what the renter asked for, and the rent and deposit.
-- **Seven numbered steps**, like the steps of the Rent the Hall form. The step the rental has reached is open and shaded, with its number filled in. Finished steps have a tick and fold away to one line. Click any step to open or close it.
+- **Seven numbered steps**, like the steps of the Request a date form. The step the rental has reached is open and shaded, with its number filled in. Finished steps have a tick and fold away to one line. Click any step to open or close it.
 - **Board notes**, for anything the board should know. Any board member can add them, and renters never see them.
 - **Details**, at the bottom: everything the renter sent, and the agreed date, times and rent, to change if you need to.
 
@@ -144,9 +144,9 @@ Each scheduler gets an email when a new request arrives (if no one is ticked as 
     key: 'rentals-form',
     title: 'Rentals: what renters fill in',
     audience: ['scheduler'],
-    markdown: `The **Rent the Hall** page asks renters, in four steps:
+    markdown: `The **Request a date** page has the form renters fill in. The Rent the Hall and Contact pages link to it. It asks, in four steps:
 
-1. **Their event**: a title for it (required, such as "Winter Contra Dance" or "Sam's 40th birthday"), the type of event, and whether it's **private or public**. A private party or celebration is always private, so the form doesn't ask who it's for. Private events show as "Private event" on the public calendar, without the renter's name or the event's title. For a **public** event the form also asks, in a box marked as going on the public calendar, for a few words **about the event** and whether they'll **sell tickets**. If they will, it asks the ticket price and a web address where people can buy them.
+1. **Their event**: a title for it (required, such as "Winter Contra Dance" or "Sam's 40th birthday"), the type of event, and whether it's **private or public**. It starts at private. Private events show as "Private event" on the public calendar, without the renter's name or the event's title. For a **public** event the form also asks, in a box marked as going on the public calendar, for a few words **about the event** and whether they'll **sell tickets**. If they will, it asks the ticket price and a web address where people can buy them.
 2. **By the hour or full day**. A full day is **8 am to 11 pm**, with no loud music or noise after 10 pm. It uses the full-day rate and needs no times.
 3. **The date**. When they pick a date, the form lists what's already on the hall calendar that day and marks anything that overlaps.
 4. **The times**. They give when the event starts and ends (in 15-minute steps), and how long they need before it to set up and after it to clean up: half an hour each unless they change it. Cleanup can't be less than half an hour. The form works out when they arrive and leave, and shows the setup, the event and the cleanup on a bar. The rent covers the whole time, from arriving to leaving.
@@ -348,7 +348,7 @@ To charge something different (for a recurring or low-impact discount, a sustain
 
 Open **Content → Rental rates & FAQ**:
 
-- **Rates** tab: the hourly rate, how many hours it applies up to, and the full-day rate. Also the **Other charges** and **Rate notes**. The Rent the Hall page and the rental form change as soon as you save. The rental agreement is a PDF that gives the rates too, so replace it at the same time (see Documents below).
+- **Rates** tab: the hourly rate, how many hours it applies up to, and the full-day rate. Also the **Other charges** and **Rate notes**. The Rent the Hall page and the Request a date form change as soon as you save. The rental agreement is a PDF that gives the rates too, so replace it at the same time (see Documents below).
 - **FAQ** tab: the questions and answers on the Rent the Hall page.
 - **Documents** tab: the rental agreement, the renter checklist, and the heating and cooling instructions. The replies to renters find these by their labels, so keep the words "agreement", "checklist", "heating" and "cooling" in the labels. To replace one, upload the new PDF under Photos & files first, then choose it here.
 - **PA system video** tab: the link to the video that shows renters how to use the PA system, and a few words about it. Until there's a link, the page says the video is coming soon.
@@ -359,7 +359,7 @@ The Rent the Hall page's title, introduction and photo are under **Pages → Ren
     key: 'rental-emails',
     title: 'Rentals: changing the emails to renters',
     audience: ['scheduler', 'editor'],
-    markdown: `The emails to renters are written under **Content → Rental emails**: **Request received**, which the website sends by itself as soon as someone sends the Rent the Hall form, and the emails schedulers send from a rental's steps (**Date available**, **Date taken**, **Paperwork reminder**, **Before your event** and **Thank you**). Editors and schedulers can change them. There's a tab for each email, with its **Subject** and the **Email** itself, in the same kind of edit box as the website's pages.
+    markdown: `The emails to renters are written under **Content → Rental emails**: **Request received**, which the website sends by itself as soon as someone sends the Request a date form, and the emails schedulers send from a rental's steps (**Date available**, **Date taken**, **Paperwork reminder**, **Before your event** and **Thank you**). Editors and schedulers can change them. There's a tab for each email, with its **Subject** and the **Email** itself, in the same kind of edit box as the website's pages.
 
 Words in curly brackets, like **{greeting}** or **{when}**, are filled in for each rental (when a scheduler clicks **Draft in Gmail** or **Copy**, or when Request received is sent). Each tab lists the ones it can use and what they become. Type them exactly as listed, braces included. Some, such as **{alcohol policy}**, are empty for some rentals: then the whole line they're on is left out, so give them a line of their own.
 
@@ -392,9 +392,9 @@ Words in curly brackets, like **{greeting}** or **{when}**, are filled in for ea
 - **Photo** and **Photo size**: beside the text, or wide above it (wide suits landscape photos).
 - **Page text**.
 
-On **Rent the Hall**, **Calendar**, **Donate** and **Contact**, your text appears at the top, and the rates, calendar, donation buttons or form are added below it automatically.
+On **Rent the Hall**, **Request a date**, **Calendar**, **Donate** and **Contact**, your text appears at the top, and the rates, calendar, donation buttons or form are added below it automatically.
 
-The site's main pages (About, Rent the Hall, Calendar, Donate, Get Involved, Directions and Contact) can be edited but not deleted, and their web addresses can't change. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
+The site's main pages (About, Rent the Hall, Request a date, Calendar, Donate, Get Involved, Directions and Contact) can be edited but not deleted, and their web addresses can't change. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
 
 There is no News page any more. **Content → Old news posts** keeps the old newsletters and posts, which still open at their own addresses. Announcements go out in the newsletter, or in the announcement bar (**Site settings → Announcement bar**).
 
@@ -497,7 +497,7 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
 - **Calendar**: the Google Calendar ID the website reads from.
 - **Donations**: the Donate page's options; see "Donations".
 - **Announcement bar**: a short notice at the top of every page, with an optional link. Tick **Show announcement** to turn it on, and untick it to take it down.
-- **Rentals**: the lock box combination, the most people allowed in the hall (the Rent the Hall form won't take a larger attendance), and the alcohol policy sent to renters who serve alcohol. Schedulers can change this tab too.`,
+- **Rentals**: the lock box combination, the most people allowed in the hall (the Request a date form won't take a larger attendance), and the alcohol policy sent to renters who serve alcohol. Schedulers can change this tab too.`,
   },
   {
     key: 'board-members',

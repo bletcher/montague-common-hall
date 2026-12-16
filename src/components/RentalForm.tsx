@@ -51,12 +51,12 @@ const dollars = (text?: string) => {
 function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section className="rf-step" aria-labelledby={`rf-step-${n}`}>
-      <h3 className="rf-step-title" id={`rf-step-${n}`}>
+      <h2 className="rf-step-title" id={`rf-step-${n}`}>
         <span className="rf-step-num" aria-hidden="true">
           {n}
         </span>
         {title}
-      </h3>
+      </h2>
       <div className="rf-step-body">{children}</div>
     </section>
   )
@@ -259,9 +259,7 @@ export function RentalInquiryForm({
   const [endChosen, setEventEnd] = useState<string>()
   const [setup, setSetup] = useState(DEFAULT_PREP)
   const [cleanup, setCleanup] = useState(DEFAULT_PREP)
-  // A private party is never open to the public, so the form doesn't ask who it's for.
-  const privateParty = eventType === 'private-party'
-  const isPublic = audience === 'public' && !privateParty
+  const isPublic = audience === 'public'
   const eventEnd = endChosen ?? later(eventStart, 2)
   const hall = hallTimes(eventStart, eventEnd, setup, cleanup)
   const arrive = hall.ok ? hall.arrive : eventStart
@@ -280,7 +278,7 @@ export function RentalInquiryForm({
   if (state.status === 'sent') {
     return (
       <div className="form-done" role="status">
-        <h3>Thank you — your request is in.</h3>
+        <h2>Thank you — your request is in.</h2>
         <p>
           A board member will reply by email, usually within a few days. The Hall is run entirely by
           volunteers, so if you have not heard back in a week, please write to{' '}
@@ -348,27 +346,25 @@ export function RentalInquiryForm({
             />
           </label>
         </div>
-        {!privateParty && (
-          <fieldset className="rf-choices">
-            <legend>Who is it for?</legend>
-            <Choice
-              name="audience"
-              value="private"
-              checked={!isPublic}
-              onChange={() => setAudience('private')}
-              title="Private event"
-              detail="Just your guests. The Hall calendar shows it only as “Private event.”"
-            />
-            <Choice
-              name="audience"
-              value="public"
-              checked={isPublic}
-              onChange={() => setAudience('public')}
-              title="Open to the public"
-              detail="Listed on the Hall calendar with its title and times."
-            />
-          </fieldset>
-        )}
+        <fieldset className="rf-choices">
+          <legend>Who is it for?</legend>
+          <Choice
+            name="audience"
+            value="private"
+            checked={!isPublic}
+            onChange={() => setAudience('private')}
+            title="Private event"
+            detail="Just your guests. The Hall calendar shows it only as “Private event.”"
+          />
+          <Choice
+            name="audience"
+            value="public"
+            checked={isPublic}
+            onChange={() => setAudience('public')}
+            title="Open to the public"
+            detail="Listed on the Hall calendar with its title and times."
+          />
+        </fieldset>
         {isPublic && (
           <fieldset className="rf-public">
             <legend>For the Hall calendar</legend>

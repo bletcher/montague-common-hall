@@ -156,7 +156,7 @@ A change to the README doesn't show on the website, which is what makes this a s
     audience: ['maintainer'],
     markdown: `### Asking well
 
-- Say **what you want and why**, as you would to a helpful person who can't see your screen: "Renters keep missing the cleanup question on the Rent the Hall page. Make it stand out more."
+- Say **what you want and why**, as you would to a helpful person who can't see your screen: "Renters keep missing the cleanup question on the Request a date page. Make it stand out more."
 - Say **where**: the page's name or address, and whether you mean the public website or the admin.
 - **Show it.** Paste a screenshot into the message box, or click **+** and attach a file. Cover names, phone numbers and emails first.
 - Do **one thing at a time**, and start a new conversation for each new subject. Click the Claude icon on VS Code's left edge to see your past conversations.

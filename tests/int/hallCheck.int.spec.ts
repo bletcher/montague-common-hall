@@ -145,7 +145,7 @@ describe('the renter’s checklist', () => {
   it('goes in the Before your event and Thank you emails', () => {
     const c: ReplyContext = {
       name: 'Jane',
-      eventTypeLabel: 'Private party or celebration',
+      eventTypeLabel: 'Party or celebration',
       day: '2027-03-20',
       mailingAddress: 'PO Box 223, Montague, MA 01351',
       siteUrl: 'https://montaguecommonhall.org',

@@ -187,7 +187,7 @@ export const SiteSettings: GlobalConfig = {
               defaultValue: MAX_ATTENDANCE,
               admin: {
                 description:
-                  'The Rent the Hall form won’t accept a larger expected attendance, and says what the limit is.',
+                  'The Request a date form won’t accept a larger expected attendance, and says what the limit is.',
               },
             },
             {

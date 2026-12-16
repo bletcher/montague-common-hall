@@ -4,25 +4,21 @@ import type { ReactNode } from 'react'
 export const isMapUrl = (url?: string | null) =>
   Boolean(url && /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.[a-z.]+\/maps|maps\.google\.)/i.test(url))
 
-type Props = { href: string; children?: ReactNode; className?: string; textFirst?: boolean }
+type Props = { href: string; children?: ReactNode }
 
 /** A Google Maps link with a small street map of the hall next to the link text. */
-export function MapLink({ href, children = 'Open in Google Maps', className, textFirst }: Props) {
-  // A saved OpenStreetMap image (scripts/make-map-thumb.mjs), so no map service is called.
-  const map = (
-    <img
-      src="/images/map-thumb.png"
-      alt="Street map of Montague Center with the Hall marked"
-      width={400}
-      height={200}
-      loading="lazy"
-    />
-  )
+export function MapLink({ href, children = 'Open in Google Maps' }: Props) {
   return (
-    <a href={href} className={['map-link', textFirst && 'map-link-text-first', className].filter(Boolean).join(' ')}>
-      {!textFirst && map}
+    <a href={href} className="map-link">
+      {/* A saved OpenStreetMap image (scripts/make-map-thumb.mjs), so no map service is called. */}
+      <img
+        src="/images/map-thumb.png"
+        alt="Street map of Montague Center with the Hall marked"
+        width={400}
+        height={200}
+        loading="lazy"
+      />
       <span>{children}</span>
-      {textFirst && map}
     </a>
   )
 }

@@ -36,7 +36,7 @@ const dayOnly = { date: { pickerAppearance: 'dayOnly' as const, displayFormat: '
 
 const SECTION = '/components/admin/RentalSteps#RentalSection'
 
-/** A numbered step of the rental, drawn like the steps of the Rent the Hall form. */
+/** A numbered step of the rental, drawn like the steps of the Request a date form. */
 const step = (key: StepKey, label: string, fields: Field[]): Field => ({
   type: 'collapsible',
   label,
@@ -264,7 +264,7 @@ export const RentalInquiries: CollectionConfig = {
     listSearchableFields: ['eventTitle', 'name', 'organization', 'email'],
     group: 'Inbox',
     description:
-      'Every rental, from the request on the Rent the Hall page to the deposit. Schedulers take each one through its steps; the treasurer can record checks; any board member can add notes.',
+      'Every rental, from the request on the Request a date page to the deposit. Schedulers take each one through its steps; the treasurer can record checks; any board member can add notes.',
   },
   defaultSort: '-createdAt',
   access: {

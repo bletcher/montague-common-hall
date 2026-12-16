@@ -69,8 +69,7 @@ export async function submitRentalInquiry(_prev: FormState, form: FormData): Pro
   // times and how long they need to set up before and clean up after; the hall is booked, and
   // the rent charged, from arrival to leaving.
   const fullDay = form.get('length') === 'full'
-  // A private party is never open to the public: the form doesn't ask.
-  const isPublic = form.get('audience') === 'public' && eventType !== 'private-party'
+  const isPublic = form.get('audience') === 'public'
   const clockTime = (key: string) => {
     const t = text(form, key, 5)
     return !fullDay && /^\d{2}:\d{2}$/.test(t) ? t : ''

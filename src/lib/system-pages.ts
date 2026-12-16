@@ -5,6 +5,7 @@
 export const SYSTEM_PAGES: Record<string, string> = {
   about: 'About the Hall',
   rent: 'Rent the Hall',
+  'request-a-date': 'Request a date',
   calendar: 'Calendar',
   donate: 'Donate',
   directions: 'Directions',

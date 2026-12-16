@@ -374,16 +374,6 @@ a:hover {
   margin-top: 6px;
   text-decoration: underline;
 }
-.map-link-text-first span {
-  margin: 0 0 8px;
-}
-.map-link-small {
-  max-width: none;
-  margin: 0 0 12px;
-}
-.map-link-small img {
-  max-width: 220px;
-}
 .pdf {
   margin: 0 0 24px;
 }
@@ -758,6 +748,9 @@ a:hover {
 .rental-form {
   max-width: 46rem;
   gap: 32px;
+}
+.request-page .rental-form {
+  margin-top: 32px;
 }
 .rf-step {
   position: relative;

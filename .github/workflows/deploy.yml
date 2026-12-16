@@ -56,7 +56,7 @@ jobs:
       - name: Smoke test
         # A fresh deploy can take a little while to reach every edge location, so retry briefly.
         run: |
-          for path in / /rent /calendar /donate /contact /admin/login; do
+          for path in / /rent /request-a-date /calendar /donate /contact /admin/login; do
             for attempt in 1 2 3 4 5 6; do
               code=$(curl -s -o /dev/null -w '%{http_code}' "${{ vars.SITE_URL }}$path")
               [ "$code" = "200" ] && break

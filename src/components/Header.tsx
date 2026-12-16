@@ -10,7 +10,6 @@ export const NAV = [
   { href: '/calendar', label: 'Calendar' },
   { href: '/get-involved', label: 'Get Involved' },
   { href: '/directions', label: 'Directions' },
-  { href: '/contact', label: 'Contact' },
 ]
 
 export function Header() {

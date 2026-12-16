@@ -104,7 +104,7 @@ ${SIGN_OFF}`,
 export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = [
   { name: 'greeting', means: '“Hello Jane,” (just “Hello,” if the name looks odd)' },
   { name: 'first name', means: 'the renter’s first name' },
-  { name: 'event', means: 'the kind of event, e.g. “private party or celebration”' },
+  { name: 'event', means: 'the kind of event, e.g. “party or celebration”' },
   { name: 'when', means: 'the date and times, e.g. “Saturday, February 13, 2027, 2:00 pm to 7:00 pm”' },
   { name: 'date', means: 'the date alone' },
   { name: 'the rent', means: '“The rent is $220 (how it was worked out)”', in: ['available'] },
@@ -127,7 +127,7 @@ export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = 
 ]
 
 /**
- * The email a renter gets by itself as soon as they send the Rent the Hall form. It goes to
+ * The email a renter gets by itself as soon as they send the Request a date form. It goes to
  * whatever address was typed into the form, so its fill-ins repeat only checked values (dates,
  * times, choices from our own lists), never the renter's own words (see src/lib/confirmations).
  */

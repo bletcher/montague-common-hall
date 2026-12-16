@@ -686,7 +686,7 @@ type SectionProps = {
 
 /**
  * One step of a rental (or one section of its Details): a numbered heading like the steps of the
- * Rent the Hall form, that opens to show what to do and the step's own fields. The step the
+ * Request a date form, that opens to show what to do and the step's own fields. The step the
  * rental is at is open and marked; finished steps fold away to a line.
  */
 export function RentalSection(props: SectionProps) {

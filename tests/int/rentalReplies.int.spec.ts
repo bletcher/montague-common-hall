@@ -12,7 +12,7 @@ import { DEFAULT_REPLIES } from '@/lib/rentalEmailDefaults'
 
 const base: ReplyContext = {
   name: 'Jane Smith',
-  eventTypeLabel: 'Private party or celebration',
+  eventTypeLabel: 'Party or celebration',
   day: '2027-02-13',
   start: '14:00',
   end: '19:00',

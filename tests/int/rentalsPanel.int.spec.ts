@@ -31,8 +31,8 @@ describe('rentals panel', () => {
     )
     expect(g.key).toBe('reply')
     expect(g.rows.map((r) => r.title)).toEqual([
-      'Older · Private party or celebration',
-      'Newer · Private party or celebration',
+      'Older · Party or celebration',
+      'Newer · Party or celebration',
     ])
     expect(g.rows[0]).toMatchObject({ when: 'came in 12 days ago', late: true })
     expect(g.rows[1]).toMatchObject({ when: 'came in yesterday', late: false })

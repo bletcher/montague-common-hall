@@ -212,7 +212,7 @@ export default async function CalendarPage({ searchParams }: Props) {
         </div>
 
         <p className="small">
-          Planning an event? <Link href="/rent">See rates and request a date</Link>.
+          Planning an event? <Link href="/rent">See the rates</Link> or <Link href="/request-a-date">request a date</Link>.
         </p>
       </div>
     </section>

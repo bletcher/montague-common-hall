@@ -1,7 +1,7 @@
 /** Choices shared by the rental form (browser) and the Rental inquiries collection (admin). */
 
 export const eventTypes = [
-  { label: 'Private party or celebration', value: 'private-party' },
+  { label: 'Party or celebration', value: 'private-party' },
   { label: 'Wedding or reception', value: 'wedding' },
   { label: 'Concert or performance', value: 'performance' },
   { label: 'Dance', value: 'dance' },
@@ -17,5 +17,5 @@ export const spaces = [
   { label: 'Kitchen and dining hall', value: 'kitchen' },
 ]
 
-/** The longest event title the Rent the Hall form takes. */
+/** The longest event title the Request a date form takes. */
 export const EVENT_TITLE_MAX = 100

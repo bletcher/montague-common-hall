@@ -28,7 +28,7 @@ describe('visitor confirmation emails', () => {
   it('repeats the checked details of a rental request but never free text', () => {
     const { subject, text } = rentalConfirmation({
       name: 'Jane Smith',
-      eventTypeLabel: 'Private party or celebration',
+      eventTypeLabel: 'Party or celebration',
       isPublic: false,
       preferredDate: '2027-02-13',
       startTime: '14:00',

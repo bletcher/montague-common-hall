@@ -12,7 +12,7 @@ const canEdit: Access = ({ req }) =>
 export type EmailKey = 'received' | ReplyKey
 
 const when: Record<EmailKey, string> = {
-  received: 'Sent by itself to the renter as soon as they send the Rent the Hall form.',
+  received: 'Sent by itself to the renter as soon as they send the Request a date form.',
   available: 'Sent from step 1, when the date is free.',
   taken: 'Sent from step 1, when the date is already booked.',
   paperwork: 'Sent from step 4, when the agreement or checks are slow to arrive.',

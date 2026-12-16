@@ -5,6 +5,8 @@
  */
 import type { ReplyKey } from './rentalReplies'
 
+const PAY_ONLINE = `To pay the rent online, go to {payment link} and enter {rent amount} as the amount. Zeffy, the service that takes the payment, may suggest a tip for itself. The tip is optional: choose Other and enter 0 to leave it out.`
+
 const SIGN_OFF = `Thank you,
 {your name}
 Friends of the Montague Common Hall`
@@ -16,15 +18,22 @@ export const DEFAULT_REPLIES: Record<ReplyKey, { subject: string; body: string }
 
 Good news: the Hall is available for your {event} on {when}.
 
-{the rent}, plus a separate {deposit} security deposit check.
+{the rent}, plus a separate {deposit} security deposit.
 
-To book it:
-1. Print and sign the rental agreement: {agreement}
-2. Mail it with two checks, one for the rent and one for the deposit, made out to {payee}, to:
+To book it, we need three things:
+- The rental agreement, printed and signed: {agreement}
+- The rent
+- A {deposit} check for the security deposit, made out to {payee}
+
+${PAY_ONLINE}
+
+If you would rather pay the rent by check, make it out to {payee}, separate from the deposit check.
+
+Please put the signed agreement and your check or checks in the mailbox at 17 Main Street, Montague Center, just inside the front gate. If you can't get there, mail them to:
 
 {mailing address}
 
-The date is yours once the signed agreement and both checks arrive.
+The date is yours once the signed agreement, the rent and the deposit check have all arrived.
 
 A full day means {full day hours}. {quiet rule}
 
@@ -54,7 +63,9 @@ We're holding {when} for your {event}. We haven't yet received:
 
 {missing}
 
-Please mail what's missing, with checks made out to {payee}, to:
+${PAY_ONLINE}
+
+Please put the agreement and any checks, made out to {payee}, in the mailbox at 17 Main Street, Montague Center, just inside the front gate. If you can't get there, mail them to:
 
 {mailing address}
 
@@ -108,6 +119,12 @@ export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = 
   { name: 'when', means: 'the date and times, e.g. “Saturday, February 13, 2027, 2:00 pm to 7:00 pm”' },
   { name: 'date', means: 'the date alone' },
   { name: 'the rent', means: '“The rent is $220 (how it was worked out)”', in: ['available'] },
+  { name: 'rent amount', means: 'the rent alone, e.g. “$220” *', in: ['available', 'paperwork'] },
+  {
+    name: 'payment link',
+    means: 'the link for paying the rent online (Site settings → Rentals), only once the rent is worked out and until it’s paid *',
+    in: ['available', 'paperwork'],
+  },
   { name: 'deposit', means: 'the deposit, e.g. “$100”' },
   { name: 'agreement', means: 'link to the rental agreement *' },
   { name: 'agreement if needed', means: 'the same link, only while the agreement hasn’t arrived *', in: ['paperwork'] },
@@ -148,7 +165,7 @@ Alcohol policy: {alcohol policy}
 
 What happens next
 
-This request does not reserve the date yet. A board member will check the calendar and reply by email, usually within a few days, with the price and the rental agreement. The date is yours once the signed agreement and checks arrive.
+This request does not reserve the date yet. A board member will check the calendar and reply by email, usually within a few days, with the price and the rental agreement. The date is yours once the signed agreement, the rent and the security deposit have all arrived.
 
 The Hall is run entirely by volunteers. If you have not heard back in a week, or need to change anything, reply to this email or write to {contact email}.
 

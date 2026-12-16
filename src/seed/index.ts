@@ -39,7 +39,7 @@ async function upsert(collection: 'pages' | 'news', slug: string, data: Record<s
 
 // ---------- Files ----------
 const agreement = await upload(
-  path.resolve(dirname, '../migrations/files/MCH-Rental-Agreement-2026-12.pdf'),
+  path.resolve(dirname, '../migrations/files/MCH-Rental-Agreement-2026-12-17.pdf'),
   'Rental agreement 2026, with the $50 an hour rate',
 )
 const checklist = await upload('files/MCH-Renter-Checklist-2026.pdf', 'Renter checklist 2026')
@@ -140,12 +140,12 @@ await payload.updateGlobal({
       {
         question: 'Who cleans up?',
         answer:
-          'We have no paid custodian, so renters leave the Hall as they found it: complete the renter’s checklist, pack out all garbage and recycling, and return the checklist and key to the mailbox at 17 Main Street, Montague Center.',
+          'Renters do, as we have no paid custodian. Before you leave, complete the renter’s checklist (we’ll email you a link to fill it in online, and there’s a copy below), pack out all garbage and recycling, and return the key as our email explains. We shred your $100 security deposit check once we’re satisfied the Hall was left in good order.',
       },
       {
         question: 'How does the security deposit work?',
         answer:
-          'Include a separate $100 check. We shred it once we’re satisfied the Hall was left in good order, or mail it back if you include a stamped, self-addressed envelope. If the Hall is a mess when you arrive, tell us right away with photos.',
+          'The deposit is a separate $100 check, even if you pay the rent online. Put it in the mailbox at 17 Main Street, Montague Center, just inside the front gate, along with your signed rental agreement. We shred the check once we’re satisfied the Hall was left in good order, or mail it back if you include a stamped, self-addressed envelope. If the Hall is a mess when you arrive, tell us right away with photos.',
       },
       {
         question: 'Do we need insurance?',
@@ -159,7 +159,7 @@ await payload.updateGlobal({
       {
         question: 'How do we pay?',
         answer:
-          'Once we confirm your date, mail the signed rental agreement with two separate checks — one for the rent and one for the deposit — to Friends of the Montague Common Hall, PO Box 223, Montague, MA 01351.',
+          'Please wait for our email saying your date is available. It gives the exact rent and a link to pay it online. If you’d rather pay the rent by check, you can. The $100 security deposit is always a separate check. Make checks out to Friends of the Montague Common Hall, and put them in the mailbox at 17 Main Street, Montague Center, just inside the front gate, with your signed rental agreement. If you can’t get there, mail them to PO Box 223, Montague, MA 01351. The date is yours once the agreement, the rent and the deposit have all arrived.',
       },
     ],
     documents: [

@@ -80,7 +80,7 @@ describe('rentals panel', () => {
     expect(g.key).toBe('paperwork')
     expect(g.rows[0].ticks).toEqual([
       { label: 'Agreement', done: true },
-      { label: 'Rent check', done: false },
+      { label: 'Rent', done: false },
       { label: 'Deposit check', done: false },
     ])
     expect(g.rows[0].detail).toBe('Sat, Feb 13 · handled by Ann')

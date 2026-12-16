@@ -319,7 +319,7 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
           {canSchedule && r.status !== 'declined' && (
             <ReplyButtons
               keys={['available', 'taken']}
-              intro="If the date is free, send Date available. It gives the rent, the deposit, a link to the agreement and where to mail the checks. If it isn’t, send Date taken."
+              intro="If the date is free, send Date available. It gives the rent and how to pay it, the deposit, a link to the agreement and where to bring everything. If it isn’t, send Date taken."
             />
           )}
           <p className="rs-muted">
@@ -394,8 +394,14 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
       return (
         <>
           <p className="rs-text">
-            The renter mails the signed agreement and two checks: the rent and the deposit. Fill in
-            the date each one arrives. When all three are in, the rental is confirmed by itself.
+            The renter pays the rent online or by check, and brings or mails the signed agreement and
+            a separate deposit check. Fill in the date each one arrives. When all three are in, the
+            rental is confirmed by itself.
+          </p>
+          <p className="rs-text">
+            Online payments show in the Hall’s Zeffy account, not here. Renters type the amount
+            themselves, so compare it with the rent
+            {money(r.rent) ? ` (${money(r.rent)})` : ''} before you record it.
           </p>
           {r.alcohol && (
             <p className={r.insuranceRiderReceived ? 'rs-text' : 'rs-sent-line rs-sent-line--none'}>

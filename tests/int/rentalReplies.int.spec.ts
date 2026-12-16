@@ -31,7 +31,7 @@ const base: ReplyContext = {
 }
 
 describe('rental replies', () => {
-  it('date available: price, agreement link and where to mail the checks', () => {
+  it('date available: price, agreement link and where to bring the checks', () => {
     const { subject, body } = rentalReply('available', base)
     expect(subject).toContain('available')
     expect(body).toMatch(/^Hello Jane,\n/)
@@ -39,7 +39,7 @@ describe('rental replies', () => {
     expect(body).toContain(
       'The rent is $220 (Fall and winter; 5 hours × $40 = $200; PA system $20)',
     )
-    expect(body).toContain('$100 security deposit check')
+    expect(body).toContain('A $100 check for the security deposit')
     expect(body).toContain(
       'https://montaguecommonhall.org/api/media/file/MCH-Rental-Agreement-2026.pdf',
     )
@@ -74,6 +74,20 @@ describe('rental replies', () => {
     expect(body).toContain('The rent is $100, plus')
   })
 
+  it('gives the link to pay online only when there is rent to pay', () => {
+    const rentPaymentUrl = 'https://www.zeffy.com/example'
+    const line = `go to ${rentPaymentUrl} and enter $220 as the amount`
+    const c = { ...base, rentPaymentUrl }
+    expect(rentalReply('available', c).body).toContain(line)
+    expect(rentalReply('paperwork', c).body).toContain(line)
+    expect(rentalReply('paperwork', { ...c, rentReceived: true }).body).not.toContain('Zeffy')
+    for (const without of [base, { ...c, rent: null }, { ...c, rent: 0 }]) {
+      const { body } = rentalReply('available', without)
+      expect(body).not.toMatch(/zeffy|\{|\n\n\n/i)
+      expect(body).toContain('by check')
+    }
+  })
+
   it('paperwork reminder lists only what is missing', () => {
     const { body } = rentalReply('paperwork', {
       ...base,
@@ -83,7 +97,7 @@ describe('rental replies', () => {
     expect(body).toContain('- the security deposit check ($100)')
     expect(body).not.toContain('- the signed rental agreement')
     expect(body).not.toContain('The rental agreement is here')
-    expect(body).toContain("Please mail what's missing")
+    expect(body).toContain('in the mailbox at 17 Main Street')
   })
 
   it('before your event: the combination and the right season’s instructions', () => {

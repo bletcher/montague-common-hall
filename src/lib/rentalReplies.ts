@@ -41,6 +41,8 @@ export type ReplyContext = {
   access?: Access
   /** Asked for when alcohol will be served. */
   insuranceRiderReceived?: boolean | null
+  /** Site settings → Rentals: the Hall's Zeffy page for rent. */
+  rentPaymentUrl?: string | null
   /** e.g. "PO Box 223, Montague, MA 01351" */
   mailingAddress: string
   /** The site's address, e.g. https://montaguecommonhall.org */
@@ -98,9 +100,11 @@ export function replyFillIns(c: ReplyContext): FillIns {
   const heatOrCool = heatingSeason(c.day)
     ? c.docs.heating && `How to run the heat: ${link(c.siteUrl, c.docs.heating)}`
     : c.docs.cooling && `How to run the cooling: ${link(c.siteUrl, c.docs.cooling)}`
+  // Nothing to pay online until the rent is known, or once it's in.
+  const payOnline = Boolean(c.rentPaymentUrl?.trim() && c.rent && !c.rentReceived)
   const missing = [
     !c.agreementReceived && 'the signed rental agreement',
-    !c.rentReceived && `the rent check${typeof c.rent === 'number' ? ` (${money(c.rent)})` : ''}`,
+    !c.rentReceived && `the rent${typeof c.rent === 'number' ? ` (${money(c.rent)})` : ''}`,
     !c.depositReceived && `the security deposit check (${money(c.deposit ?? 100)})`,
     c.alcohol &&
       !c.insuranceRiderReceived &&
@@ -124,6 +128,8 @@ export function replyFillIns(c: ReplyContext): FillIns {
       typeof c.rent === 'number'
         ? `The rent is ${money(c.rent)}${!c.priceByHand && c.priceBreakdown ? ` (${c.priceBreakdown})` : ''}`
         : 'I will confirm the rent shortly',
+    'rent amount': c.rent ? money(c.rent) : '',
+    'payment link': payOnline ? (c.rentPaymentUrl?.trim() ?? '') : '',
     deposit: money(c.deposit ?? 100),
     agreement,
     'agreement if needed': c.agreementReceived ? '' : agreement,

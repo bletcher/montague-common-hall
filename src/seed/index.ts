@@ -23,7 +23,7 @@ async function upload(file: string, alt: string) {
   const filename = path.basename(file)
   const existing = await payload.find({ collection: 'media', where: { filename: { equals: filename } }, limit: 1 })
   if (existing.docs[0]) return existing.docs[0]
-  return payload.create({ collection: 'media', data: { alt }, filePath: path.join(archive, file) })
+  return payload.create({ collection: 'media', data: { alt }, filePath: path.resolve(archive, file) })
 }
 
 async function upsert(collection: 'pages' | 'news', slug: string, data: Record<string, unknown>) {
@@ -38,7 +38,10 @@ async function upsert(collection: 'pages' | 'news', slug: string, data: Record<s
 }
 
 // ---------- Files ----------
-const agreement = await upload('files/MCH-Rental-Agreement-2026.pdf', 'Rental agreement 2026')
+const agreement = await upload(
+  path.resolve(dirname, '../migrations/files/MCH-Rental-Agreement-2026-12.pdf'),
+  'Rental agreement 2026, with the $50 an hour rate',
+)
 const checklist = await upload('files/MCH-Renter-Checklist-2026.pdf', 'Renter checklist 2026')
 const heating = await upload('files/hall_heating_2026.pdf', 'Heating instructions 2026')
 const cooling = await upload('files/hall_cooling_2026.pdf', 'Cooling instructions 2026')
@@ -70,7 +73,7 @@ await payload.updateGlobal({
       'Built in 1834 as a Unitarian meetinghouse and long the home of the Montague Grange, the Common Hall is a volunteer-run community center for dances, concerts, classes, celebrations, and meetings.',
     heroImage: hallPhoto.id,
     spaces: [
-      { title: 'Main hall', text: 'A large hall with a small stage, a piano, and a refinished maple dance floor.' },
+      { title: 'Main hall', text: 'A large hall (50 by 33 feet) with a small stage (10 by 14 feet), 2 pianos, and a maple dance floor.' },
       { title: 'Cloakroom and entry', text: 'A spacious cloakroom that can also be rented on its own.' },
       { title: 'Kitchen and dining hall', text: 'A rustic kitchen and dining hall downstairs.' },
       { title: 'Two bathrooms', text: null },

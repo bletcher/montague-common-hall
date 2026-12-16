@@ -43,6 +43,7 @@ import * as migration_20261210_010000_links_and_photos_guide from './20261210_01
 import * as migration_20261210_150000_guide_checkers_maintainer from './20261210_150000_guide_checkers_maintainer';
 import * as migration_20261210_190000_guide_backups from './20261210_190000_guide_backups';
 import * as migration_20261216_195435_board_suggestions from './20261216_195435_board_suggestions';
+import * as migration_20261216_210000_agreement_and_dimensions from './20261216_210000_agreement_and_dimensions';
 
 export const migrations = [
   {
@@ -269,5 +270,10 @@ export const migrations = [
     up: migration_20261216_195435_board_suggestions.up,
     down: migration_20261216_195435_board_suggestions.down,
     name: '20261216_195435_board_suggestions'
+  },
+  {
+    up: migration_20261216_210000_agreement_and_dimensions.up,
+    down: migration_20261216_210000_agreement_and_dimensions.down,
+    name: '20261216_210000_agreement_and_dimensions',
   },
 ];

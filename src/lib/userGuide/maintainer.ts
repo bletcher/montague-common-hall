@@ -22,7 +22,7 @@ Set aside an afternoon for the setup: do **Step 1**, **Step 2** and **Step 3** b
 
 ### What doesn't need you
 
-Most changes don't involve the maintainer at all. Page text, photos, news, rates, the emails to renters, site settings and board members are all changed by the board here in the admin. If someone asks you for one of those, show them the part of this guide that covers it.
+Most changes don't involve the maintainer at all. Page text, photos, rates, the emails to renters, site settings and board members are all changed by the board here in the admin. If someone asks you for one of those, show them the part of this guide that covers it.
 
 You're needed when the website should **do** or **look** different: a new question on the rental form, a different layout, a page added to the top menu, something broken.
 
@@ -253,7 +253,7 @@ Then tell Claude what you see, when it started, and the page's address, with a s
 - **The website broke just after a change**: ask Claude to undo it. If you can't wait, open **Workers** in Cloudflare, then **montague-common-hall → Deployments**, and choose **Rollback** on the version before. Don't do that if the change updated the database or Payload, unless Claude has checked that it's safe. Afterwards, have Claude undo the change on GitHub too, or it will come back with the next deploy.
 - **A pull request has a red cross**: that change hasn't reached the website. Say: "The checks failed on my pull request. Find out why and fix it."
 - **A deploy failed**: the website usually keeps running the version before. Ask Claude to look at the failed Deploy. Sometimes running it again is all it needs.
-- **Content was deleted or overwritten**: for pages, news and this guide, look under **Versions** in the admin first. For anything else, ask Claude about restoring it. The whole database can go back to any minute in the last 30 days, but everything saved since then is lost, so it's a last resort.
+- **Content was deleted or overwritten**: for pages and this guide, look under **Versions** in the admin first. For anything else, ask Claude about restoring it. The whole database can go back to any minute in the last 30 days, but everything saved since then is lost, so it's a last resort.
 - **A photo or PDF was deleted**: if it was on the website overnight, it's in the backups. RUNBOOK.md says how to get it back.
 - **A board member can't sign in**: try **Forgot password?** first. If nobody can sign in, it's the website: look at what changed last.
 - **Emails from the website aren't arriving**: check spam, then look at **Email Sending** in Cloudflare.

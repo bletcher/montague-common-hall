@@ -4,20 +4,26 @@ import { isEditor, publishedOrLoggedIn } from '../access'
 import { editedByField, versionsWithAuthor } from '../fields/editedBy'
 import { slugField } from '../fields/slug'
 
+/**
+ * The old site's newsletters and the few posts since. The News page went in December 2026, but each
+ * post keeps its own address, because old links and bookmarks go to them. No new ones are made.
+ */
 export const News: CollectionConfig = {
   slug: 'news',
-  labels: { singular: 'News post', plural: 'News' },
+  labels: { singular: 'Old news post', plural: 'Old news posts' },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'publishedDate', '_status'],
     group: 'Content',
+    description:
+      'The website no longer has a News page, and nothing on it links to these. Each published post still opens at its own address, so old links keep working.',
     components: { views: { edit: versionsWithAuthor } },
   },
   defaultSort: '-publishedDate',
   versions: { drafts: true, maxPerDoc: 25 },
   access: {
     read: publishedOrLoggedIn,
-    create: isEditor,
+    create: () => false,
     update: isEditor,
     delete: isEditor,
   },
@@ -35,7 +41,7 @@ export const News: CollectionConfig = {
     {
       name: 'excerpt',
       type: 'textarea',
-      admin: { description: 'A short summary shown on the News page and the home page.' },
+      admin: { description: 'A short summary, used by search engines.' },
     },
     {
       name: 'image',

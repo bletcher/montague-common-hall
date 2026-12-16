@@ -42,7 +42,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
 The menu on the left has four groups:
 
 - **Inbox**: what arrives from the website: Rentals, Messages and Mailing list signups.
-- **Content**: what visitors see: the Home page, Pages, News, Photos & files, and Rental rates & FAQ.
+- **Content**: what visitors see: the Home page, Pages, Photos & files, and Rental rates & FAQ.
 - **Board**: the shared To-do list and this guide.
 - **Admin**: Board members and Site settings.
 
@@ -50,7 +50,7 @@ The **dashboard** (the first page after you sign in, or click the logo at the to
 
 ### Saving
 
-Nothing changes until you click **Save**, or **Publish changes** on pages and news. If you try to leave a page with unsaved changes, the admin warns you first.`,
+Nothing changes until you click **Save**, or **Publish changes** on pages. If you try to leave a page with unsaved changes, the admin warns you first.`,
   },
   {
     key: 'roles',
@@ -59,7 +59,7 @@ Nothing changes until you click **Save**, or **Publish changes** on pages and ne
     markdown: `Each board member has tick boxes for their roles, set by an admin under **Admin → Board members**. A member can have several.
 
 - **No role ticked**: can sign in, see everything, use the To-do list, add board notes to rentals, and change their own account.
-- **Editor**: the website's content: pages, news, the home page, photos and files, contact messages, the mailing list, and this guide.
+- **Editor**: the website's content: pages, the home page, photos and files, contact messages, the mailing list, and this guide.
 - **Scheduler**: rentals. Gets an email for each new rental request, replies to renters, holds dates, puts rentals on the calendar, records paperwork, and sends the lock box combination. Schedulers can see and change the lock box combination, the attendance limit and the alcohol policy, under **Admin → Site settings → Rentals**.
 - **Treasurer**: records the rent and deposit checks on each rental, settles deposits, and sees the income summary on the dashboard.
 - **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.
@@ -97,7 +97,7 @@ The board's shared list. Type in **Add a task** and click **Add**. Tick a task t
 
 To give a task an owner, a due date or notes, or to see finished tasks, open **Board → To-do list**.
 
-Everything else (pages, news, photos, messages and the rest) is in the menu on the left.`,
+Everything else (pages, photos, messages and the rest) is in the menu on the left.`,
   },
   {
     key: 'rentals-overview',
@@ -392,9 +392,11 @@ Words in curly brackets, like **{greeting}** or **{when}**, are filled in for ea
 - **Photo** and **Photo size**: beside the text, or wide above it (wide suits landscape photos).
 - **Page text**.
 
-On **Rent the Hall**, **Calendar**, **Donate**, **News** and **Contact**, your text appears at the top, and the rates, calendar, donation buttons, news list or form are added below it automatically.
+On **Rent the Hall**, **Calendar**, **Donate** and **Contact**, your text appears at the top, and the rates, calendar, donation buttons or form are added below it automatically.
 
-The site's main pages (About, Rent the Hall, Calendar, Donate, News, Directions, Contact and Get Involved) can be edited but not deleted, and their web addresses can't change. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
+The site's main pages (About, Rent the Hall, Calendar, Donate, Get Involved, Directions and Contact) can be edited but not deleted, and their web addresses can't change. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
+
+There is no News page any more. **Content → Old news posts** keeps the old newsletters and posts, which still open at their own addresses. Announcements go out in the newsletter, or in the announcement bar (**Site settings → Announcement bar**).
 
 ### Drafts and publishing
 
@@ -405,7 +407,7 @@ The site's main pages (About, Rent the Hall, Calendar, Donate, News, Directions,
 
 ### Writing page text
 
-- To link to another page of the site, select the words, click the link button, and choose **Internal link**, then the page (or news post). Or choose **Custom URL** and type the page's address, such as /contact.
+- To link to another page of the site, select the words, click the link button, and choose **Internal link**, then the page. Or choose **Custom URL** and type the page's address, such as /contact.
 - Use **headings** to break up long pages. Each heading can be linked to directly: a heading "Parking" on the Directions page can be linked as /directions#parking.
 - A link to **Google Maps** shows a small map of the hall.
 - A **PDF** added to the text is shown on the page, with a link to open it.`,
@@ -427,20 +429,7 @@ The site's main pages (About, Rent the Hall, Calendar, Donate, News, Directions,
 
 **Raised so far** doesn't update by itself. Copy the total from the Givebutter dashboard now and then.
 
-The "Coming up at the hall" list comes from the hall calendar, and the latest news from News.`,
-  },
-  {
-    key: 'news',
-    title: 'News posts',
-    audience: ['editor'],
-    markdown: `Open **Content → News** and click **Create new**.
-
-- **Title** and **Published date**.
-- **Excerpt**: a short summary shown on the News page and the home page.
-- **Photo or PDF**: shown above the post. A PDF, such as a flyer, is shown on the page with a link to open it.
-- The post's text.
-
-**Save draft** and **Publish changes** work as they do for pages.`,
+The "Coming up at the Hall" list comes from the hall calendar.`,
   },
   {
     key: 'media',
@@ -450,7 +439,7 @@ The "Coming up at the hall" list comes from the hall calendar, and the latest ne
 
 - Upload images or PDFs. Each needs a **Description**: say what the photo shows for visitors who use screen readers (e.g. "The hall seen from the common in spring"). For a PDF, use the document's title.
 - The site can't crop photos, so crop them before uploading. Large photos are fine, up to 20 MB: visitors are sent a smaller copy that suits their screen, and your original is kept as it is.
-- To use a photo, choose it in a page, a news post or the home page. You can also upload one from there directly.
+- To use a photo, choose it in a page or the home page. You can also upload one from there directly.
 
 ### Folders
 
@@ -459,7 +448,7 @@ Photos and files are sorted into folders: **Images** (with **The hall**, **Event
 - **Photos & files** opens showing the folders. Click a folder to go into it, and use the path at the top of the page to go back. To see everything in one long list instead, with each one's folder, click **All Photos & files** at the top right; **By Folder** goes back. The admin remembers which you used last.
 - **To make a folder**, open the folder it belongs in and click **Create New → Folder** (at the top level, **Create folder**).
 - **To move a photo or file**, open it and click the folder button above the picture (it shows the folder it's in now). Choose the new folder, then click **Save**.
-- Photos uploaded from a page or a news post start outside the folders. Move them into one when you have a moment.
+- Photos uploaded from a page start outside the folders. Move them into one when you have a moment.
 - Folders are only for finding things in the admin. Moving a photo or file doesn't change its web address or where it appears on the site.`,
   },
   {

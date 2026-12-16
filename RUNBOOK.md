@@ -9,7 +9,7 @@ that guide, which covers the accounts, setting up a computer, and working with C
 | Piece | Where | Who changes it |
 | --- | --- | --- |
 | Website and admin panel | This repo → Cloudflare Worker `montague-common-hall` | Maintainers, through pull requests |
-| Content (pages, news, rates, photos, inquiries) | Cloudflare D1 database `montague-common-hall`, files in R2 bucket `montague-common-hall-media` | Board members, at `/admin` |
+| Content (pages, rates, photos, inquiries) | Cloudflare D1 database `montague-common-hall`, files in R2 bucket `montague-common-hall-media` | Board members, at `/admin` |
 | Events | The hall's public Google Calendar | Board members, in Google Calendar |
 | Donations and newsletter | Givebutter | Treasurer / board |
 | Mailboxes (`info@`) | Google Workspace for Nonprofits | Workspace admin |
@@ -63,11 +63,14 @@ Data-only changes (creating starting content) can be hand-written migrations too
 ## Pages the board can edit
 
 Every page except Home is a document under **Pages** in the admin panel. On Rent the Hall,
-Calendar, Donate, News, and Contact the page text appears first and the code adds the rates,
-calendar, donation button, news list, or form below it. The pages listed in
+Calendar, Donate, and Contact the page text appears first and the code adds the rates,
+calendar, donation buttons, or form below it. The pages listed in
 `src/lib/system-pages.ts` can't be deleted or have their web address changed, because the menu
 links to them. New pages the board creates appear at `/<slug>` but aren't added to the menu
 automatically — the menu is in `src/components/Header.tsx`.
+
+There is no News page: `/news` goes to Get Involved. The old posts (**Old news posts** in the admin) still
+open at `/news/<slug>`, because old links and the old site's addresses lead to them.
 
 ## The User's guide
 

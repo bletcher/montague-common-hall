@@ -7,7 +7,6 @@ export const SYSTEM_PAGES: Record<string, string> = {
   rent: 'Rent the Hall',
   calendar: 'Calendar',
   donate: 'Donate',
-  news: 'News',
   directions: 'Directions',
   contact: 'Contact',
   'get-involved': 'Get Involved',

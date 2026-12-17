@@ -238,7 +238,7 @@ First choose **How will they get in?**:
 
 Then:
 
-1. Click **Draft in Gmail** next to **Before your event**. The email has the heating instructions in winter (or the cooling instructions in summer) and the renter's private link to the online checklist, to fill in before they leave. With the lock box, it gives the combination. With a key, it asks the renter to reply to arrange the handover, and says: "Return the key to the dropbox on the inside of the fence at 17 Main Street, Montague."
+1. Click **Draft in Gmail** next to **Before your event**. The email has the heating instructions in winter (or the cooling instructions in summer), the link to the PA system video if they asked to use the PA system, and the renter's private link to the online checklist, to fill in before they leave. With the lock box, it gives the combination. With a key, it asks the renter to reply to arrange the handover, and says: "Return the key to the dropbox on the inside of the fence at 17 Main Street, Montague."
 2. Check the From line shows info@, and send it.
 3. Click **Yes, it's sent**. This fills in **Before your event email sent** with today's date. Click **Save** on the rental, and the step's **Handled by** fills in with your name if no one was chosen.
 
@@ -361,7 +361,7 @@ Open **Content → Rental rates & FAQ**:
 - **Rates** tab: the hourly rate, how many hours it applies up to, and the full-day rate. Also the **Other charges** and **Rate notes**. The Rent the Hall page and the Request a date form change as soon as you save. The rental agreement is a PDF that gives the rates too, so replace it at the same time (see Documents below).
 - **FAQ** tab: the questions and answers on the Rent the Hall page.
 - **Documents** tab: the rental agreement, the renter checklist, and the heating and cooling instructions. The replies to renters find these by their labels, so keep the words "agreement", "checklist", "heating" and "cooling" in the labels. To replace one, upload the new PDF under Photos & files first, then choose it here.
-- **PA system video** tab: the link to the video that shows renters how to use the PA system, and a few words about it. Until there's a link, the page says the video is coming soon.
+- **PA system video** tab: the link to the video that shows renters how to use the PA system, and a few words about it. Until there's a link, the page says the video is coming soon. Renters who asked to use the PA system also get the link in the Before your event email.
 
 The Rent the Hall page's title, introduction and photo are under **Pages → Rent the Hall**.`,
   },

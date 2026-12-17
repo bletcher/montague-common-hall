@@ -26,6 +26,7 @@ type Lookups = {
   lockBoxCode?: string | null
   rentPaymentUrl?: string | null
   alcoholPolicy: string
+  paVideoUrl?: string | null
   docs: ReplyContext['docs']
   /** The wording under Content → Rental emails. */
   templates: ReplyTemplates | null
@@ -56,6 +57,7 @@ function loadLookups(): Promise<Lookups> {
       lockBoxCode: settings.lockBoxCode,
       rentPaymentUrl: settings.rentPaymentUrl,
       alcoholPolicy: alcoholPolicy(settings.alcoholPolicy),
+      paVideoUrl: rentals.paVideoUrl,
       docs: {
         agreement: doc(/agreement/i),
         checklist: doc(/checklist/i),
@@ -99,6 +101,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       end: (get('bookedEnd') || get('endTime')) as string | undefined,
       fullDay: Boolean(get('fullDay')),
       alcohol: Boolean(get('alcohol')),
+      needsPA: Boolean(get('needsPA')),
       insuranceRiderReceived: Boolean(get('insuranceRiderReceived')),
       eventStart: (get('bookedEventStart') || get('eventStart')) as string | undefined,
       eventEnd: (get('bookedEventEnd') || get('eventEnd')) as string | undefined,
@@ -146,6 +149,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
     rentPaymentUrl: lookups.rentPaymentUrl,
     access: workflow.access,
     alcoholPolicy: lookups.alcoholPolicy,
+    paVideoUrl: lookups.paVideoUrl,
     siteUrl: lookups.siteUrl,
     docs: lookups.docs,
     signer: user?.name,

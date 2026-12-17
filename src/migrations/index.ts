@@ -48,6 +48,7 @@ import * as migration_20261216_230000_remove_news_page from './20261216_230000_r
 import * as migration_20261217_000000_request_a_date_page from './20261217_000000_request_a_date_page';
 import * as migration_20261217_010000_rent_online from './20261217_010000_rent_online';
 import * as migration_20261217_020000_pa_video from './20261217_020000_pa_video';
+import * as migration_20261217_030000_pa_video_email from './20261217_030000_pa_video_email';
 
 export const migrations = [
   {
@@ -299,5 +300,10 @@ export const migrations = [
     up: migration_20261217_020000_pa_video.up,
     down: migration_20261217_020000_pa_video.down,
     name: '20261217_020000_pa_video',
+  },
+  {
+    up: migration_20261217_030000_pa_video_email.up,
+    down: migration_20261217_030000_pa_video_email.down,
+    name: '20261217_030000_pa_video_email',
   },
 ];

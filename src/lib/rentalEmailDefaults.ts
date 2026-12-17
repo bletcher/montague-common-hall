@@ -87,6 +87,8 @@ After your event: {key return}
 
 {heating or cooling}
 
+How to use the PA system (a short video): {PA video link}
+
 Before you leave, please go through the renter checklist and fill it in online (your phone is fine): {checklist link}
 
 If anything is wrong when you arrive, please tell us right away, with photos if you can.
@@ -137,6 +139,11 @@ export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = 
   { name: 'getting in', means: 'the lock box combination, or that a board member will hand over the key', in: ['before'] },
   { name: 'key return', means: 'where the key goes back, when a key was handed over *', in: ['before'] },
   { name: 'heating or cooling', means: 'link to the heating (Oct–Apr) or cooling instructions *', in: ['before'] },
+  {
+    name: 'PA video link',
+    means: 'link to the PA system video, only if they asked to use the PA system *',
+    in: ['before'],
+  },
   { name: 'checklist link', means: 'the renter’s private link to the online checklist' },
   { name: 'still to do', means: 'filling in the checklist and returning the key, whichever are still to do *', in: ['thanks'] },
   { name: 'calendar link', means: 'link to the Hall calendar on the website' },

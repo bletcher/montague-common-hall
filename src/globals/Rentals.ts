@@ -108,7 +108,7 @@ export const Rentals: GlobalConfig = {
         {
           label: 'PA system video',
           description:
-            'Shown on the Rent the Hall page, under the documents. Until there’s a link, the page says the video is coming soon.',
+            'Shown on the Rent the Hall page, under the documents. Until there’s a link, the page says the video is coming soon. Renters who asked to use the PA system also get the link in the Before your event email.',
           fields: [
             {
               name: 'paVideoUrl',

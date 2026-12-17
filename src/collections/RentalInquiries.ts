@@ -466,6 +466,7 @@ export const RentalInquiries: CollectionConfig = {
       type: 'textarea',
       admin: {
         className: 'rs-board-notes',
+        components: { afterInput: ['/components/admin/RentalSteps#UnsavedNotes'] },
         description: 'Anything the board should know. Only board members see these notes.',
       },
     },

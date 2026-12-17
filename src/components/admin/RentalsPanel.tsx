@@ -68,6 +68,11 @@ const accents: Record<string, { tint: string; bar: string; text: string }> = {
     bar: 'var(--theme-error-500)',
     text: 'var(--theme-error-800)',
   },
+  rent: {
+    tint: 'var(--theme-error-100)',
+    bar: 'var(--theme-error-500)',
+    text: 'var(--theme-error-800)',
+  },
   reply: {
     tint: 'var(--theme-error-100)',
     bar: 'var(--theme-error-500)',
@@ -147,10 +152,10 @@ export async function RentalsPanel({ payload, user }: ServerProps) {
     const id = currentHandler(progress, readHandlers(d.stepHandlers))
     return { ...d, handledByName: id ? (names.get(id) ?? null) : null }
   })
-  const groups = groupRentals(rentals, today)
-
   const u = user as Partial<User>
   const seesMoney = Boolean(u.roleAdmin || u.roleTreasurer || u.roleScheduler)
+  const groups = groupRentals(rentals, today).filter((g) => g.key !== 'rent' || seesMoney)
+
   let summary: ReturnType<typeof moneySummary> | null = null
   if (seesMoney) {
     const yearAgo = `${daysBefore(today, 366)}T00:00:00.000Z`

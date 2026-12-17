@@ -122,3 +122,49 @@ export function rentalPrice(rates: Rates, input: PriceInput): Price {
 
   return { ok: true, rent, deposit, breakdown: lines.join('; ') }
 }
+
+export type RentPaid = {
+  rentDue?: number | null
+  priceByHand?: boolean | null
+  agreedRent?: number | null
+  rentReceived?: unknown
+  rentAmountReceived?: number | null
+}
+
+export type RentCheck = {
+  result: 'match' | 'short' | 'over' | 'no-amount'
+  due: number
+  /** How much too little or too much came in. */
+  by: number
+  /** "Received $250, but the rent is $300: $50 short" */
+  text: string
+}
+
+/**
+ * Compares the rent received with the rent agreed for the rental (worked out from the rates, or
+ * set by hand). Null when there's nothing to compare yet.
+ */
+export function checkRentPaid(v: RentPaid): RentCheck | null {
+  const due = v.priceByHand && typeof v.agreedRent === 'number' ? v.agreedRent : v.rentDue
+  if (typeof due !== 'number') return null
+  const paid = v.rentAmountReceived
+  if (typeof paid !== 'number') {
+    if (!v.rentReceived || due === 0) return null
+    return {
+      result: 'no-amount',
+      due,
+      by: 0,
+      text: `No amount given. The rent is ${money(due)}`,
+    }
+  }
+  // In cents, so that 0.1 + 0.2 and the like don't raise a flag.
+  const cents = Math.round(paid * 100) - Math.round(due * 100)
+  const by = Math.abs(cents) / 100
+  if (!cents) return { result: 'match', due, by, text: `The full rent (${money(due)}) came in` }
+  return {
+    result: cents < 0 ? 'short' : 'over',
+    due,
+    by,
+    text: `Received ${money(paid)}, but the rent is ${money(due)}: ${money(by)} ${cents < 0 ? 'short' : 'too much'}`,
+  }
+}

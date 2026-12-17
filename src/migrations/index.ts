@@ -52,6 +52,7 @@ import * as migration_20261217_030000_pa_video_email from './20261217_030000_pa_
 import * as migration_20261217_040000_checkers_in_members_guide from './20261217_040000_checkers_in_members_guide';
 import * as migration_20261217_050000_privacy_page from './20261217_050000_privacy_page';
 import * as migration_20261217_060000_backups_kept_a_year from './20261217_060000_backups_kept_a_year';
+import * as migration_20261217_070000_rent_check_guide from './20261217_070000_rent_check_guide';
 
 export const migrations = [
   {
@@ -323,5 +324,10 @@ export const migrations = [
     up: migration_20261217_060000_backups_kept_a_year.up,
     down: migration_20261217_060000_backups_kept_a_year.down,
     name: '20261217_060000_backups_kept_a_year',
+  },
+  {
+    up: migration_20261217_070000_rent_check_guide.up,
+    down: migration_20261217_070000_rent_check_guide.down,
+    name: '20261217_070000_rent_check_guide',
   },
 ];

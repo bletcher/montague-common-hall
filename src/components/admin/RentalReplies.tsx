@@ -1,6 +1,6 @@
 'use client'
 
-import { useAuth, useField, useFormFields, useFormModified } from '@payloadcms/ui'
+import { useAuth, useField, useFormFields } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 
 import { eventTypes } from '@/lib/options'
@@ -15,6 +15,8 @@ import {
   type ReplyTemplates,
 } from '@/lib/rentalReplies'
 import type { Rental, SiteSetting, User } from '@/payload-types'
+
+import { useSetStage } from './useStage'
 
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })
 
@@ -84,11 +86,21 @@ export const useCanSchedule = () => {
  * the reply as a new message from the hall's info@ account in Gmail, to edit and send there;
  * "Copy" puts it on the clipboard instead. Using a reply also fills in the record (stage, lock
  * box combination sent), to be kept with Save.
+ *
+ * `detailsChanged` says the date, times or rent have been edited but not saved: the rent is worked
+ * out on saving, so a reply written now could have the old one.
  */
-export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string }) {
+export function ReplyButtons({
+  keys,
+  intro,
+  detailsChanged,
+}: {
+  keys: ReplyKey[]
+  intro?: string
+  detailsChanged?: boolean
+}) {
   const { user } = useAuth<User>()
   const canReply = useCanSchedule()
-  const modified = useFormModified()
   const v = useFormFields(([fields]) => {
     const get = (path: string) => fields[path]?.value as unknown
     return {
@@ -117,7 +129,8 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       checklistUrl: (get('checklistLink') as string | null) ?? null,
     }
   })
-  const status = useField<string>({ path: 'status' })
+  // Only step 1's emails change the stage.
+  const setStage = useSetStage('reply')
   const codeSent = useField<string>({ path: 'lockBoxCodeSent' })
   const workflowField = useField<unknown>({ path: 'workflow' })
   const workflow = readWorkflow(workflowField.value)
@@ -158,10 +171,10 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
   /** What sending a reply records on the rental (kept when the scheduler saves). */
   const record = (key: ReplyKey) => {
     if (key === 'available' && v.status === 'new') {
-      status.setValue('replied')
+      setStage('replied')
       setNote('Marked as replied.')
     } else if (key === 'taken' && ['new', 'replied'].includes(v.status)) {
-      status.setValue('declined')
+      setStage('declined')
       setNote('Marked as declined.')
     } else if (key === 'before' && !codeSent.value) {
       codeSent.setValue(`${today()}T12:00:00.000Z`)
@@ -180,7 +193,7 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       },
     })
     setAsking(null)
-    setNote(`Noted that ${replyLabels[key]} was sent. Save to keep it.`)
+    setNote(`Noted that ${replyLabels[key]} was sent.`)
   }
 
   return (
@@ -243,7 +256,8 @@ export function ReplyButtons({ keys, intro }: { keys: ReplyKey[]; intro?: string
       <p className="rs-muted">
         Gmail opens as {lookups.hallEmail} (sign in to it if asked).{' '}
         <strong>Check the From line shows {lookups.hallEmail} before you send.</strong>
-        {modified && ' You have unsaved changes: save first if the reply should include them.'}
+        {detailsChanged &&
+          ' You’ve changed the Details below but not saved them: save first, so the reply has them.'}
       </p>
       {note && (
         <p className="rs-note" role="status">

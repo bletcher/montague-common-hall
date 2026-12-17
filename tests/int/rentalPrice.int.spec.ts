@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { rentalPrice, samePriceInput, type PriceInput, type Rates } from '@/lib/rentalPrice'
+import {
+  checkRentPaid,
+  rentalPrice,
+  samePriceInput,
+  type PriceInput,
+  type Rates,
+} from '@/lib/rentalPrice'
 
 // The rates the board set in December 2026.
 const rates: Rates = {
@@ -68,5 +74,34 @@ describe('rental price', () => {
     expect(rentalPrice(rates, { startTime: '14:00', endTime: '19:00' })).toMatchObject({
       ok: false,
     })
+  })
+})
+
+describe('checking the rent that came in', () => {
+  const paid = (rentAmountReceived: number | null, rest = {}) =>
+    checkRentPaid({ rentDue: 300, rentReceived: '2027-01-05', rentAmountReceived, ...rest })
+
+  it('flags too little and too much', () => {
+    expect(paid(300)?.result).toBe('match')
+    expect(paid(250)).toMatchObject({
+      result: 'short',
+      by: 50,
+      text: 'Received $250, but the rent is $300: $50 short',
+    })
+    expect(paid(320.5)).toMatchObject({ result: 'over', by: 20.5 })
+    expect(paid(0)?.result).toBe('short')
+  })
+
+  it('uses the rent set by hand', () => {
+    expect(paid(250, { priceByHand: true, agreedRent: 250 })?.result).toBe('match')
+    expect(paid(300, { priceByHand: true, agreedRent: 0 })?.result).toBe('over')
+    expect(paid(300, { priceByHand: false, agreedRent: 250 })?.result).toBe('match')
+  })
+
+  it('asks for an amount only once the rent is in, and compares only known rents', () => {
+    expect(paid(null)?.result).toBe('no-amount')
+    expect(paid(null, { rentReceived: null })).toBeNull()
+    expect(paid(null, { rentDue: 0 })).toBeNull()
+    expect(paid(300, { rentDue: null })).toBeNull()
   })
 })

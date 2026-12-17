@@ -1,3 +1,4 @@
+import { rolesText } from '@/lib/boardRoles'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -182,5 +183,16 @@ describe('the daily job’s key', () => {
     const mac = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('daily-job:2027-03-21'))
     const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('')
     expect(hex).toBe(dailyJobKey('2027-03-21', SECRET))
+  })
+})
+
+describe('roles in the Board members list', () => {
+  it('adds Hall checker for whoever is on duty', () => {
+    expect(rolesText({ roleAdmin: true, roleScheduler: true }, true)).toBe(
+      'Admin, Scheduler, Hall checker',
+    )
+    expect(rolesText({ roleEditor: true }, false)).toBe('Editor')
+    expect(rolesText({}, true)).toBe('Hall checker')
+    expect(rolesText({}, false)).toBe('None')
   })
 })

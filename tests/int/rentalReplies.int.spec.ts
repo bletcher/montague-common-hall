@@ -111,6 +111,14 @@ describe('rental replies', () => {
     expect(summer).not.toContain('heating')
   })
 
+  it('before your event: the PA video only for renters using the PA system', () => {
+    const paVideoUrl = 'https://www.youtube.com/watch?v=example'
+    const line = `How to use the PA system (a short video): ${paVideoUrl}`
+    expect(rentalReply('before', { ...base, needsPA: true, paVideoUrl }).body).toContain(line)
+    expect(rentalReply('before', { ...base, paVideoUrl }).body).not.toContain('PA system')
+    expect(rentalReply('before', { ...base, needsPA: true }).body).not.toContain('PA system')
+  })
+
   it('thank you asks only for what has not come back', () => {
     const { body } = rentalReply('thanks', { ...base, keyReturned: true })
     expect(body).toContain('please fill in the renter checklist online')

@@ -47,6 +47,10 @@ export type ReplyContext = {
   mailingAddress: string
   /** The site's address, e.g. https://montaguecommonhall.org */
   siteUrl: string
+  /** The renter asked to use the PA system. */
+  needsPA?: boolean
+  /** Rental rates & FAQ → PA system video. */
+  paVideoUrl?: string | null
   docs: { agreement?: string; checklist?: string; heating?: string; cooling?: string }
   /** The renter's private link to the online checklist (the rental's checklistLink). */
   checklistUrl?: string | null
@@ -145,6 +149,7 @@ export function replyFillIns(c: ReplyContext): FillIns {
         : `the key is in the lock box at the Hall. The combination is ${c.lockBoxCode || '[combination]'}. Please put the key back in the lock box and close it when you leave.`,
     'key return': c.access === 'key' ? KEY_RETURN : '',
     'heating or cooling': heatOrCool || '',
+    'PA video link': c.needsPA ? (c.paVideoUrl?.trim() ?? '') : '',
     'checklist link': checklist,
     'still to do': stillToDo.join(', and '),
     'calendar link': link(c.siteUrl, '/calendar'),

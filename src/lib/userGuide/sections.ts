@@ -64,7 +64,7 @@ Nothing changes until you click **Save**, or **Publish changes** on pages. If yo
 - **Treasurer**: records the rent and deposit on each rental, settles deposits, and sees the income summary on the dashboard.
 - **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.
 
-**Hall checker** isn't a role. Any board member can be put on **Board → Hall checker duty** for a month; while they're on it, they check the hall after that month's events and record it in step 6 of the rental. For their part of this guide, click **Hall checkers** at the top.
+**Hall checker** isn't a role to tick. Any board member can be put on **Board → Hall checker duty** for a month; while they're on it, they check the hall after that month's events and record it in step 6 of the rental. For their part of this guide, click **Hall checkers** at the top.
 
 **Website maintainer** isn't a role either. It's whoever looks after the website's code and accounts. Their part of this guide is on the **Website maintainer** tab.`,
   },
@@ -518,6 +518,7 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
 - **To add someone**: click **Create New**, enter their name and email, tick their roles, and click **Add and email them a link**. They get an email with a link to choose their own password, which works for 7 days. You never need to know it.
 - **If the email didn't arrive, or the link has run out**: ask them to check their spam folder and that their email address is right. Then open the member and click **Email them a link to choose a password**. Only the newest link works.
 - **To change roles**: open the member, tick or untick the boxes, and click **Save**. Members can change their own name, email and password, but not their own roles.
+- **Hall checkers** aren't ticked here. Choose them under **Board → Hall checker duty**. The **Roles** column of the list shows **Hall checker** beside whoever is on duty this month, and it changes by itself when the month does.
 - **To reset a forgotten password**: the member can click **Forgot password?** on the sign-in page to get an email with a link. Or open the member and click **Email them a link to choose a password**.
 - **Change Password** on someone else's page is a last resort, for when email isn't reaching them. If your browser offers to save that password, say no: otherwise it may sign you in as them next time.
 - **To remove someone**: open them and delete them.

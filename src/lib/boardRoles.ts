@@ -26,5 +26,15 @@ export const boardRoles = [
 
 export type RoleName = (typeof boardRoles)[number]['name']
 
+/** "Admin, Scheduler, Hall checker", for the Board members list. */
+export const rolesText = (
+  member: Partial<Record<string, unknown>> | null | undefined,
+  onDuty: boolean,
+) =>
+  [
+    ...boardRoles.filter((r) => member?.[r.name]).map((r) => r.label),
+    ...(onDuty ? ['Hall checker'] : []),
+  ].join(', ') || 'None'
+
 export const ROLES_HELP =
-  'Tick any that apply. With none ticked, a board member can still see everything, use the to-do list and add notes to rental requests.'
+  'Tick any that apply. With none ticked, a board member can still see everything, use the to-do list and add notes to rental requests. Hall checkers aren’t ticked here: choose them under Board → Hall checker duty.'

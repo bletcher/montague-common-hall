@@ -1,15 +1,12 @@
 import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { isAdmin, isAdminField, isAdminOrSelf, isLoggedIn } from '../access'
-import { boardRoles, ROLES_HELP } from '../lib/boardRoles'
+import { boardRoles, rolesText, ROLES_HELP } from '../lib/boardRoles'
+import { checkersOnDuty } from '../lib/checkerDuty'
 import { preferFolderView } from '../lib/folderView'
 import { inviteEndpoints } from '../lib/memberInvite'
-import {
-  RESET_LINK_HOURS,
-  RESET_SUBJECT,
-  resetEmailHTML,
-  resetLink,
-} from '../lib/passwordReset'
+import { RESET_LINK_HOURS, RESET_SUBJECT, resetEmailHTML, resetLink } from '../lib/passwordReset'
+import { hallToday } from '../lib/rentalsPanel'
 
 const otherAdmins = async (req: PayloadRequest, id: number | string) => {
   const { totalDocs } = await req.payload.count({
@@ -19,6 +16,16 @@ const otherAdmins = async (req: PayloadRequest, id: number | string) => {
     req,
   })
   return totalDocs
+}
+
+/** This month's hall checkers, by user ID, looked up once for a whole list of members. */
+const checkersNow = (req: PayloadRequest): Promise<number[]> => {
+  const looked = req.context as { checkersNow?: Promise<number[]> }
+  looked.checkersNow ??= req.payload
+    .findGlobal({ slug: 'hall-checker-duty', depth: 0, overrideAccess: true })
+    .then((duty) => checkersOnDuty(duty, hallToday()))
+    .catch((): number[] => [])
+  return looked.checkersNow
 }
 
 const LAST_ADMIN =
@@ -100,18 +107,21 @@ export const Users: CollectionConfig = {
       },
     },
     {
-      // Shown in the Board members list, e.g. "Admin, Scheduler".
+      // Shown in the Board members list, e.g. "Admin, Scheduler, Hall checker". Hall checker comes
+      // from this month's duty list, not a tick box.
       name: 'roles',
       type: 'text',
       virtual: true,
       admin: { readOnly: true, condition: () => false },
       hooks: {
         afterRead: [
-          ({ siblingData }) =>
-            boardRoles
-              .filter((r) => siblingData?.[r.name])
-              .map((r) => r.label)
-              .join(', ') || 'None',
+          async ({ siblingData, findMany, req }) =>
+            rolesText(
+              siblingData,
+              // Only for lists: this hook also runs each time someone signed in loads a page.
+              Boolean(findMany && req.user) &&
+                (await checkersNow(req)).includes(Number(siblingData?.id)),
+            ),
         ],
       },
     },

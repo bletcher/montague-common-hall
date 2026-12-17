@@ -136,6 +136,8 @@ address, two-factor on, at least two board members as members of the account).
    npx wrangler d1 create montague-common-hall          # copy the database_id into wrangler.jsonc
    npx wrangler r2 bucket create montague-common-hall-media
    npx wrangler r2 bucket create montague-common-hall-backups
+   npx wrangler r2 bucket lifecycle add montague-common-hall-backups \
+     "Delete database backups after a year" db/ --expire-days 365
    ```
 3. **Worker secrets** (runtime values, never in the repo):
    ```sh
@@ -236,6 +238,11 @@ Cloudflare Images makes each once (free up to 5,000 a month) and it's kept in th
 - **Before a risky change**: GitHub → Actions → Back up now → Run workflow. It writes to the same
   places, over that day's nightly file. Backups are never workflow artifacts: the repo is public, and
   the database contains personal information.
+- **Kept for a year**: a lifecycle rule on the bucket deletes files in `db/` after 365 days, so renters'
+  and donors' details don't stay in old backups forever. The Privacy page says about a year, so change both
+  together. The rule is set in Cloudflare, not in this repo:
+  `npx wrangler r2 bucket lifecycle list montague-common-hall-backups`. To keep one backup longer, copy
+  it to another folder in the bucket. `files/` is not affected.
 - **Photos and PDFs**: both backups also copy new uploads to `files/` in the backups bucket
   (`scripts/backup-files.mjs`). Nothing is removed from there: files deleted on the site stay, and when
   one is replaced the earlier copy goes to `files-replaced/<date>/`. To erase a file for good, delete it

@@ -214,7 +214,7 @@ It doesn't remember the last maintainer's conversations: those stay on their com
 
 ### Every month
 
-**Check that the backups are running.** In Cloudflare, open the hall's account, then **R2** (file storage), then **montague-common-hall-backups**, then the **db** folder. There's one file for each day, with the date in its name, and the newest should be from last night. If a backup fails, the website emails info@, but look yourself too.
+**Check that the backups are running.** In Cloudflare, open the hall's account, then **R2** (file storage), then **montague-common-hall-backups**, then the **db** folder. There's one file for each day, with the date in its name, and the newest should be from last night. If a backup fails, the website emails info@, but look yourself too. Cloudflare deletes database backups after a year, so it's normal for older ones to be gone.
 
 **Look at the website** as a visitor would, on a phone: the home page, the calendar, Rent the Hall and Donate.
 

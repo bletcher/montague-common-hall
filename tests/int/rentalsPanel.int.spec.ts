@@ -16,6 +16,22 @@ const rental = (r: Partial<PanelRental>): PanelRental => ({
 const keys = (rs: PanelRental[]) => groupRentals(rs, today).map((g) => g.key)
 
 describe('rentals panel', () => {
+  it('lists rentals whose rent isn’t the agreed rent, whatever their stage', () => {
+    const rent = { rentReceived: '2026-12-30', rentDue: 300 }
+    const groups = groupRentals(
+      [
+        rental({ name: 'Short', status: 'confirmed', ...rent, rentAmountReceived: 250 }),
+        rental({ name: 'Right', status: 'confirmed', ...rent, rentAmountReceived: 300 }),
+        rental({ name: 'Blank', status: 'confirmed', ...rent }),
+        rental({ name: 'Off', status: 'declined', ...rent, rentAmountReceived: 250 }),
+      ],
+      today,
+    )
+    expect(groups.map((g) => g.key)).toEqual(['rent'])
+    expect(groups[0].rows).toHaveLength(1)
+    expect(groups[0].rows[0].warning).toBe('Received $250, but the rent is $300: $50 short')
+  })
+
   it('uses the hall’s time zone for today', () => {
     // 2 am UTC on 1 January is still 31 December in Montague.
     expect(hallToday(new Date('2027-01-01T02:00:00Z'))).toBe('2026-12-31')

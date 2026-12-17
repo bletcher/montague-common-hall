@@ -20,12 +20,15 @@ import { hallToday } from '@/lib/rentalsPanel'
 import {
   readHandlers,
   rentalProgress,
+  sameValue,
+  stepChanged,
   turnLabel,
   type Step,
   type StepHandlers,
   type StepKey,
 } from '@/lib/rentalSteps'
 import { listingLines, readListing } from '@/lib/rentalListing'
+import { checkRentPaid } from '@/lib/rentalPrice'
 import { FULL_DAY_HOURS } from '@/lib/rentalTimes'
 import {
   CONDITIONS,
@@ -41,6 +44,7 @@ import type { RenterChecklist, User } from '@/payload-types'
 
 import { CalendarButton } from './AddToCalendar'
 import { ReplyButtons, useCanSchedule } from './RentalReplies'
+import { useSetStage, useStageUnsaved } from './useStage'
 
 /** Opens a section of the rental (a step, or Details) from elsewhere on the page. */
 const OPEN = 'rental-section:open'
@@ -79,6 +83,13 @@ function useRental() {
       onCalendar: Boolean(get('onCalendar')),
       agreementReceived: get('agreementReceived'),
       rentReceived: get('rentReceived'),
+      rentCheck: checkRentPaid({
+        rentDue: get('rentDue') as number | null,
+        priceByHand: Boolean(get('priceByHand')),
+        agreedRent: get('agreedRent') as number | null,
+        rentReceived: get('rentReceived'),
+        rentAmountReceived: get('rentAmountReceived') as number | null,
+      }),
       depositReceived: get('depositReceived'),
       lockBoxCodeSent: (get('lockBoxCodeSent') as string | null) ?? null,
       keyReturned: Boolean(get('keyReturned')),
@@ -216,25 +227,54 @@ function HandlerPicker({ step, day }: { step: StepKey; day: string }) {
 }
 
 /** Moves the rental back a stage, to undo a button pressed by mistake. */
-function MoveBack({ to, children }: { to: string; children: ReactNode }) {
-  const status = useField<string>({ path: 'status' })
+function MoveBack({ from, to, children }: { from: StepKey; to: string; children: ReactNode }) {
+  const setStage = useSetStage(from)
   return (
     <p className="rs-muted">
-      <button type="button" className="rs-link" onClick={() => status.setValue(to)}>
+      <button type="button" className="rs-link" onClick={() => setStage(to)}>
         {children}
       </button>
     </p>
   )
 }
 
-/** A Save button beside the steps, shown while there are unsaved changes. */
-function SaveNow() {
+/** Whether any of these fields differ from what's saved. */
+const useUnsaved = (names: string[]) => {
+  const changed = useFormFields(([fields]) =>
+    names.some((n) => !sameValue(fields[n]?.initialValue, fields[n]?.value)),
+  )
+  return useFormModified() && changed
+}
+
+/** Whether this step (its fields, its emails, who handles it) has changes that aren't saved. */
+function useStepUnsaved(step: StepKey | undefined, names: string[]) {
+  const own = useUnsaved(names)
+  const stage = useStageUnsaved(step ?? '')
   const modified = useFormModified()
+  const shared = useFormFields(([fields]) =>
+    step
+      ? stepChanged(
+          step,
+          {
+            stepHandlers: fields.stepHandlers?.initialValue,
+            workflow: fields.workflow?.initialValue,
+          },
+          { stepHandlers: fields.stepHandlers?.value, workflow: fields.workflow?.value },
+        )
+      : false,
+  )
+  return own || (modified && (stage || shared))
+}
+
+/**
+ * A reminder to save, with a Save button. Shown only in the part of the page that was changed, so
+ * it's clear what hasn't been saved. (Save keeps every change on the page.)
+ */
+function SaveNow({ what }: { what: string }) {
   const { submit } = useForm()
-  if (!modified) return null
   return (
     <div className="rs-save" role="status">
-      <span>You have changes that aren’t saved yet.</span>
+      <span>{what} changes that aren’t saved yet.</span>
       <button
         type="button"
         className="btn btn--style-primary btn--size-small"
@@ -245,6 +285,10 @@ function SaveNow() {
     </div>
   )
 }
+
+/** Under the Board notes box: the reminder to save, when the notes have changed. */
+export const UnsavedNotes = () =>
+  useUnsaved(['boardNotes']) ? <SaveNow what="The notes have" /> : null
 
 function DetailsLink({ children }: { children: ReactNode }) {
   return (
@@ -294,14 +338,55 @@ function CalendarDay({ text }: { text: string }) {
   )
 }
 
+/** The details that replies are written from, and the rent is worked out from on saving. */
+const PRICED = [
+  'bookedDate',
+  'bookedStart',
+  'bookedEnd',
+  'bookedEventStart',
+  'bookedEventEnd',
+  'fullDay',
+  'needsPA',
+  'alcohol',
+  'spaces',
+  'depositDue',
+  'priceByHand',
+  'agreedRent',
+]
+
+/** Says whether the rent that came in is the agreed rent, and what to do if it isn't. */
+function RentCheckNote({ r }: { r: Rental }) {
+  const check = r.rentCheck
+  if (!check) return null
+  if (check.result === 'match') return <p className="rs-sent-line">{check.text}.</p>
+  if (check.result === 'no-amount') {
+    return (
+      <p className="rs-sent-line rs-sent-line--none">
+        Fill in the rent’s <strong>Amount</strong> too, so it can be checked against the agreed rent
+        ({money(check.due)}).
+      </p>
+    )
+  }
+  return (
+    <div className="rs-callout rs-callout--warn" role="status">
+      <strong>{check.text}.</strong> First check the amount below is what came in.{' '}
+      {check.result === 'short'
+        ? 'If it is, ask the renter for the rest, then change the amount to the total.'
+        : 'If it is, refund the extra, then change the amount to what the Hall kept.'}{' '}
+      If a different rent was agreed, set it by hand in <DetailsLink>Details</DetailsLink>.
+    </div>
+  )
+}
+
 /** The instructions and buttons for each step, above its fields. */
 function StepGuide({ step, r }: { step: Step; r: Rental }) {
   const canSchedule = useCanSchedule()
-  const status = useField<string>({ path: 'status' })
+  const setStage = useSetStage(step.key)
+  const stageUnsaved = useStageUnsaved(step.key)
+  const detailsChanged = useUnsaved(PRICED)
   const workflowField = useField<unknown>({ path: 'workflow' })
   const wf = readWorkflow(workflowField.value)
   const setAccess = (access: Access) => workflowField.setValue({ ...wf, access })
-  const modified = useFormModified()
   const [note, setNote] = useState('')
 
   switch (step.key) {
@@ -319,6 +404,7 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
           {canSchedule && r.status !== 'declined' && (
             <ReplyButtons
               keys={['available', 'taken']}
+              detailsChanged={detailsChanged}
               intro="If the date is free, send Date available. It gives the rent and how to pay it, the deposit, a link to the agreement and where to bring everything. If it isn’t, send Date taken."
             />
           )}
@@ -327,7 +413,9 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
             <DetailsLink>Details</DetailsLink> and save before you reply, so the reply has it.
           </p>
           {canSchedule && r.status === 'replied' && (
-            <MoveBack to="new">Not replied after all? Move the rental back to this step.</MoveBack>
+            <MoveBack from="reply" to="new">
+              Not replied after all? Move the rental back to this step.
+            </MoveBack>
           )}
         </>
       )
@@ -349,7 +437,7 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
                 type="button"
                 className="btn btn--style-primary btn--size-small"
                 onClick={() => {
-                  status.setValue('held')
+                  setStage('held')
                   setNote('Date held. Save, then put it on the calendar in step 3.')
                 }}
               >
@@ -359,7 +447,7 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
                 type="button"
                 className="btn btn--style-secondary btn--size-small"
                 onClick={() => {
-                  status.setValue('declined')
+                  setStage('declined')
                   setNote('Marked as withdrawn. Save to keep it.')
                 }}
               >
@@ -367,13 +455,15 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
               </button>
             </div>
           )}
-          {note && modified && (
+          {note && stageUnsaved && (
             <p className="rs-note" role="status">
               {note}
             </p>
           )}
           {canSchedule && r.status === 'held' && (
-            <MoveBack to="replied">Not held after all? Move the rental back to this step.</MoveBack>
+            <MoveBack from="yes" to="replied">
+              Not held after all? Move the rental back to this step.
+            </MoveBack>
           )}
         </>
       )
@@ -394,15 +484,16 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
       return (
         <>
           <p className="rs-text">
-            The renter pays the rent online or by check, and brings or mails the signed agreement and
-            a separate deposit check. Fill in the date each one arrives. When all three are in, the
-            rental is confirmed by itself.
+            The renter pays the rent online or by check, and brings or mails the signed agreement
+            and a separate deposit check. Fill in the date each one arrives. When all three are in,
+            the rental is confirmed by itself.
           </p>
           <p className="rs-text">
             Online payments show in the Hall’s Zeffy account, not here. Renters type the amount
-            themselves, so compare it with the rent
-            {money(r.rent) ? ` (${money(r.rent)})` : ''} before you record it.
+            themselves, so fill in exactly what came in: it’s checked against the agreed rent
+            {money(r.rent) ? ` (${money(r.rent)})` : ''}.
           </p>
+          <RentCheckNote r={r} />
           {r.alcohol && (
             <p className={r.insuranceRiderReceived ? 'rs-text' : 'rs-sent-line rs-sent-line--none'}>
               {r.insuranceRiderReceived
@@ -413,6 +504,7 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
           {canSchedule && ['held', 'replied'].includes(r.status) && (
             <ReplyButtons
               keys={['paperwork']}
+              detailsChanged={detailsChanged}
               intro="Something slow to arrive? The reminder lists only what’s still missing."
             />
           )}
@@ -455,7 +547,7 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
               title, if you haven’t already.
             </p>
           )}
-          {canSchedule && <ReplyButtons keys={['before']} />}
+          {canSchedule && <ReplyButtons keys={['before']} detailsChanged={detailsChanged} />}
         </>
       )
     case 'check':
@@ -706,6 +798,10 @@ export function RentalSection(props: SectionProps) {
   const names = namesIn(field?.fields)
   const hasError = useFormFields(([fields]) => names.some((n) => fields[n]?.valid === false))
 
+  const unsaved = useStepUnsaved(key, names)
+  const rentIsOff =
+    key === 'paperwork' && (r.rentCheck?.result === 'short' || r.rentCheck?.result === 'over')
+
   const isNow = step?.state === 'now'
   const [open, setOpen] = useState(isNow)
   // Open the step the rental has reached (e.g. after a save moves it on), and any section with
@@ -776,6 +872,7 @@ export function RentalSection(props: SectionProps) {
               {step?.turn && <span className="rs-pill">{turnLabel[step.turn]}</span>}
               {step?.summary && <span className="rs-summary">{step.summary}</span>}
               {step?.state === 'done' && <span className="rs-visually-hidden">(done)</span>}
+              {rentIsOff && <span className="rs-error">Check the rent amount</span>}
               {hasError && <span className="rs-error">Needs fixing</span>}
             </button>
             {step && <HandlerPicker step={step.key} day={r.day} />}
@@ -795,8 +892,9 @@ export function RentalSection(props: SectionProps) {
               <p className="rs-muted">{field.admin.description}</p>
             )}
             {fieldsHere}
-            {open && <SaveNow />}
           </div>
+          {/* Outside the fold, so a change made in a step that's then closed still shows. */}
+          {unsaved && <SaveNow what={step ? 'This step has' : 'These details have'} />}
         </div>
       </section>
     </>
@@ -810,12 +908,9 @@ export function RentalSection(props: SectionProps) {
 export function RentalOverview() {
   const r = useRental()
   const canSchedule = useCanSchedule()
-  const status = useField<string>({ path: 'status' })
-  const [changed, setChanged] = useState(false)
-  const setStatus = (to: string) => {
-    status.setValue(to)
-    setChanged(true)
-  }
+  const setStatus = useSetStage('overview')
+  const stageUnsaved = useStageUnsaved('overview')
+  const modified = useFormModified()
   const progress = rentalProgress(r, hallToday())
   const type = eventTypes.find((t) => t.value === r.eventType)?.label
   const asked = [
@@ -885,7 +980,7 @@ export function RentalOverview() {
           </button>
         )}
       </p>
-      {changed && <SaveNow />}
+      {modified && stageUnsaved && <SaveNow what="You have" />}
     </div>
   )
 }

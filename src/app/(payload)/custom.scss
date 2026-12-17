@@ -393,6 +393,15 @@ html[data-theme='dark'] {
   pointer-events: none;
 }
 
+.rs-panel > .rs-save {
+  margin: 2px 0 12px;
+}
+.rs-step--now .rs-panel > .rs-save {
+  margin-bottom: 0;
+}
+.rs-board-notes .rs-save {
+  margin-top: 8px;
+}
 .rs-save {
   display: flex;
   flex-wrap: wrap;

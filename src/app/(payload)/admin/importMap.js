@@ -27,6 +27,7 @@ import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@pa
 import { NotShown as NotShown_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { RentalOverview as RentalOverview_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { RentalSection as RentalSection_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
+import { UnsavedNotes as UnsavedNotes_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { ListingField as ListingField_665a6171c0c1f851f688d33c33a3ae24 } from '../../../components/admin/ListingField'
 import { LogOutButton as LogOutButton_f63b70984b6a90dd18bb3729f851cb6b } from '../../../components/admin/LogOutButton'
 import { EmailPasswordLink as EmailPasswordLink_c60b4b793d0486cc9b93c1619a176e2f } from '../../../components/admin/BoardMemberView'
@@ -73,6 +74,7 @@ export const importMap = {
   "/components/admin/RentalSteps#NotShown": NotShown_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/RentalSteps#RentalOverview": RentalOverview_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/RentalSteps#RentalSection": RentalSection_3402f5f018ede029f00627ecd9e6821f,
+  "/components/admin/RentalSteps#UnsavedNotes": UnsavedNotes_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/ListingField#ListingField": ListingField_665a6171c0c1f851f688d33c33a3ae24,
   "/components/admin/LogOutButton#LogOutButton": LogOutButton_f63b70984b6a90dd18bb3729f851cb6b,
   "/components/admin/BoardMemberView#EmailPasswordLink": EmailPasswordLink_c60b4b793d0486cc9b93c1619a176e2f,

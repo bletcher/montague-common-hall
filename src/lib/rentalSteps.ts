@@ -3,7 +3,8 @@
  * rental record in the admin. Pure (no React, no database), so it can be tested.
  */
 import { formatDay as panelDay } from './rentalsPanel'
-import { hallCheckDone, hallCheckSummary, type HallCheck } from './rentalWorkflow'
+import type { ReplyKey } from './rentalReplies'
+import { hallCheckDone, hallCheckSummary, workflowChanges, type HallCheck } from './rentalWorkflow'
 
 export type StepKey = 'reply' | 'yes' | 'calendar' | 'paperwork' | 'lockbox' | 'check' | 'after'
 export type StepState = 'done' | 'now' | 'later'
@@ -34,6 +35,39 @@ export function readHandlers(value: unknown): StepHandlers {
       ([k, v]) => STEPS.some((s) => s.key === k) && typeof v === 'number' && v > 0,
     ),
   ) as StepHandlers
+}
+
+/** The step each email to the renter is sent from. */
+const STEP_OF_REPLY: Record<ReplyKey, StepKey> = {
+  available: 'reply',
+  taken: 'reply',
+  paperwork: 'paperwork',
+  before: 'lockbox',
+  thanks: 'after',
+}
+
+/** Whether two field values are the same, counting every kind of empty (and unticked) as one. */
+export function sameValue(a: unknown, b: unknown): boolean {
+  const key = (v: unknown) =>
+    v === undefined || v === null || v === '' || v === false ? '' : JSON.stringify(v)
+  return key(a) === key(b)
+}
+
+type Shared = { stepHandlers?: unknown; workflow?: unknown }
+
+/**
+ * Whether a step's share of the fields the steps have in common (who handled it, the emails sent
+ * from it, how the renter gets in, the hall check) has changed. Its own fields, and the stage,
+ * are looked at separately.
+ */
+export function stepChanged(step: StepKey, saved: Shared, now: Shared): boolean {
+  if (readHandlers(saved.stepHandlers)[step] !== readHandlers(now.stepHandlers)[step]) return true
+  const { sent, access, hallCheck } = workflowChanges(saved.workflow, now.workflow)
+  return (
+    sent.some((k) => STEP_OF_REPLY[k] === step) ||
+    (step === 'lockbox' && access) ||
+    (step === 'check' && hallCheck)
+  )
 }
 
 /**
@@ -125,7 +159,9 @@ export function rentalProgress(v: StepValues, today: string): Progress {
     calendar: done.calendar ? 'On the calendar' : undefined,
     paperwork: done.paperwork ? 'Agreement, rent and deposit in' : `${paperwork} of 3 in`,
     lockbox: v.lockBoxCodeSent ? `Sent ${when(v.lockBoxCodeSent.slice(0, 10))}` : undefined,
-    check: hallCheckSummary(v.hallCheck) ?? (hasDay ? `The day after, ${when(shift(v.day, 1))}` : undefined),
+    check:
+      hallCheckSummary(v.hallCheck) ??
+      (hasDay ? `The day after, ${when(shift(v.day, 1))}` : undefined),
     after:
       status === 'closed'
         ? 'Key, checklist and deposit done'

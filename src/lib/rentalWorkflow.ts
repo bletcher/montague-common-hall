@@ -87,6 +87,21 @@ export function readWorkflow(value: unknown): Workflow {
   }
 }
 
+/** The parts of the workflow field that differ between two versions of it. */
+export function workflowChanges(
+  before: unknown,
+  after: unknown,
+): { sent: ReplyKey[]; access: boolean; hallCheck: boolean } {
+  const a = readWorkflow(before)
+  const b = readWorkflow(after)
+  const differ = (x: unknown, y: unknown) => JSON.stringify(x) !== JSON.stringify(y)
+  return {
+    sent: REPLIES.filter((k) => differ(a.sent[k], b.sent[k])),
+    access: a.access !== b.access,
+    hallCheck: differ(a.hallCheck, b.hallCheck),
+  }
+}
+
 /** The hall check is done once the checker has said what condition the hall was in. */
 export const hallCheckDone = (check?: HallCheck) => Boolean(check?.condition)
 

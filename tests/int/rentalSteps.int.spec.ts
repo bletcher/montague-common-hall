@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { rentalProgress, type StepValues } from '@/lib/rentalSteps'
+import { rentalProgress, sameValue, stepChanged, type StepValues } from '@/lib/rentalSteps'
 
 const TODAY = '2027-03-01'
 const at = (v: Partial<StepValues>) =>
@@ -89,5 +89,43 @@ describe('rental steps', () => {
         .slice(1)
         .every((s) => s === 'later'),
     ).toBe(true)
+  })
+})
+
+describe('which step has unsaved changes', () => {
+  const sent = { at: '2027-03-01T12:00:00.000Z', by: 1, name: 'Ann' }
+  const changed = (saved: object, now: object) =>
+    (['reply', 'yes', 'calendar', 'paperwork', 'lockbox', 'check', 'after'] as const).filter((s) =>
+      stepChanged(s, saved, now),
+    )
+
+  it('finds only the step whose handler changed', () => {
+    expect(
+      changed({ stepHandlers: { reply: 1 } }, { stepHandlers: { reply: 1, paperwork: 2 } }),
+    ).toEqual(['paperwork'])
+    expect(changed({ stepHandlers: { check: 1 } }, { stepHandlers: {} })).toEqual(['check'])
+  })
+
+  it('finds the step an email, the way in or the hall check belongs to', () => {
+    const was = { workflow: { sent: { available: sent } } }
+    const now = (w: object) => ({
+      workflow: { access: 'lockbox', sent: { available: sent }, ...w },
+    })
+    expect(changed(was, now({}))).toEqual([])
+    expect(changed({}, now({}))).toEqual(['reply'])
+    expect(changed(was, now({ sent: { available: sent, paperwork: sent } }))).toEqual(['paperwork'])
+    expect(changed(was, now({ sent: { available: sent, before: sent } }))).toEqual(['lockbox'])
+    expect(changed(was, now({ sent: { available: sent, thanks: sent } }))).toEqual(['after'])
+    expect(changed(was, now({ access: 'key' }))).toEqual(['lockbox'])
+    expect(changed(was, now({ hallCheck: { condition: 'good' } }))).toEqual(['check'])
+  })
+
+  it('counts every kind of empty as the same', () => {
+    expect(sameValue(undefined, null)).toBe(true)
+    expect(sameValue('', null)).toBe(true)
+    expect(sameValue(false, undefined)).toBe(true)
+    expect(sameValue(0, null)).toBe(false)
+    expect(sameValue(['stage'], ['stage'])).toBe(true)
+    expect(sameValue(['stage'], ['stage', 'kitchen'])).toBe(false)
   })
 })

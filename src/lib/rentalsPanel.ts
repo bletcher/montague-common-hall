@@ -3,6 +3,7 @@
  * Pure (no database), so it can be tested; RentalsPanel does the fetching.
  */
 import { eventTypes } from './options'
+import { checkRentPaid } from './rentalPrice'
 import { replyLabels } from './rentalReplies'
 import { hallCheckDone, readWorkflow } from './rentalWorkflow'
 
@@ -19,6 +20,10 @@ export type PanelRental = {
   onCalendar?: boolean | null
   agreementReceived?: string | null
   rentReceived?: string | null
+  rentAmountReceived?: number | null
+  rentDue?: number | null
+  priceByHand?: boolean | null
+  agreedRent?: number | null
   depositReceived?: string | null
   lockBoxCodeSent?: string | null
   keyReturned?: boolean | null
@@ -126,6 +131,17 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
       rows: byDate
         .filter((r) => r.status === 'declined' && r.onCalendar)
         .map((r) => row(r, relative(eventDay(r), today), { late: true })),
+    },
+    {
+      key: 'rent',
+      heading: 'Check the rent',
+      hint: 'What came in isn’t the agreed rent. Open step 4 to see what to do.',
+      rows: byDate.flatMap((r) => {
+        const rent = r.status === 'declined' ? null : checkRentPaid(r)
+        return rent?.result === 'short' || rent?.result === 'over'
+          ? [row(r, relative(eventDay(r), today), { warning: rent.text })]
+          : []
+      }),
     },
     {
       key: 'reply',

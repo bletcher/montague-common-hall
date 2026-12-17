@@ -77,6 +77,7 @@ Nothing changes until you click **Save**, or **Publish changes** on pages. If yo
 The Rentals panel lists every rental that needs something done, in coloured groups:
 
 - **Take off the calendar**: rentals that were withdrawn or declined but are still on the Google Calendar, so the website's calendar still shows them. Delete the entry in Google Calendar (see **Changing your mind** under Rentals).
+- **Check the rent**: the amount that came in isn't the agreed rent. Each one says how much too little or too much. Only schedulers, the treasurer and admins see this group.
 - **Needs a reply**: new requests, oldest first. Someone should answer within a day or two.
 - **Waiting to hear back**: the renter has been told the date is free; waiting for them to say yes.
 - **Waiting on paperwork**: the date is held. Ticks show whether the agreement, the rent and the deposit check have arrived.
@@ -126,7 +127,7 @@ Beside the current step, a label says whose move it is:
 - **Waiting for the renter**: nothing to do until they answer or their paperwork arrives. The step is shaded green.
 - **Not yet**: the step's time hasn't come, such as the lock box email before the week of the event.
 
-The buttons in the steps fill in the rental for you. When they do, a **Save** button appears in the step: click it to keep the change, and the rental moves on to the next step by itself.
+The buttons in the steps fill in the rental for you. When a step has changes that aren't saved yet, it says so and shows a **Save** button, even if you've closed the step. Click it to keep the change, and the rental moves on to the next step by itself. **Save** keeps every change on the page, whichever step you click it in.
 
 ### Who handles each step
 
@@ -217,7 +218,17 @@ Click **Save**. When all three are in, the rental is confirmed by itself.
 
 ### Rent paid online
 
-The website doesn't know when someone pays on Zeffy. Someone who can sign in to the hall's Zeffy account has to look there, then record the payment here. **Renters type the amount themselves, so compare it with the rent on the rental before you record it.** If they paid too little, reply and ask for the rest. If they paid too much, or the rental is called off, refund them in Zeffy.
+The website doesn't know when someone pays on Zeffy. Someone who can sign in to the hall's Zeffy account has to look there, then record the payment here. **Renters type the amount themselves, so fill in exactly what came in.** If the rental is called off, refund them in Zeffy.
+
+### If the amount isn't the rent
+
+However the rent is paid, the website compares the **Amount** you fill in with the rent on the rental. If they differ, step 4 says **Check the rent amount** and shows by how much, and the rental is listed under **Check the rent** on the dashboard until it's closed. First check that you typed what came in. Then:
+
+- **Too little**: ask the renter for the rest. When it comes, change the amount to the total.
+- **Too much**: refund the extra (in Zeffy, if they paid online), then change the amount to what the Hall kept.
+- **A different rent was agreed**: set it by hand under **Details → Date, times and rent**.
+
+The flag goes when the two match. It's a reminder only: the rental is still confirmed once all three things are in. The website can't read the signed agreement, so check for yourself that any rent written on it is the one on the rental.
 
 If the renter is serving alcohol, they also need a one-day insurance rider. Step 4 reminds you, and has an **Alcohol insurance rider received** box to tick when their copy arrives. The rental is confirmed without it, so check it before the event.
 

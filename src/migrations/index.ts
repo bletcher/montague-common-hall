@@ -47,6 +47,7 @@ import * as migration_20261216_210000_agreement_and_dimensions from './20261216_
 import * as migration_20261216_230000_remove_news_page from './20261216_230000_remove_news_page';
 import * as migration_20261217_000000_request_a_date_page from './20261217_000000_request_a_date_page';
 import * as migration_20261217_010000_rent_online from './20261217_010000_rent_online';
+import * as migration_20261217_020000_pa_video from './20261217_020000_pa_video';
 
 export const migrations = [
   {
@@ -293,5 +294,10 @@ export const migrations = [
     up: migration_20261217_010000_rent_online.up,
     down: migration_20261217_010000_rent_online.down,
     name: '20261217_010000_rent_online',
+  },
+  {
+    up: migration_20261217_020000_pa_video.up,
+    down: migration_20261217_020000_pa_video.down,
+    name: '20261217_020000_pa_video',
   },
 ];

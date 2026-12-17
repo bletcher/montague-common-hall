@@ -152,7 +152,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Every page on the site except Home (edit that under Home page). On Rent the Hall, Calendar, Donate, News, and Contact, your text appears at the top and the rates, calendar, donation button, news list, or form is added below it automatically.
+ * Every page on the site except Home (edit that under Home page). On Rent the Hall, Request a date, Calendar, Donate, and Contact, your text appears at the top and the rates, calendar, donation button, or form is added below it automatically.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages".

@@ -602,7 +602,7 @@ export function RentalInquiryForm({
         </button>
         <p className="form-note">
           Sending this form doesn&apos;t reserve the date. A board member will confirm availability
-          with you.
+          with you. <Link href="/privacy">How we use your information</Link>
         </p>
       </div>
     </form>

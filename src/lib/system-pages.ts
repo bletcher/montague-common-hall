@@ -11,4 +11,5 @@ export const SYSTEM_PAGES: Record<string, string> = {
   directions: 'Directions',
   contact: 'Contact',
   'get-involved': 'Get Involved',
+  privacy: 'Privacy',
 }

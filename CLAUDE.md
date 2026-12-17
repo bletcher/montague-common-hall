@@ -22,6 +22,8 @@ Cloudflare. Their guide is the **Website maintainer** tab of the User's guide
 - When you query the live database, ask for counts and flags, not people's details.
 - The lock box combination is only for schedulers and admins: never on public pages, or in the API for
   anyone else.
+- If a form asks for something new, or people's details go to a new service, update the Privacy page
+  (`/privacy`, under Pages) in the same change.
 - The public calendar never shows renters' names. Private events are "Private event".
 - The automatic Request received email goes to whatever address was typed into the form, so it must
   never repeat the renter's own words.

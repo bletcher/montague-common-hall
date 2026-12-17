@@ -66,6 +66,9 @@ export function ContactForm({ siteKey }: { siteKey: string }) {
       <button type="submit" className="button" disabled={pending}>
         {pending ? 'Sending…' : 'Send message'}
       </button>
+      <p className="form-note">
+        <Link href="/privacy">How we use your information</Link>
+      </p>
     </form>
   )
 }

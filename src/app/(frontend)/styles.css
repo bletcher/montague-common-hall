@@ -1290,6 +1290,10 @@ a:hover {
   flex-wrap: wrap;
   font-size: var(--step--1);
 }
+.footer-legal-links {
+  display: flex;
+  gap: 24px;
+}
 .subscribe label {
   display: block;
   font-weight: 500;

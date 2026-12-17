@@ -47,7 +47,8 @@ export function Footer({ settings, siteKey }: { settings: SiteSetting; siteKey: 
         <p>
           The Friends of the Montague Common Hall is a volunteer-run 501(c)(3) nonprofit. Gifts are tax-deductible.
         </p>
-        <p>
+        <p className="footer-legal-links">
+          <Link href="/privacy">Privacy</Link>
           <Link href="/admin">Board login</Link>
         </p>
       </div>

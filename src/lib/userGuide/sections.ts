@@ -404,9 +404,11 @@ Words in curly brackets, like **{greeting}** or **{when}**, are filled in for ea
 
 On **Rent the Hall**, **Request a date**, **Calendar**, **Donate** and **Contact**, your text appears at the top, and the rates, calendar, donation buttons or form are added below it automatically.
 
-The site's main pages (About, Rent the Hall, Request a date, Calendar, Donate, Get Involved, Directions and Contact) can be edited but not deleted, and their web addresses can't change. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
+The site's main pages (About, Rent the Hall, Request a date, Calendar, Donate, Get Involved, Directions, Contact and Privacy) can be edited but not deleted, and their web addresses can't change. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
 
 There is no News page any more. **Content → Old news posts** keeps the old newsletters and posts, which still open at their own addresses. Announcements go out in the newsletter, or in the announcement bar (**Site settings → Announcement bar**).
+
+The **Privacy** page, linked at the bottom of every page, says what the website collects and who sees it. If the hall starts using people's details in a new way, or a new service, change that page too.
 
 ### Drafts and publishing
 

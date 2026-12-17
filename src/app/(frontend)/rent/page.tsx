@@ -78,6 +78,20 @@ export default async function RentPage() {
         </div>
       </section>
 
+      {/* The form was here until December 2026, so old links to /rent#request find its button. */}
+      <section className="section band-sage-light" id="request">
+        <div className="container narrow">
+          <h2>Ready to get started?</h2>
+          <p>
+            Tell us about your event and we&apos;ll get back to you. Questions first? Write to{' '}
+            <a href={`mailto:${settings.email}`}>{settings.email}</a>.
+          </p>
+          <Link href="/request-a-date" className="button">
+            Start a rental request
+          </Link>
+        </div>
+      </section>
+
       <section className="section">
         <div className="container narrow">
           {rentals.faq && rentals.faq.length > 0 && (
@@ -116,20 +130,6 @@ export default async function RentPage() {
               <em>Video coming soon.</em>
             )}
           </p>
-        </div>
-      </section>
-
-      {/* The form was here until December 2026, so old links to /rent#request find its button. */}
-      <section className="section band-sage-light" id="request">
-        <div className="container narrow">
-          <h2>Ready to ask for a date?</h2>
-          <p>
-            Tell us about your event and we&apos;ll get back to you. Questions first? Write to{' '}
-            <a href={`mailto:${settings.email}`}>{settings.email}</a>.
-          </p>
-          <Link href="/request-a-date" className="button">
-            Request a date
-          </Link>
         </div>
       </section>
     </>

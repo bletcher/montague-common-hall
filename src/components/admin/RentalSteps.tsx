@@ -166,6 +166,55 @@ function useCheckerOnDuty(day: string) {
 /** The paperwork and the deposit are the treasurer's to record too. */
 const TREASURER_STEPS: StepKey[] = ['paperwork', 'after']
 
+/** Whether this board member can choose who handles a step (and so handle it themselves). */
+const canHandle = (user: User | null | undefined, step: StepKey) =>
+  Boolean(
+    user?.roleAdmin ||
+    user?.roleScheduler ||
+    (TREASURER_STEPS.includes(step) && user?.roleTreasurer),
+  )
+
+/**
+ * Puts the signed-in board member in Handled by for the step the rental is at, if no one was
+ * chosen, so it's saved with their next Save. Not the hall check, which falls to the checker on
+ * duty. Treated as already saved, so it doesn't ask to be saved by itself or flag the step as
+ * changed; choosing someone else (or Nobody yet) in the step is an ordinary change.
+ */
+function useDefaultHandler(steps: Step[]) {
+  const { user } = useAuth<User>()
+  const { dispatchFields } = useForm()
+  const field = useField<StepHandlers | null>({ path: 'stepHandlers' })
+  const now = steps
+    .filter((s) => s.state === 'now' && s.key !== 'check')
+    .map((s) => s.key)
+    .join(',')
+  // The form loads its saved state just after the page's own code first runs (and again after each
+  // save), so this waits a moment, and runs again whenever the value changes. It stops once
+  // anything on the page has been changed, so that choosing Nobody yet sticks.
+  const modified = useFormModified()
+  const value = JSON.stringify(field.value ?? null)
+  const initial = field.initialValue
+  useEffect(() => {
+    if (!user?.id || !now || modified) return
+    const handlers = readHandlers(JSON.parse(value))
+    const mine = (now.split(',') as StepKey[]).filter((k) => !handlers[k] && canHandle(user, k))
+    if (!mine.length) return
+    const withMe = (h: StepHandlers) => ({
+      ...h,
+      ...Object.fromEntries(mine.map((k) => [k, user.id])),
+    })
+    const timer = setTimeout(() =>
+      dispatchFields({
+        type: 'UPDATE',
+        path: 'stepHandlers',
+        value: withMe(handlers),
+        initialValue: withMe(readHandlers(initial)),
+      }),
+    )
+    return () => clearTimeout(timer)
+  }, [user, now, value, modified, initial, dispatchFields])
+}
+
 /** A small "Handled by" choice in a step's heading. */
 function HandlerPicker({ step, day }: { step: StepKey; day: string }) {
   const { user } = useAuth<User>()
@@ -189,9 +238,7 @@ function HandlerPicker({ step, day }: { step: StepKey; day: string }) {
   const isCheck = step === 'check'
   // The hall check falls to the checker on duty that month, unless someone else is chosen.
   const nobody = isCheck && onDuty?.name ? `On duty: ${onDuty.name}` : 'Nobody yet'
-  const canEdit = Boolean(
-    user?.roleAdmin || user?.roleScheduler || (treasurerToo && user?.roleTreasurer),
-  )
+  const canEdit = canHandle(user, step)
   const chosen = board.find((u) => u.id === id)
 
   if (!canEdit) {
@@ -912,6 +959,7 @@ export function RentalOverview() {
   const stageUnsaved = useStageUnsaved('overview')
   const modified = useFormModified()
   const progress = rentalProgress(r, hallToday())
+  useDefaultHandler(progress.steps)
   const type = eventTypes.find((t) => t.value === r.eventType)?.label
   const asked = [
     ...r.spaces.map((s) => spaces.find((x) => x.value === s)?.label ?? s),

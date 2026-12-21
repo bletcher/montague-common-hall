@@ -55,6 +55,7 @@ import * as migration_20261217_060000_backups_kept_a_year from './20261217_06000
 import * as migration_20261217_070000_rent_check_guide from './20261217_070000_rent_check_guide';
 import * as migration_20261221_010000_documents_2027 from './20261221_010000_documents_2027';
 import * as migration_20261221_020000_documents_2027_v2 from './20261221_020000_documents_2027_v2';
+import * as migration_20261221_030000_date_available_email from './20261221_030000_date_available_email';
 
 export const migrations = [
   {
@@ -341,5 +342,10 @@ export const migrations = [
     up: migration_20261221_020000_documents_2027_v2.up,
     down: migration_20261221_020000_documents_2027_v2.down,
     name: '20261221_020000_documents_2027_v2',
+  },
+  {
+    up: migration_20261221_030000_date_available_email.up,
+    down: migration_20261221_030000_date_available_email.down,
+    name: '20261221_030000_date_available_email',
   },
 ];

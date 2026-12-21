@@ -484,9 +484,9 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
       return (
         <>
           <p className="rs-text">
-            The renter pays the rent online or by check, and brings or mails the signed agreement
-            and a separate deposit check. Fill in the date each one arrives. When all three are in,
-            the rental is confirmed by itself.
+            The renter pays the rent online or by check, returns the signed agreement (by email, or
+            on paper), and brings or mails a separate deposit check. Fill in the date each one
+            arrives. When all three are in, the rental is confirmed by itself.
           </p>
           <p className="rs-text">
             Online payments show in the Hall’s Zeffy account, not here. Renters type the amount

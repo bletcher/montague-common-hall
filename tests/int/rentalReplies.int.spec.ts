@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  gmailDraftLink,
-  mailtoLink,
-  rentalReply,
-  type ReplyContext,
-} from '@/lib/rentalReplies'
+import { gmailDraftLink, mailtoLink, rentalReply, type ReplyContext } from '@/lib/rentalReplies'
 import { readWorkflow, sentLine } from '@/lib/rentalWorkflow'
 import { fillIn, fillInLine, lexicalToText, textToLexical } from '@/lib/emailTemplates'
 import { DEFAULT_REPLIES } from '@/lib/rentalEmailDefaults'
@@ -35,11 +30,10 @@ describe('rental replies', () => {
     const { subject, body } = rentalReply('available', base)
     expect(subject).toContain('available')
     expect(body).toMatch(/^Hello Jane,\n/)
-    expect(body).toContain('Saturday, February 13, 2027, 2:00 pm to 7:00 pm')
+    expect(body).toContain('party or celebration on Saturday, February 13, 2027.')
     expect(body).toContain(
-      'The rent is $220 (Fall and winter; 5 hours × $40 = $200; PA system $20)',
+      'Rental hours: 2–7 pm\nRent: $220 (Fall and winter; 5 hours at $40/hour; PA system $20)\nSecurity deposit: $100 (uncashed check)',
     )
-    expect(body).toContain('A $100 check for the security deposit')
     expect(body).toContain(
       'https://montaguecommonhall.org/api/media/file/MCH-Rental-Agreement-2026.pdf',
     )
@@ -49,15 +43,21 @@ describe('rental replies', () => {
   })
 
   it('gives the event’s own times when the hall is booked for longer', () => {
-    const { body } = rentalReply('available', { ...base, eventStart: '15:00', eventEnd: '18:00' })
-    expect(body).toContain(
+    const c = { ...base, eventStart: '15:00', eventEnd: '18:00' }
+    expect(rentalReply('available', c).body).toContain(
+      'Rental hours: 2–7 pm\nEvent hours: 3–6 pm\nRent:',
+    )
+    expect(rentalReply('paperwork', c).body).toContain(
       'Saturday, February 13, 2027, 2:00 pm to 7:00 pm (the event itself 3:00 pm to 6:00 pm)',
+    )
+    expect(rentalReply('available', { ...c, start: '10:30' }).body).toContain(
+      'Rental hours: 10:30 am–7 pm\n',
     )
   })
 
   it('gives the full-day hours and the noise rule for a full-day rental', () => {
     const { body } = rentalReply('available', { ...base, fullDay: true })
-    expect(body).toContain('Saturday, February 13, 2027, full day (8 am to 11 pm).')
+    expect(body).toContain('Rental hours: 8 am to 11 pm (full day)\nRent:')
     expect(body).toContain('A full day means 8 am to 11 pm. No loud music or noise after 10 pm.')
     expect(rentalReply('available', base).body).not.toContain('noise')
   })
@@ -71,20 +71,36 @@ describe('rental replies', () => {
 
   it('leaves out the working when the rent was set by hand', () => {
     const { body } = rentalReply('available', { ...base, rent: 100, priceByHand: true })
-    expect(body).toContain('The rent is $100, plus')
+    expect(body).toContain('Rent: $100\n')
+  })
+
+  it('gives the working of the rent in plain words', () => {
+    const rent = (r: number, priceBreakdown: string) =>
+      /^Rent: (.*)$/m.exec(rentalReply('available', { ...base, rent: r, priceBreakdown }).body)?.[1]
+    expect(rent(150, '3 hours × $50 = $150')).toBe('$150 (3 hours at $50/hour)')
+    expect(rent(100, '2 hours × $50 = $100 (2-hour minimum)')).toBe(
+      '$100 (2 hours at $50/hour, our minimum)',
+    )
+    expect(rent(300, 'Full day $300')).toBe('$300 (full-day rate)')
+    expect(rent(320, '7.5 hours: full-day rate $300; PA system $20')).toBe(
+      '$320 (full-day rate $300; PA system $20)',
+    )
   })
 
   it('gives the link to pay online only when there is rent to pay', () => {
     const rentPaymentUrl = 'https://www.zeffy.com/example'
-    const line = `go to ${rentPaymentUrl} and enter $220 as the amount`
     const c = { ...base, rentPaymentUrl }
-    expect(rentalReply('available', c).body).toContain(line)
-    expect(rentalReply('paperwork', c).body).toContain(line)
+    expect(rentalReply('available', c).body).toContain(
+      `through Zeffy at ${rentPaymentUrl} by entering your rental amount of $220.`,
+    )
+    expect(rentalReply('paperwork', c).body).toContain(
+      `go to ${rentPaymentUrl} and enter $220 as the amount`,
+    )
     expect(rentalReply('paperwork', { ...c, rentReceived: true }).body).not.toContain('Zeffy')
     for (const without of [base, { ...c, rent: null }, { ...c, rent: 0 }]) {
       const { body } = rentalReply('available', without)
       expect(body).not.toMatch(/zeffy|\{|\n\n\n/i)
-      expect(body).toContain('by check')
+      expect(body).toContain('pay by check')
     }
   })
 

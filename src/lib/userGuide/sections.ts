@@ -218,7 +218,9 @@ Click **Save**. When all three are in, the rental is confirmed by itself.
 
 ### Rent paid online
 
-The website doesn't know when someone pays on Zeffy. Someone who can sign in to the hall's Zeffy account has to look there, then record the payment here. **Renters type the amount themselves, so fill in exactly what came in.** If the rental is called off, refund them in Zeffy.
+The website doesn't know when someone pays on Zeffy. Someone who can sign in to the hall's Zeffy account has to look there, then record the payment here. **Renters type the amount themselves, so fill in exactly what came in.**
+
+If the renter cancels at least a week before the event, the rental agreement says they get the rent back. If they paid online, refund them in Zeffy.
 
 ### If the amount isn't the rent
 

@@ -285,8 +285,9 @@ The email covers only events that have a confirmed rental on the website. Events
 Renters are asked to leave the hall in this state:
 
 - **Trash**: all taken away, including from the kitchen and bathrooms.
-- **Floors**: the main hall dry mopped; the front hall and cloakroom swept and vacuumed.
-- **Kitchen**: oven and burners off, coffeemakers unplugged, and dishes, pots and carafes clean.
+- **Floors**: the main hall dry mopped; the entryway and cloakroom swept and vacuumed; the dining hall and kitchen swept if they were used.
+- **Furniture**: back where it belongs, with the piano lids closed. Decorations, tape and signs gone.
+- **Kitchen**: oven and burners off, coffeemakers unplugged, dishes and carafes washed, and counters, tables and sinks wiped.
 - **Bathrooms**: clean, with the toilets flushed and not running. The hot water heater, in the bathroom next to the kitchen, is off.
 - **Heat**: in cooler months, the thermostat set as the instructions beside it say.
 - **Downstairs**: the doors left open, and the dehumidifier working.

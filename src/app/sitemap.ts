@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { getClient } from '@/lib/payload'
+import { UNLISTED_PAGES } from '@/lib/system-pages'
 
 // Built on each request from the database, so new pages and news appear without a redeploy.
 export const dynamic = 'force-dynamic'
@@ -17,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [pages, news] = await Promise.all([
     payload.find({
       collection: 'pages',
-      where: published,
+      where: { ...published, slug: { not_in: UNLISTED_PAGES } },
       limit: 500,
       depth: 0,
       pagination: false,

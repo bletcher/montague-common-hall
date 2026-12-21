@@ -202,7 +202,7 @@ To change the times, or set the rent by hand, before you reply: click **Details*
     audience: ['scheduler', 'treasurer'],
     markdown: `Step 4, **Collect the agreement, rent and deposit**. A rental is confirmed once three things arrive: the signed rental agreement, the rent and the deposit check.
 
-- **The rent** can be paid online or by check. The **Date available** email gives the renter the link to the hall's **Zeffy** page and the exact amount to enter. The link isn't on the public website, so nobody pays before they've been told the date is free.
+- **The rent** can be paid online or by check. The **Date available** email gives the renter the link to the hall's **Zeffy** page and the exact amount to enter. The link isn't on the public website, so nobody pays before they've been told the date is free. After paying, Zeffy sends the renter to the website's **Thank you for your rental payment** page, which reminds them to send the agreement and the deposit.
 - **The deposit** is always a separate check, even when the rent is paid online. It's held until the hall has been checked.
 - **The agreement** can come back as a photo or PDF, in a reply to info@, or on paper with the checks. Look in both places before you send a reminder.
 - Checks, and a paper agreement, go in the mailbox at 17 Main Street, or to the hall's mailing address (from Site settings). Checks are payable to **Friends of the Montague Common Hall**.
@@ -235,7 +235,7 @@ The flag goes when the two match. It's a reminder only: the rental is still conf
 
 If the renter is serving alcohol, they also need a one-day insurance rider. Step 4 reminds you, and has an **Alcohol insurance rider received** box to tick when their copy arrives. The rental is confirmed without it, so check it before the event.
 
-If something is slow to arrive, the **Paperwork reminder** in the step lists only what's still missing (including the insurance rider, if they're serving alcohol), with the payment link if the rent hasn't come, a link to the agreement, and where to bring things.
+If something is slow to arrive, the **Paperwork reminder** in the step lists only what's still missing (including the insurance rider, if they're serving alcohol), with the payment link if the rent hasn't come, a link to the agreement (which they can send back by replying with a photo or PDF), and where to bring or mail checks.
 
 The treasurer can fill these in too.`,
   },
@@ -419,7 +419,7 @@ Words in curly brackets, like **{greeting}** or **{when}**, are filled in for ea
 
 On **Rent the Hall**, **Request a date**, **Calendar**, **Donate** and **Contact**, your text appears at the top, and the rates, calendar, donation buttons or form are added below it automatically.
 
-The site's main pages (About, Rent the Hall, Request a date, Calendar, Donate, Get Involved, Directions, Contact and Privacy) can be edited but not deleted, and their web addresses can't change. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
+The site's main pages (About, Rent the Hall, Request a date, Calendar, Donate, Get Involved, Directions, Contact and Privacy) can be edited but not deleted, and their web addresses can't change. Neither can **Thank you for your rental payment**, the page Zeffy sends renters to after they pay. It isn't in the menu, and search engines are asked to leave it out. The menu at the top of the website is fixed; ask the maintainers to add a page to it.
 
 There is no News page any more. **Content → Old news posts** keeps the old newsletters and posts, which still open at their own addresses. Announcements go out in the newsletter, or in the announcement bar (**Site settings → Announcement bar**).
 

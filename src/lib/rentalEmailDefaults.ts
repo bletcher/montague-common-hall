@@ -78,11 +78,11 @@ We're holding {when} for your {event}. We haven't yet received:
 
 ${PAY_ONLINE}
 
-Please put the agreement and any checks, made out to {payee}, in the mailbox at 17 Main Street, Montague Center, just inside the front gate. If you can't get there, mail them to:
+You can return the signed agreement by replying to this email with a photo or PDF of it, or on paper with your checks. The rental agreement is here: {agreement if needed}
+
+All checks should be made payable to {payee}. You can drop them off in the mailbox at 17 Main Street, Montague Center, just inside the front gate, or mail them to:
 
 {mailing address}
-
-The rental agreement is here: {agreement if needed}
 
 If you have already sent everything, thank you, and please ignore this reminder.
 

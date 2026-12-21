@@ -113,7 +113,13 @@ describe('rental replies', () => {
     expect(body).toContain('- the security deposit check ($100)')
     expect(body).not.toContain('- the signed rental agreement')
     expect(body).not.toContain('The rental agreement is here')
+    expect(body).not.toContain('photo or PDF')
     expect(body).toContain('in the mailbox at 17 Main Street')
+    expect(body).not.toMatch(/\{|\n\n\n/)
+    const missing = rentalReply('paperwork', base).body
+    expect(missing).toMatch(
+      /replying to this email with a photo or PDF of it.*The rental agreement is here: http/,
+    )
   })
 
   it('before your event: the combination and the right season’s instructions', () => {

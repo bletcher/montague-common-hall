@@ -131,7 +131,7 @@ The buttons in the steps fill in the rental for you. When a step has changes tha
 
 ### Who handles each step
 
-Each step has a small **Handled by** choice at the right of its heading, so different schedulers can take different steps. Whoever does a step is filled in by itself (for example, the scheduler who sends the Date available reply), unless someone was already chosen. You can also choose someone ahead of time, such as whoever will send the lock box email. Step 6 falls to whoever is on hall checker duty for the event's month (it shows **On duty:** and their names) unless you choose someone else. On the dashboard, each rental shows who's handling its current step.
+Each step has a small **Handled by** choice at the right of its heading, so different schedulers can take different steps. When you open a rental, the step it's at shows your name if no one was chosen yet, and your name is kept the next time you click **Save**. To leave the step to someone else, choose them (or **Nobody yet**) before you save. Whoever does a step is also filled in by itself (for example, the scheduler who sends the Date available reply), unless someone was already chosen. You can also choose someone ahead of time, such as whoever will send the lock box email. Step 6 falls to whoever is on hall checker duty for the event's month (it shows **On duty:** and their names) unless you choose someone else. On the dashboard, each rental shows who's handling its current step.
 
 ### Changing your mind
 

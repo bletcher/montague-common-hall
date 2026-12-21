@@ -41,7 +41,7 @@ export function checkersOnDuty(duty: Duty | null | undefined, day: string): numb
 }
 
 /**
- * Who checks the hall after a rental: whoever was chosen in its step 6 Handled by, or else
+ * Who checks the hall after a rental: whoever was chosen in its step 7 Handled by, or else
  * everyone on duty for its month.
  */
 export function rentalCheckers(

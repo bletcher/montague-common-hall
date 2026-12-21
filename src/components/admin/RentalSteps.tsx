@@ -163,8 +163,11 @@ function useCheckerOnDuty(day: string) {
   return state
 }
 
-/** The paperwork and the deposit are the treasurer's to record too. */
-const TREASURER_STEPS: StepKey[] = ['paperwork', 'after']
+/**
+ * The paperwork is the treasurer's to handle too. (They settle the deposit in step 7 as well, but
+ * that step's Handled by is the hall checker.)
+ */
+const TREASURER_STEPS: StepKey[] = ['paperwork']
 
 /** Whether this board member can choose who handles a step (and so handle it themselves). */
 const canHandle = (user: User | null | undefined, step: StepKey) =>
@@ -598,18 +601,23 @@ function StepGuide({ step, r }: { step: Step; r: Rental }) {
         </>
       )
     case 'check':
-      return <HallCheckForm r={r} />
+      return (
+        <>
+          <HallCheckForm r={r} />
+          <h4 className="rs-subhead">The deposit</h4>
+          <DepositReady r={r} />
+        </>
+      )
     case 'after':
       return (
         <>
           <p className="rs-text">
-            After the event, tick each item as it’s done. The renter fills in the checklist online,
+            After the event, tick each as it comes back. The renter fills in the checklist online,
             from the link in the Before your event and Thank you emails, and it’s ticked by itself
-            when they do. When the key, the checklist and the deposit are all done, the rental
-            closes by itself.
+            when they do. Once the hall is checked and the deposit settled (step 7) as well, the
+            rental closes by itself.
           </p>
           <ChecklistAnswers r={r} />
-          <DepositReady r={r} />
           {canSchedule && ['confirmed', 'after'].includes(r.status) && (
             <ReplyButtons
               keys={['thanks']}
@@ -633,7 +641,7 @@ function ListingQuote({ r }: { r: Rental }) {
   )
 }
 
-/** Step 6: the hall checker's report, the morning after the event. Kept with the rental's Save. */
+/** Step 7: the hall checker's report, the morning after the event. Kept with the rental's Save. */
 function HallCheckForm({ r }: { r: Rental }) {
   const { user } = useAuth<User>()
   const field = useField<unknown>({ path: 'workflow' })
@@ -641,7 +649,7 @@ function HallCheckForm({ r }: { r: Rental }) {
   const check: HallCheck = wf.hallCheck ?? {}
   const onDuty = useCheckerOnDuty(r.day)
   const handlers = readHandlers(useField<StepHandlers | null>({ path: 'stepHandlers' }).value)
-  // Schedulers, and the rental's checker: whoever handles step 6, or else whoever is on duty.
+  // Schedulers, and the rental's checker: whoever handles step 7, or else whoever is on duty.
   const checkers = handlers.check ? [handlers.check] : (onDuty?.ids ?? [])
   const canCheck = Boolean(
     user?.roleAdmin || user?.roleScheduler || (user && checkers.includes(user.id)),
@@ -655,7 +663,7 @@ function HallCheckForm({ r }: { r: Rental }) {
     <>
       <p className="rs-text">
         The morning after the event{from ? ` (${from})` : ''}, the hall checker looks over the hall
-        and records how it was left. The deposit goes back only once they’ve said it’s OK.
+        and records how it was left. Then the treasurer or a scheduler settles the deposit, below.
       </p>
       {month && onDuty && (
         <p className="rs-muted">
@@ -695,15 +703,6 @@ function HallCheckForm({ r }: { r: Rental }) {
           onChange={(e) => set({ notes: e.target.value })}
         />
       </label>
-      <label className="rs-check">
-        <input
-          type="checkbox"
-          checked={Boolean(check.approved)}
-          disabled={!canCheck || !check.condition}
-          onChange={(e) => set({ approved: e.target.checked })}
-        />{' '}
-        OK to return the deposit
-      </label>
       {check.at && (
         <p className="rs-muted">
           Recorded {sentLine({ at: check.at, name: check.name })?.slice(5)}.
@@ -719,7 +718,7 @@ function HallCheckForm({ r }: { r: Rental }) {
   )
 }
 
-/** What the renter sent from the online checklist, for step 7. */
+/** What the renter sent from the online checklist, for step 6. */
 function ChecklistAnswers({ r }: { r: Rental }) {
   const { id } = useDocumentInfo()
   const [sent, setSent] = useState<RenterChecklist | null | undefined>(undefined)
@@ -782,24 +781,24 @@ function ChecklistAnswers({ r }: { r: Rental }) {
 function DepositReady({ r }: { r: Rental }) {
   if (r.depositOutcome) return null
   const done = hallCheckDone(r.hallCheck)
-  const missing = [
-    !done && 'the hall check (step 6)',
-    done && !r.hallCheck?.approved && 'the hall checker’s OK',
-    !r.checklistReturned && 'the renter’s checklist',
-  ].filter(Boolean)
-  if (missing.length === 0) {
+  if (!done) {
     return (
-      <p className="rs-sent-line">
-        The hall check and the checklist are in: the deposit can be settled.
+      <p className="rs-sent-line rs-sent-line--none">
+        The deposit is settled once the hall has been checked, above.
+      </p>
+    )
+  }
+  if (!r.checklistReturned) {
+    return (
+      <p className="rs-sent-line rs-sent-line--none">
+        The deposit check goes back (destroyed or mailed) once the renter’s checklist is in, in step
+        6. Keeping some or all of it can be recorded now.
       </p>
     )
   }
   return (
-    <p className="rs-sent-line rs-sent-line--none">
-      The deposit goes back once these are in: {missing.join(', ')}.
-      {done &&
-        !r.hallCheck?.approved &&
-        ' Without the checker’s OK, it can only be kept, in part or in full.'}
+    <p className="rs-sent-line">
+      The hall check and the checklist are in: the deposit can be settled.
     </p>
   )
 }

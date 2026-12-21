@@ -6,7 +6,7 @@ import { ANSWERS } from '../lib/renterChecklist'
 /**
  * The checklists renters fill in online after their event, from the private link in their
  * emails (src/app/(frontend)/checklist). Written only by that page; the rental shows the answers
- * in step 7.
+ * in step 6.
  */
 export const RenterChecklists: CollectionConfig = {
   slug: 'renter-checklists',
@@ -16,7 +16,7 @@ export const RenterChecklists: CollectionConfig = {
     defaultColumns: ['name', 'rental', 'submittedAt'],
     group: 'Inbox',
     description:
-      'Checklists renters filled in online after their events. Each one also shows on its rental, in step 7.',
+      'Checklists renters filled in online after their events. Each one also shows on its rental, in step 6.',
   },
   defaultSort: '-submittedAt',
   access: {

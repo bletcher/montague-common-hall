@@ -41,40 +41,49 @@ describe('rental steps', () => {
     expect(due).toMatchObject({ key: 'lockbox', turn: 'you' })
   })
 
-  it('waits for the event, then asks for the hall check', () => {
+  it('waits for the event, then asks for the key and checklist, with the hall check due too', () => {
     const base = { onCalendar: true, lockBoxCodeSent: '2027-03-01T12:00:00.000Z' }
-    const before = now({ ...base, status: 'confirmed' })
-    expect(before).toMatchObject({ key: 'check', turn: 'wait' })
-    expect(before?.summary).toContain('Apr 11')
-    const due = at({ ...base, status: 'after', day: '2027-02-27' })
-    expect(due.current).toBe('check')
-    expect(due.steps[5]).toMatchObject({ turn: 'you' })
-    const checked = at({
-      ...base,
-      status: 'after',
-      day: '2027-02-27',
-      hallCheck: { condition: 'good', approved: true },
-    })
-    expect(checked.steps[5]).toMatchObject({
-      state: 'done',
-      summary: 'Good, OK to return the deposit',
-    })
-    expect(checked.current).toBe('after')
+    const before = at({ ...base, status: 'confirmed' })
+    expect(before.steps.map((s) => s.key).slice(5)).toEqual(['after', 'check'])
+    expect(before.steps[5]).toMatchObject({ state: 'now', turn: 'wait' })
+    expect(before.steps[5].summary).toContain('Apr 10')
+    expect(before.steps[6]).toMatchObject({ state: 'later' })
+    expect(before.steps[6].summary).toContain('Apr 11')
+
+    const due = at({ ...base, status: 'after', day: '2027-02-27', keyReturned: true })
+    expect(due.current).toBe('after')
+    expect(due.steps[5]).toMatchObject({ state: 'now', turn: 'you', summary: '1 of 2 in' })
+    // The checker finds step 7 open even before the key and checklist are both back.
+    expect(due.steps[6]).toMatchObject({ state: 'now', turn: 'you' })
   })
 
-  it('then asks for the key, checklist and deposit', () => {
+  it('then asks for the deposit once the hall is checked', () => {
     const base = {
       onCalendar: true,
       lockBoxCodeSent: '2027-03-01T12:00:00.000Z',
-      hallCheck: { condition: 'fair' as const },
+      status: 'after',
+      day: '2027-02-27',
+      keyReturned: true,
+      checklistReturned: true,
     }
-    expect(now({ ...base, status: 'confirmed' })).toMatchObject({ key: 'after', turn: 'wait' })
-    expect(now({ ...base, status: 'after', keyReturned: true })).toMatchObject({
-      key: 'after',
+    expect(at(base).current).toBe('check')
+    const checked = at({ ...base, hallCheck: { condition: 'good' } })
+    expect(checked.current).toBe('check')
+    expect(checked.steps[5]).toMatchObject({ state: 'done', summary: 'Key and checklist in' })
+    expect(checked.steps[6]).toMatchObject({
+      state: 'now',
       turn: 'you',
-      summary: '1 of 3 done',
+      summary: 'Hall left in good condition',
     })
-    expect(at({ ...base, status: 'confirmed', day: '2027-02-20' }).current).toBe('after')
+    const settled = at({ ...base, hallCheck: { condition: 'fair' }, depositOutcome: 'part-kept' })
+    expect(settled.steps[6]).toMatchObject({
+      state: 'done',
+      summary: 'Hall left in fair condition; deposit part kept',
+    })
+    // A checked hall doesn't hide step 6 while the key or checklist is still out.
+    expect(
+      at({ ...base, checklistReturned: false, hallCheck: { condition: 'good' } }).current,
+    ).toBe('after')
   })
 
   it('marks every step done when closed, and nothing current when declined', () => {

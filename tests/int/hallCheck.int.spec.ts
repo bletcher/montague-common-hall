@@ -62,10 +62,8 @@ describe('hall checker duty', () => {
 
 describe('the hall check', () => {
   it('summarises the report', () => {
-    expect(hallCheckSummary({ condition: 'good', approved: true })).toBe(
-      'Good, OK to return the deposit',
-    )
-    expect(hallCheckSummary({ condition: 'bad' })).toBe('Bad, not OK to return the deposit')
+    expect(hallCheckSummary({ condition: 'good' })).toBe('Hall left in good condition')
+    expect(hallCheckSummary({ condition: 'bad' })).toBe('Hall left in bad condition')
     expect(hallCheckSummary({ notes: 'just notes' })).toBeUndefined()
   })
 
@@ -89,16 +87,16 @@ describe('the hall check', () => {
 
   it('lets a hall checker change only the report', () => {
     const before = { access: 'key', sent: { available: { at: '2027-01-01T00:00:00Z' } } }
-    const incoming = { access: 'lockbox', sent: {}, hallCheck: { condition: 'good', approved: true } }
+    const incoming = { access: 'lockbox', sent: {}, hallCheck: { condition: 'good' } }
     const merged = mergeWorkflow(before, incoming, { mayEditRest: false, user: { id: 5 } })
     expect(merged.access).toBe('key')
     expect(Object.keys(merged.sent)).toEqual(['available'])
-    expect(merged.hallCheck).toMatchObject({ condition: 'good', approved: true, by: 5 })
+    expect(merged.hallCheck).toMatchObject({ condition: 'good', by: 5 })
   })
 
   it('keeps the report from anyone who isn’t the rental’s checker', () => {
     const before = { access: 'key', hallCheck: { condition: 'bad', notes: 'Broken chair' } }
-    const incoming = { access: 'lockbox', hallCheck: { condition: 'good', approved: true } }
+    const incoming = { access: 'lockbox', hallCheck: { condition: 'good' } }
     const treasurer = mergeWorkflow(before, incoming, { mayCheck: false, user: { id: 6 } })
     expect(treasurer.access).toBe('lockbox')
     expect(treasurer.hallCheck).toEqual({ condition: 'bad', notes: 'Broken chair' })
@@ -180,7 +178,11 @@ describe('the daily job’s key', () => {
       false,
       ['sign'],
     )
-    const mac = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('daily-job:2027-03-21'))
+    const mac = await crypto.subtle.sign(
+      'HMAC',
+      k,
+      new TextEncoder().encode('daily-job:2027-03-21'),
+    )
     const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('')
     expect(hex).toBe(dailyJobKey('2027-03-21', SECRET))
   })

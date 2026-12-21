@@ -211,9 +211,9 @@ export function groupRentals(rentals: PanelRental[], today: string): Group[] {
           row(r, relative(eventDay(r), today), {
             late: dayNumber(today) - dayNumber(eventDay(r)) > 14,
             ticks: [
-              { label: 'Hall checked', done: hallCheckDone(readWorkflow(r.workflow).hallCheck) },
               { label: 'Key back', done: Boolean(r.keyReturned) },
               { label: 'Checklist', done: Boolean(r.checklistReturned) },
+              { label: 'Hall checked', done: hallCheckDone(readWorkflow(r.workflow).hallCheck) },
               { label: 'Deposit settled', done: Boolean(r.depositOutcome) },
             ],
           }),

@@ -168,7 +168,7 @@ On the rental, **Arrive (setup)** and **Leave (after cleanup)** are the whole bo
 2. The first box in the step says what's on the hall calendar that day: nothing, other things that don't overlap, or something that **overlaps** the requested times (marked with a red bar). It's checked when the request arrives and again whenever the date or times change. If it says the calendar couldn't be checked, look at the hall calendar yourself.
 3. Read the booking at the top of the page, and what the renter wrote, which is shown in the step.
 4. If the date is free, click **Draft in Gmail** next to **Date available**. If it isn't, use **Date taken**. Google asks for the hall's info@ account first: choose it, or sign in to it if asked.
-5. Gmail opens a new message to the renter, already written: the date and times, the rent with the link for paying it online, the deposit, a link to the rental agreement, and where to bring or mail the agreement and checks. For a full day it gives the hours (8 am to 11 pm) and the noise rule, and if the renter said alcohol will be served it includes the alcohol policy. Change anything you like. (The wording of all these emails is under **Content → Rental emails**; see "Rentals: changing the emails to renters".) **Check that the From line shows info@ before you send.**
+5. Gmail opens a new message to the renter, already written: the date, the hours, the rent and the deposit, then three steps for the renter, with the links to the rental agreement and to paying online, where to bring or mail checks, and the renter checklist to read ahead. They can return the signed agreement by replying with a photo or PDF. For a full day it gives the hours (8 am to 11 pm) and the noise rule, and if the renter said alcohol will be served it includes the alcohol policy. Change anything you like. (The wording of all these emails is under **Content → Rental emails**; see "Rentals: changing the emails to renters".) **Check that the From line shows info@ before you send.**
 6. Back on the rental, it asks **Did you send it?** Once you've sent the email, click **Yes, it's sent**. (Click **Not yet** if you didn't.) Then click **Save** in the step. **Date available** marks the rental as replied and moves it on to step 2. **Date taken** marks it as declined.
 
 Each reply then shows **Sent** with the date and who sent it, and step 2 says whether the Date available email has gone, so no one sends it twice. The dashboard shows it too.
@@ -204,7 +204,8 @@ To change the times, or set the rent by hand, before you reply: click **Details*
 
 - **The rent** can be paid online or by check. The **Date available** email gives the renter the link to the hall's **Zeffy** page and the exact amount to enter. The link isn't on the public website, so nobody pays before they've been told the date is free.
 - **The deposit** is always a separate check, even when the rent is paid online. It's held until the hall has been checked.
-- The agreement and any checks go in the mailbox at 17 Main Street, or to the hall's mailing address (from Site settings). Checks are payable to **Friends of the Montague Common Hall**.
+- **The agreement** can come back as a photo or PDF, in a reply to info@, or on paper with the checks. Look in both places before you send a reminder.
+- Checks, and a paper agreement, go in the mailbox at 17 Main Street, or to the hall's mailing address (from Site settings). Checks are payable to **Friends of the Montague Common Hall**.
 
 While you wait, the step says **Waiting for the renter** and how many have arrived, such as "1 of 3 in".
 

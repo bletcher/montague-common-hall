@@ -88,6 +88,27 @@ const when = (c: ReplyContext) => {
   return `${formatDay(c.day)}${start && end ? `, ${start} to ${end}${event}` : ''}`
 }
 
+/** "6:30–9:30 pm", or "11 am–2 pm" across noon. Empty if either time is missing. */
+const hours = (from?: string | null, to?: string | null) => {
+  const [start, end] = [from, to].map((t) => formatTime(t ?? '').replace(':00', ''))
+  if (!start || !end) return ''
+  return start.slice(-2) === end.slice(-2) ? `${start.slice(0, -3)}–${end}` : `${start}–${end}`
+}
+
+/** How the rent was worked out, as a renter would say it: "3 hours at $50/hour; PA system $20". */
+const working = (breakdown: string) => {
+  const parts = breakdown.split('; ')
+  return parts
+    .map((part) => {
+      const hourly = /^(.+ hours) × (\$[\d.]+) = \$[\d.]+( \(.*minimum\))?$/.exec(part)
+      if (hourly) return `${hourly[1]} at ${hourly[2]}/hour${hourly[3] ? ', our minimum' : ''}`
+      const fullDay = /^(?:Full day|.*full-day rate) (\$[\d.]+)$/.exec(part)
+      if (fullDay) return parts.length === 1 ? 'full-day rate' : `full-day rate ${fullDay[1]}`
+      return part
+    })
+    .join('; ')
+}
+
 /** October 2 to April 30, when renters need the heating instructions rather than the cooling ones. */
 const heatingSeason = (day: string) => {
   const md = Number(day.slice(5, 7)) * 100 + Number(day.slice(8, 10))
@@ -122,12 +143,24 @@ export function replyFillIns(c: ReplyContext): FillIns {
         : 'make sure the key is back in the lock box'),
   ].filter(Boolean) as string[]
 
+  const rentalHours = c.fullDay ? `${FULL_DAY_HOURS} (full day)` : hours(c.start, c.end)
+  const eventHours = c.fullDay ? '' : hours(c.eventStart, c.eventEnd)
+
   return {
     greeting: greeting(c.name),
-    'first name': greeting(c.name).replace(/^Hello ?/, '').replace(/,$/, '') || 'there',
+    'first name':
+      greeting(c.name)
+        .replace(/^Hello ?/, '')
+        .replace(/,$/, '') || 'there',
     event: c.eventTypeLabel.toLowerCase(),
     when: when(c),
     date: formatDay(c.day),
+    'rental hours': rentalHours,
+    'event hours': eventHours === rentalHours ? '' : eventHours,
+    'rent details':
+      typeof c.rent === 'number'
+        ? `${money(c.rent)}${!c.priceByHand && c.priceBreakdown ? ` (${working(c.priceBreakdown)})` : ''}`
+        : 'to be confirmed',
     'the rent':
       typeof c.rent === 'number'
         ? `The rent is ${money(c.rent)}${!c.priceByHand && c.priceBreakdown ? ` (${c.priceBreakdown})` : ''}`

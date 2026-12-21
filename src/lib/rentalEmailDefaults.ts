@@ -16,30 +16,43 @@ export const DEFAULT_REPLIES: Record<ReplyKey, { subject: string; body: string }
     subject: 'The Montague Common Hall is available for your date',
     body: `{greeting}
 
-Good news: the Hall is available for your {event} on {when}.
+Good news! The Hall is available for your {event} on {date}.
 
-{the rent}, plus a separate {deposit} security deposit.
+Your rental details
 
-To book it, we need three things:
-- The rental agreement, printed and signed: {agreement}
-- The rent
-- A {deposit} check for the security deposit, made out to {payee}
+Rental hours: {rental hours}
+Event hours: {event hours}
+Rent: {rent details}
+Security deposit: {deposit} (uncashed check)
 
-${PAY_ONLINE}
+To confirm your reservation, please complete these three steps:
 
-If you would rather pay the rent by check, make it out to {payee}, separate from the deposit check.
+1. Sign the rental agreement.
 
-Please put the signed agreement and your check or checks in the mailbox at 17 Main Street, Montague Center, just inside the front gate. If you can't get there, mail them to:
+Download and sign the rental agreement: {agreement}
+You can return it with your security deposit check or simply reply to this email with a photo or PDF of the signed agreement.
+
+2. Pay the rent.
+
+Pay online through Zeffy at {payment link} by entering your rental amount of {rent amount}. Zeffy may suggest an optional contribution to support its service. To skip this, select “Other” and enter $0.
+
+If you prefer to pay by check, you can submit it along with your security deposit check.
+
+3. Submit your security deposit.
+
+Write a separate check for {deposit}. We hold this check without cashing it and shred it after confirming that the Hall has been left in good condition. If you prefer to have your check returned, please include a self-addressed, stamped envelope.
+
+All checks should be made payable to {payee}. You can drop them off in the mailbox at 17 Main Street, Montague Center, just inside the front gate, or mail them to:
 
 {mailing address}
 
-The date is yours once the signed agreement, the rent and the deposit check have all arrived.
+Your reservation will be confirmed once we receive your signed agreement, rental payment and security deposit check.
 
 A full day means {full day hours}. {quiet rule}
 
 About serving alcohol: {alcohol policy}
 
-Please also look over the renter checklist before your event: {checklist link}
+Before your event, please review our renter checklist: {checklist link}
 
 If you have any questions, just reply to this email.
 
@@ -120,6 +133,9 @@ export const FILL_IN_HELP: { name: string; means: string; in?: ReplyKey[] }[] = 
   { name: 'event', means: 'the kind of event, e.g. “party or celebration”' },
   { name: 'when', means: 'the date and times, e.g. “Saturday, February 13, 2027, 2:00 pm to 7:00 pm”' },
   { name: 'date', means: 'the date alone' },
+  { name: 'rental hours', means: 'when they have the Hall, e.g. “2–7 pm” *', in: ['available'] },
+  { name: 'event hours', means: 'the event’s own times, if the Hall is booked for longer *', in: ['available'] },
+  { name: 'rent details', means: 'the rent and how it was worked out, e.g. “$150 (3 hours at $50/hour)”', in: ['available'] },
   { name: 'the rent', means: '“The rent is $220 (how it was worked out)”', in: ['available'] },
   { name: 'rent amount', means: 'the rent alone, e.g. “$220” *', in: ['available', 'paperwork'] },
   {

@@ -445,7 +445,7 @@ The **Privacy** page, linked at the bottom of every page, says what the website 
     audience: ['editor'],
     markdown: `Open **Content → Home page**.
 
-- **Welcome** tab: the big heading and text at the top, the photo, and the "What the hall offers" list.
+- **Welcome** tab: the big heading and text at the top, the photo, and the "What the hall offers" list. The photo is also the one shown when someone pastes a link to the website into an email or a post.
 - **Fundraising campaign** tab:
     - whether to show the campaign
     - its heading, text and photo

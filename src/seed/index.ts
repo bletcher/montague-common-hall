@@ -39,10 +39,13 @@ async function upsert(collection: 'pages' | 'news', slug: string, data: Record<s
 
 // ---------- Files ----------
 const agreement = await upload(
-  path.resolve(dirname, '../migrations/files/MCH-Rental-Agreement-2026-12-17.pdf'),
-  'Rental agreement 2026, with the $50 an hour rate',
+  path.resolve(dirname, '../migrations/files/MCH-Rental-Agreement-2027.pdf'),
+  'Rental agreement 2027',
 )
-const checklist = await upload('files/MCH-Renter-Checklist-2026.pdf', 'Renter checklist 2026')
+const checklist = await upload(
+  path.resolve(dirname, '../migrations/files/MCH-Renter-Checklist-2027.pdf'),
+  'Renter checklist 2027',
+)
 const heating = await upload('files/hall_heating_2026.pdf', 'Heating instructions 2026')
 const cooling = await upload('files/hall_cooling_2026.pdf', 'Cooling instructions 2026')
 const hallPhoto = await upload('images/page_page_63_small.jpg', 'The Montague Common Hall in spring, crocuses on the lawn')
@@ -163,8 +166,8 @@ await payload.updateGlobal({
       },
     ],
     documents: [
-      { label: 'Rental agreement (2026)', file: agreement.id },
-      { label: 'Renter checklist (2026)', file: checklist.id },
+      { label: 'Rental agreement (2027)', file: agreement.id },
+      { label: 'Renter checklist (2027)', file: checklist.id },
       { label: 'Heating instructions', file: heating.id },
       { label: 'Cooling instructions', file: cooling.id },
     ],

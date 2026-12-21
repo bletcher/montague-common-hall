@@ -58,9 +58,9 @@ export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
     replaced++
   }
 
-  // Unless the board has added one of its own.
+  // Unless the board has added one of its own, or this is a new, empty site (the seed adds it there).
   const faq = rentals.faq ?? []
-  const addRefunds = !faq.some((f) => /refund|cancel/i.test(f.question))
+  const addRefunds = faq.length > 0 && !faq.some((f) => /refund|cancel/i.test(f.question))
   if (replaced || addRefunds) {
     await payload.updateGlobal({
       slug: 'rentals',

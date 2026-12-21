@@ -39,11 +39,11 @@ async function upsert(collection: 'pages' | 'news', slug: string, data: Record<s
 
 // ---------- Files ----------
 const agreement = await upload(
-  path.resolve(dirname, '../migrations/files/MCH-Rental-Agreement-2027.pdf'),
+  path.resolve(dirname, '../migrations/files/MCH-Rental-Agreement-2027-v2.pdf'),
   'Rental agreement 2027',
 )
 const checklist = await upload(
-  path.resolve(dirname, '../migrations/files/MCH-Renter-Checklist-2027.pdf'),
+  path.resolve(dirname, '../migrations/files/MCH-Renter-Checklist-2027-v2.pdf'),
   'Renter checklist 2027',
 )
 const heating = await upload('files/hall_heating_2026.pdf', 'Heating instructions 2026')
@@ -163,6 +163,11 @@ await payload.updateGlobal({
         question: 'How do we pay?',
         answer:
           'Please wait for our email saying your date is available. It gives the exact rent and a link to pay it online. If you’d rather pay the rent by check, you can. The $100 security deposit is always a separate check. Make checks out to Friends of the Montague Common Hall, and put them in the mailbox at 17 Main Street, Montague Center, just inside the front gate, with your signed rental agreement. If you can’t get there, mail them to PO Box 223, Montague, MA 01351. The date is yours once the agreement, the rent and the deposit have all arrived.',
+      },
+      {
+        question: 'Can we get a refund if we cancel?',
+        answer:
+          'Yes, we refund the rental fee if you cancel at least one week before your event. To cancel, write to info@montaguecommonhall.org.',
       },
     ],
     documents: [

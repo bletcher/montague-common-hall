@@ -148,7 +148,7 @@ await payload.updateGlobal({
       {
         question: 'How does the security deposit work?',
         answer:
-          'The deposit is a separate $100 check, even if you pay the rent online. Put it in the mailbox at 17 Main Street, Montague Center, just inside the front gate, along with your signed rental agreement. We shred the check once we’re satisfied the Hall was left in good order, or mail it back if you include a stamped, self-addressed envelope. If the Hall is a mess when you arrive, tell us right away with photos.',
+          'The deposit is a separate $100 check, even if you pay the rent online. Put it in the mailbox at 17 Main Street, Montague Center, just inside the front gate, or mail it to PO Box 223, Montague, MA 01351. We hold it without cashing it, and shred it once we’re satisfied the Hall was left in good order, or mail it back if you include a stamped, self-addressed envelope. If the Hall is a mess when you arrive, tell us right away with photos.',
       },
       {
         question: 'Do we need insurance?',
@@ -162,7 +162,7 @@ await payload.updateGlobal({
       {
         question: 'How do we pay?',
         answer:
-          'Please wait for our email saying your date is available. It gives the exact rent and a link to pay it online. If you’d rather pay the rent by check, you can. The $100 security deposit is always a separate check. Make checks out to Friends of the Montague Common Hall, and put them in the mailbox at 17 Main Street, Montague Center, just inside the front gate, with your signed rental agreement. If you can’t get there, mail them to PO Box 223, Montague, MA 01351. The date is yours once the agreement, the rent and the deposit have all arrived.',
+          'Please wait for our email saying your date is available. It gives the exact rent and a link to pay it online. If you’d rather pay the rent by check, you can. The $100 security deposit is always a separate check. Make checks out to Friends of the Montague Common Hall, and put them in the mailbox at 17 Main Street, Montague Center, just inside the front gate, or mail them to PO Box 223, Montague, MA 01351. You can return the signed rental agreement with your checks, or by replying to our email with a photo or PDF of it. Your reservation is confirmed once the agreement, the rent and the deposit have all arrived.',
       },
       {
         question: 'Can we get a refund if we cancel?',

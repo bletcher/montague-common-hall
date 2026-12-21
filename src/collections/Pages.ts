@@ -29,7 +29,7 @@ export const Pages: CollectionConfig = {
         const original = originalDoc?.slug
         if (original && SYSTEM_PAGES[original] && data.slug && data.slug !== original) {
           throw new APIError(
-            `The web address of "${SYSTEM_PAGES[original]}" can't be changed — the site menu links to /${original}.`,
+            `The web address of "${SYSTEM_PAGES[original]}" can't be changed — the site links to /${original}.`,
             400,
             undefined,
             true,
@@ -43,7 +43,7 @@ export const Pages: CollectionConfig = {
         const doc = await req.payload.findByID({ collection: 'pages', id, depth: 0, req, draft: true })
         if (doc?.slug && SYSTEM_PAGES[doc.slug]) {
           throw new APIError(
-            `"${SYSTEM_PAGES[doc.slug]}" is part of the site menu and can't be deleted. You can change its text instead.`,
+            `"${SYSTEM_PAGES[doc.slug]}" is one of the site's main pages and can't be deleted. You can change its text instead.`,
             400,
             undefined,
             true,

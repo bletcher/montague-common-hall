@@ -3,11 +3,14 @@ import { notFound } from 'next/navigation'
 
 import { PageIntro } from '@/components/PageIntro'
 import { getPage, pageMetadata } from '@/lib/pages'
+import { UNLISTED_PAGES } from '@/lib/system-pages'
 
 type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return pageMetadata((await params).slug)
+  const { slug } = await params
+  const metadata = await pageMetadata(slug)
+  return UNLISTED_PAGES.includes(slug) ? { ...metadata, robots: { index: false } } : metadata
 }
 
 export default async function Page({ params }: Props) {

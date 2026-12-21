@@ -12,4 +12,8 @@ export const SYSTEM_PAGES: Record<string, string> = {
   contact: 'Contact',
   'get-involved': 'Get Involved',
   privacy: 'Privacy',
+  'rental-thank-you': 'Thank you for your rental payment',
 }
+
+/** Pages that are only for people sent there (Zeffy sends renters to the thank-you page after paying), so search engines are asked to leave them out. */
+export const UNLISTED_PAGES = ['rental-thank-you']

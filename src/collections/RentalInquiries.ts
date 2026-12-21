@@ -89,7 +89,9 @@ export const rentalStages = [
  * - agreement, rent and deposit check all in → Confirmed (and back to Date held if one
  *   is taken out);
  * - key and checklist back and the deposit settled → Closed (and back if one is undone);
- * - the deposit goes back only once the hall checker has approved and the checklist is in.
+ * - the deposit is settled only after the hall check, and goes back only once the checklist is in;
+ * - Checklist returned stays ticked once the renter has sent the checklist online, even if the
+ *   rental page was open from before and is saved with it unticked.
  */
 const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, originalDoc, req }) => {
   const user = req.user?.collection === 'users' ? req.user : undefined
@@ -97,7 +99,7 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
 
   // Emails noted as sent, access and the hall check, merged with what's stored (the page may
   // have been open a while). Schedulers change all of it; the treasurer all but the hall check;
-  // the rental's hall checker (step 6's Handled by, or whoever is on duty for its month) only
+  // the rental's hall checker (step 7's Handled by, or whoever is on duty for its month) only
   // the hall check. Saves without a signed-in board member (the website, the daily job) are
   // trusted.
   if (data.workflow !== undefined || originalDoc) {
@@ -191,6 +193,18 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
   }
   if (doc.depositDue == null && price.deposit != null) data.depositDue = price.deposit
 
+  // The website ticks Checklist returned when the renter sends the checklist; a rental page that
+  // was open from before would otherwise untick it again when saved.
+  if (originalDoc?.id && !doc.checklistReturned) {
+    const { totalDocs } = await req.payload.count({
+      collection: 'renter-checklists',
+      where: { rental: { equals: originalDoc.id } },
+      overrideAccess: true,
+      req,
+    })
+    if (totalDocs > 0) data.checklistReturned = doc.checklistReturned = true
+  }
+
   const status = doc.status ?? 'new'
   const was = originalDoc ?? ({} as Partial<RentalInquiry>)
   const paperworkIn = Boolean(doc.agreementReceived && doc.rentReceived && doc.depositReceived)
@@ -216,25 +230,21 @@ const fillIn: CollectionBeforeChangeHook<RentalInquiry> = async ({ data, origina
     'check',
     hallCheckDone(wf.hallCheck) && !hallCheckDone(readWorkflow(was.workflow).hallCheck),
   )
+  // Not the deposit: step 7's Handled by is the hall checker, so whoever settles the deposit
+  // isn't recorded there.
   handled(
     'after',
-    (doc.keyReturned && !was.keyReturned) ||
-      (doc.checklistReturned && !was.checklistReturned) ||
-      (doc.depositOutcome && !was.depositOutcome),
+    (doc.keyReturned && !was.keyReturned) || (doc.checklistReturned && !was.checklistReturned),
   )
   data.stepHandlers = handlers
 
-  // The deposit goes back only once the hall checker has approved and the renter's checklist is
-  // in; keeping some or all of it needs the hall check at least. Checked only when it changes.
+  // The deposit is settled only once the hall has been checked, and goes back only once the
+  // renter's checklist is in too. Checked only when it changes.
   if (doc.depositOutcome && doc.depositOutcome !== was.depositOutcome) {
     const giveBack = ['destroyed', 'returned'].includes(doc.depositOutcome)
     const missing = [
-      !hallCheckDone(wf.hallCheck) && 'the hall check (step 6)',
-      giveBack &&
-        hallCheckDone(wf.hallCheck) &&
-        !wf.hallCheck?.approved &&
-        'the hall checker’s OK to return the deposit (step 6)',
-      giveBack && !doc.checklistReturned && 'the renter’s checklist',
+      !hallCheckDone(wf.hallCheck) && 'the hall check (step 7)',
+      giveBack && !doc.checklistReturned && 'the renter’s checklist (step 6)',
     ].filter(Boolean)
     if (missing.length) {
       throw new APIError(
@@ -408,8 +418,7 @@ export const RentalInquiries: CollectionConfig = {
         },
       ]),
     ),
-    stepWithoutFields('check'),
-    step('after', 'Checklist, key and deposit', [
+    step('after', 'Checklist and key', [
       ...editableBy(isSchedulerField, [
         {
           type: 'row',
@@ -426,6 +435,8 @@ export const RentalInquiries: CollectionConfig = {
           ],
         },
       ]),
+    ]),
+    step('check', 'Check the hall and settle the deposit', [
       ...editableBy(isSchedulerOrTreasurerField, [
         {
           type: 'row',

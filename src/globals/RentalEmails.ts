@@ -17,7 +17,7 @@ const when: Record<EmailKey, string> = {
   taken: 'Sent from step 1, when the date is already booked.',
   paperwork: 'Sent from step 4, when the agreement, rent or deposit is slow to arrive.',
   before: 'Sent from step 5, about a week before the event.',
-  thanks: 'Sent from step 7, after the event.',
+  thanks: 'Sent from step 6, after the event.',
 }
 
 const tab = (key: EmailKey): Tab => ({

@@ -64,7 +64,7 @@ Nothing changes until you click **Save**, or **Publish changes** on pages. If yo
 - **Treasurer**: records the rent and deposit on each rental, settles deposits, and sees the income summary on the dashboard.
 - **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.
 
-**Hall checker** isn't a role to tick. Any board member can be put on **Board → Hall checker duty** for a month; while they're on it, they check the hall after that month's events and record it in step 6 of the rental. For their part of this guide, click **Hall checkers** at the top.
+**Hall checker** isn't a role to tick. Any board member can be put on **Board → Hall checker duty** for a month; while they're on it, they check the hall after that month's events and record it in step 7 of the rental. For their part of this guide, click **Hall checkers** at the top.
 
 **Website maintainer** isn't a role either. It's whoever looks after the website's code and accounts. Their part of this guide is on the **Website maintainer** tab.`,
   },
@@ -82,7 +82,7 @@ The Rentals panel lists every rental that needs something done, in coloured grou
 - **Waiting to hear back**: the renter has been told the date is free; waiting for them to say yes.
 - **Waiting on paperwork**: the date is held. Ticks show whether the agreement, the rent and the deposit check have arrived.
 - **Coming up (next 30 days)**: confirmed rentals. Ticks show whether each is on the Google Calendar and whether the Before your event email has been sent.
-- **After the event**: ticks show whether the hall has been checked, the key is back, the checklist is in, and the deposit is settled.
+- **After the event**: ticks show whether the key is back, the checklist is in, the hall has been checked, and the deposit is settled.
 
 A request whose time overlaps something already on the hall calendar is marked **Clashes with something on the hall calendar**.
 
@@ -118,8 +118,8 @@ The steps are:
 3. **Put the hold on the calendar**.
 4. **Collect the agreement, rent and deposit**.
 5. **Lock box combination or key**: a week or so before the event, send the Before your event email.
-6. **Check the hall**: the hall checker looks over the hall the morning after the event.
-7. **Checklist, key and deposit**: the renter's online checklist, the key, and the deposit.
+6. **Checklist and key**: the renter's online checklist, and the key.
+7. **Check the hall and settle the deposit**: the hall checker looks over the hall the morning after the event, then the treasurer or a scheduler settles the deposit.
 
 Beside the current step, a label says whose move it is:
 
@@ -131,7 +131,7 @@ The buttons in the steps fill in the rental for you. When a step has changes tha
 
 ### Who handles each step
 
-Each step has a small **Handled by** choice at the right of its heading, so different schedulers can take different steps. When you open a rental, the step it's at shows your name if no one was chosen yet, and your name is kept the next time you click **Save**. To leave the step to someone else, choose them (or **Nobody yet**) before you save. Whoever does a step is also filled in by itself (for example, the scheduler who sends the Date available reply), unless someone was already chosen. You can also choose someone ahead of time, such as whoever will send the lock box email. Step 6 falls to whoever is on hall checker duty for the event's month (it shows **On duty:** and their names) unless you choose someone else. On the dashboard, each rental shows who's handling its current step.
+Each step has a small **Handled by** choice at the right of its heading, so different schedulers can take different steps. When you open a rental, the step it's at shows your name if no one was chosen yet, and your name is kept the next time you click **Save**. To leave the step to someone else, choose them (or **Nobody yet**) before you save. Whoever does a step is also filled in by itself (for example, the scheduler who sends the Date available reply), unless someone was already chosen. You can also choose someone ahead of time, such as whoever will send the lock box email. Step 7 falls to whoever is on hall checker duty for the event's month (it shows **On duty:** and their names) unless you choose someone else. On the dashboard, each rental shows who's handling its current step.
 
 ### Changing your mind
 
@@ -266,20 +266,20 @@ On the dashboard, **Coming up** shows a tick when each rental is on the calendar
     key: 'hall-checkers',
     title: 'Hall checkers: start here',
     audience: ['checker'],
-    markdown: `A hall checker looks over the hall the morning after each event in their month, and records how it was left. The renter's deposit goes back only once the checker says it's OK.
+    markdown: `A hall checker looks over the hall the morning after each event in their month, and records how it was left. The renter's deposit is settled only after that.
 
 ### Before your month
 
 - See which months are yours under **Board → Hall checker duty**.
 - Look at the website's **Calendar** page for what's on that month, and at **Coming up** on the dashboard for the rentals.
 - Make sure you can get in. If you don't have a key, ask a scheduler for the lock box combination: only schedulers and admins can see it.
-- If you can't do a month, or one of its events, tell a scheduler early. They can change the month's checkers, or choose someone else in step 6 (**Handled by**) of that rental.
+- If you can't do a month, or one of its events, tell a scheduler early. They can change the month's checkers, or choose someone else in step 7 (**Handled by**) of that rental.
 
 ### The morning after an event
 
 1. At about 8 am (9 am in summer), the website emails you a link to the rental. If someone else is on duty too, the email says so: agree which of you will go.
 2. Look over the hall that day, before anyone else uses it if you can.
-3. Open the link in the email and sign in. Open step 6, **Check the hall**, and record what you found. The next section, "Rentals: checking the hall after an event", shows how.
+3. Open the link in the email and sign in. Open step 7, **Check the hall and settle the deposit**, and record what you found. The next section, "Rentals: checking the hall after an event", shows how.
 
 The email covers only events that have a confirmed rental on the website. Events added straight to the Google Calendar don't send one.
 
@@ -299,11 +299,11 @@ Renters are asked to leave the hall in this state:
 
 Look too for anything broken, missing or left behind.
 
-The full list renters get is under **Content → Rental rates & FAQ → Checklist**. If the renter has sent theirs in, their answers are in step 7 of the rental.
+The full list renters get is under **Content → Rental rates & FAQ → Checklist**. If the renter has sent theirs in, their answers are in step 6 of the rental.
 
 ### If something is wrong
 
-- Take photos, and write what you found in step 6. Leave **OK to return the deposit** unticked until it's settled.
+- Take photos, and write what you found in step 7.
 - **Tell a scheduler yourself.** The website doesn't email anyone when you record a check.
 - For anything urgent, such as a leak, no heat in winter or a door that won't lock, call another board member straight away.`,
   },
@@ -311,13 +311,13 @@ The full list renters get is under **Content → Rental rates & FAQ → Checklis
     key: 'rentals-check',
     title: 'Rentals: checking the hall after an event',
     audience: ['checker', 'scheduler'],
-    markdown: `Step 6, **Check the hall**. The morning after each event, a hall checker looks over the hall and records how it was left. The deposit goes back only once they've said it's OK.
+    markdown: `Step 7, **Check the hall and settle the deposit**. The morning after each event, a hall checker looks over the hall and records how it was left. Then the treasurer or a scheduler settles the deposit in the same step (see "Rentals: the checklist, the key and the deposit").
 
 ### Who checks
 
 Under **Board → Hall checker duty**, choose who checks the hall in each month of the year. Any board member can be chosen, and a month can have more than one: click the month's box and pick as many as you like. Schedulers and admins can change the list. Being on it is what makes someone the hall checker: there's no Hall checker tick box on board members.
 
-Each rental's step 6 goes to whoever is on duty for the event's month, shown as **On duty:** and their names. Only they, and schedulers, can record the check. To have someone else do it for one rental, choose them in the step's **Handled by**: then only they (and schedulers) can.
+Each rental's step 7 goes to whoever is on duty for the event's month, shown as **On duty:** and their names. Only they, and schedulers, can record the check. To have someone else do it for one rental, choose them in the step's **Handled by**: then only they (and schedulers) can.
 
 ### The day-after email
 
@@ -325,33 +325,33 @@ Each morning the website emails the checkers for any event held the day before, 
 
 ### Recording the check
 
-Open the rental (from the email, or from **After the event** on the dashboard) and open step 6:
+Open the rental (from the email, or from **After the event** on the dashboard). Once the event is over, step 7 is open, even if the key or the checklist hasn't come back yet:
 
 1. Under **How was the hall left?**, choose **Good**, **Fair** or **Bad**.
 2. Under **What did you find?**, note anything broken, left behind or not cleaned.
-3. Tick **OK to return the deposit** if the deposit can go back in full.
-4. Click **Save**.
+3. Click **Save**.
 
-The step then shows the condition and whether the deposit can go back, with who recorded it and when.`,
+The step then shows how the hall was left, with who recorded it and when.`,
   },
   {
     key: 'rentals-after',
     title: 'Rentals: the checklist, the key and the deposit',
     audience: ['scheduler', 'treasurer'],
-    markdown: `Step 7, **Checklist, key and deposit**. Until the event, it says **Not yet**.
+    markdown: `Step 6, **Checklist and key**. Until the event, it says **Not yet**.
 
-**The checklist.** Renters fill in the checklist online, from the private link in the Before your event and Thank you emails. They mark each item **Done** or **Doesn't apply**, and say if anything is broken or needs attention. When they send it, **Checklist returned** is ticked by itself, the schedulers get an email, and step 7 shows their answers (items marked "Doesn't apply" stand out). Every checklist is also listed under **Inbox → Renter checklists**. If a renter returns a paper checklist instead, tick **Checklist returned** yourself.
+**The checklist.** Renters fill in the checklist online, from the private link in the Before your event and Thank you emails. They mark each item **Done** or **Doesn't apply**, and say if anything is broken or needs attention. When they send it, **Checklist returned** is ticked by itself, the schedulers get an email, and step 6 shows their answers (items marked "Doesn't apply" stand out). Every checklist is also listed under **Inbox → Renter checklists**. If a renter returns a paper checklist instead, tick **Checklist returned** yourself.
 
-Open step 7:
+**The key.** Tick **Key returned** when it's back in the lock box, or in the dropbox at 17 Main Street if they had a key.
 
-- Tick **Key returned** (back in the lock box, or in the dropbox at 17 Main Street if they had a key).
-- Under **Deposit**, choose what happened to the deposit check: **Check destroyed**, **Check mailed back**, **Part kept** or **Kept in full**. If any was kept, give the **Amount kept** and **Why it was kept**.
+The **Thank you** email in step 6 thanks the renter and asks only for whatever hasn't come back yet, with the checklist link.
 
-**The deposit goes back only once the hall checker has said it's OK (step 6) and the checklist is in.** Until then, the step says what's still needed, and the website won't save **Check destroyed** or **Check mailed back**. Keeping some or all of it needs the hall check at least.
+### The deposit
 
-Click **Save**. When the key, the checklist and the deposit are all done, the rental closes by itself, and the page says **All done**.
+The deposit is settled at the bottom of step 7, **Check the hall and settle the deposit**, once the hall checker has recorded how the hall was left. The treasurer can do it too. Under **Deposit**, choose what happened to the deposit check: **Check destroyed**, **Check mailed back**, **Part kept** or **Kept in full**. If any was kept, give the **Amount kept** and **Why it was kept**.
 
-The **Thank you** email in the step thanks the renter and asks only for whatever hasn't come back yet, with the checklist link. The treasurer can fill in the deposit too.`,
+**The deposit check goes back (destroyed or mailed) only once the hall has been checked and the checklist is in.** Until then, the step says what's still needed, and the website won't save **Check destroyed** or **Check mailed back**. Keeping some or all of it needs the hall check.
+
+Click **Save**. When the key, the checklist, the hall check and the deposit are all done, the rental closes by itself, and the page says **All done**.`,
   },
   {
     key: 'rentals-rent',

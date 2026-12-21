@@ -103,7 +103,7 @@ export const Users: CollectionConfig = {
       defaultValue: true,
       admin: {
         description:
-          'For your months on Board → Hall checker duty (or a rental whose step 6 you’re handling), with a link to the rental.',
+          'For your months on Board → Hall checker duty (or a rental whose step 7 you’re handling), with a link to the rental.',
       },
     },
     {

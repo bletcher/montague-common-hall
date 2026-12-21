@@ -23,8 +23,6 @@ export const CONDITIONS: { value: Condition; label: string }[] = [
 export type HallCheck = {
   condition?: Condition
   notes?: string
-  /** The checker is happy for the deposit to go back. */
-  approved?: boolean
   /** When it was recorded, and by whom. */
   at?: string
   by?: number
@@ -67,7 +65,6 @@ function readHallCheck(value: unknown): HallCheck | undefined {
     check.condition = value.condition as Condition
   if (typeof value.notes === 'string' && value.notes.trim())
     check.notes = value.notes.slice(0, 5000)
-  if (typeof value.approved === 'boolean') check.approved = value.approved
   if (typeof value.at === 'string') check.at = value.at
   if (typeof value.by === 'number') check.by = value.by
   if (typeof value.name === 'string') check.name = value.name
@@ -105,11 +102,11 @@ export function workflowChanges(
 /** The hall check is done once the checker has said what condition the hall was in. */
 export const hallCheckDone = (check?: HallCheck) => Boolean(check?.condition)
 
-/** "Good, OK to return the deposit" */
+/** "Hall left in good condition" */
 export function hallCheckSummary(check?: HallCheck): string | undefined {
   if (!check?.condition) return undefined
   const label = CONDITIONS.find((c) => c.value === check.condition)?.label
-  return `${label}, ${check.approved ? 'OK to return the deposit' : 'not OK to return the deposit'}`
+  return `Hall left in ${label?.toLowerCase()} condition`
 }
 
 /**
@@ -140,7 +137,7 @@ export function mergeWorkflow(
   if (!merged.hallCheck) delete merged.hallCheck
   // A new or changed report is stamped with who recorded it and when.
   const changed = (a?: HallCheck, b?: HallCheck) =>
-    a?.condition !== b?.condition || a?.notes !== b?.notes || a?.approved !== b?.approved
+    a?.condition !== b?.condition || a?.notes !== b?.notes
   if (merged.hallCheck && changed(was.hallCheck, merged.hallCheck) && opts.user) {
     merged.hallCheck = {
       ...merged.hallCheck,

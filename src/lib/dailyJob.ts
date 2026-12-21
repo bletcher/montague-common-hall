@@ -1,7 +1,7 @@
 /**
  * What the site does by itself each morning (a Cloudflare Cron Trigger: see custom-worker.ts):
  * - moves confirmed rentals whose date has passed to "After the event";
- * - emails the hall checkers for each event held yesterday (step 6's Handled by, or everyone on
+ * - emails the hall checkers for each event held yesterday (step 7's Handled by, or everyone on
  *   duty that month), with a link to the rental, or tells the schedulers if no one is on duty.
  * Each rental's checker is emailed once (workflow.checkerNotified).
  */
@@ -54,10 +54,10 @@ export function checkerEmail(
           ]
         : []),
       '',
-      'Please check the hall today, then record how it was left (Good, Fair or Bad, with any notes) in step 6, Check the hall, of the rental:',
+      'Please check the hall today, then record how it was left (Good, Fair or Bad, with any notes) in step 7 of the rental, Check the hall and settle the deposit:',
       rentalLink(r.id),
       '',
-      'The deposit goes back only once you’ve said it’s OK.',
+      'The deposit is settled once you’ve recorded the check.',
       '',
       `You get this email because "When I’m on hall checker duty, email me the morning after each event" is ticked on your account. To stop them, untick it at ${siteUrl().replace(/\/$/, '')}/admin/account`,
     ].join('\n'),
@@ -72,7 +72,7 @@ export function noCheckerEmail(r: RentalInquiry, day: string) {
     text: [
       `There was ${what(r, type)} at the hall yesterday, ${whenHeld(r, day)}, but no hall checker is on duty for ${month ? monthLabel(month) : 'that month'}.`,
       '',
-      'Please arrange for someone to check the hall, and record it in step 6 of the rental:',
+      'Please arrange for someone to check the hall, and record it in step 7 of the rental:',
       rentalLink(r.id),
       '',
       'Choose a checker for each month under Board → Hall checker duty.',

@@ -17,9 +17,17 @@ export const STEPS: { key: StepKey; title: string }[] = [
   { key: 'calendar', title: 'Put the hold on the calendar' },
   { key: 'paperwork', title: 'Collect the agreement, rent and deposit' },
   { key: 'lockbox', title: 'Lock box combination or key' },
-  { key: 'check', title: 'Check the hall' },
-  { key: 'after', title: 'Checklist, key and deposit' },
+  { key: 'after', title: 'Checklist and key' },
+  { key: 'check', title: 'Check the hall and settle the deposit' },
 ]
+
+/** What happened to the deposit check, in a few words. */
+export const DEPOSIT_OUTCOMES: Record<string, string> = {
+  destroyed: 'check destroyed',
+  returned: 'check mailed back',
+  'part-kept': 'part kept',
+  kept: 'kept in full',
+}
 
 /**
  * Who handled each step, by user ID, kept together in one field (stepHandlers) because the
@@ -141,8 +149,10 @@ export function rentalProgress(v: StepValues, today: string): Progress {
   const hasDay = /^\d{4}-\d{2}-\d{2}/.test(v.day)
   const when = (day: string) => panelDay(day, today)
   const paperwork = [v.agreementReceived, v.rentReceived, v.depositReceived].filter(Boolean).length
-  const settled = [v.keyReturned, v.checklistReturned, v.depositOutcome].filter(Boolean).length
+  const returned = [v.keyReturned, v.checklistReturned].filter(Boolean).length
   const eventPassed = hasDay && dayNumber(v.day) < dayNumber(today)
+  const checked = hallCheckDone(v.hallCheck)
+  const deposit = v.depositOutcome ? DEPOSIT_OUTCOMES[v.depositOutcome] : undefined
 
   const done: Record<StepKey, boolean> = {
     reply: AFTER_REPLY.includes(status),
@@ -150,8 +160,8 @@ export function rentalProgress(v: StepValues, today: string): Progress {
     calendar: Boolean(v.onCalendar),
     paperwork: CONFIRMED.includes(status) || paperwork === 3,
     lockbox: Boolean(v.lockBoxCodeSent),
-    check: hallCheckDone(v.hallCheck),
-    after: status === 'closed',
+    after: status === 'closed' || returned === 2,
+    check: status === 'closed' || (checked && Boolean(v.depositOutcome)),
   }
   const summaries: Record<StepKey, string | undefined> = {
     reply: done.reply ? 'Replied' : undefined,
@@ -159,18 +169,12 @@ export function rentalProgress(v: StepValues, today: string): Progress {
     calendar: done.calendar ? 'On the calendar' : undefined,
     paperwork: done.paperwork ? 'Agreement, rent and deposit in' : `${paperwork} of 3 in`,
     lockbox: v.lockBoxCodeSent ? `Sent ${when(v.lockBoxCodeSent.slice(0, 10))}` : undefined,
+    after: done.after ? 'Key and checklist in' : returned ? `${returned} of 2 in` : undefined,
     check:
-      hallCheckSummary(v.hallCheck) ??
+      [hallCheckSummary(v.hallCheck), deposit && `deposit ${deposit}`].filter(Boolean).join('; ') ||
       (hasDay ? `The day after, ${when(shift(v.day, 1))}` : undefined),
-    after:
-      status === 'closed'
-        ? 'Key, checklist and deposit done'
-        : settled
-          ? `${settled} of 3 done`
-          : hasDay
-            ? `On ${when(v.day)}`
-            : undefined,
   }
+  if (!done.after && !returned && hasDay) summaries.after = `On ${when(v.day)}`
 
   const finished = status === 'closed' ? 'closed' : status === 'declined' ? 'declined' : undefined
   const current = finished ? null : (STEPS.find((s) => !done[s.key])?.key ?? null)
@@ -184,12 +188,15 @@ export function rentalProgress(v: StepValues, today: string): Progress {
       summaries.lockbox = `From ${when(from)}, a week before the event`
     }
   }
-  // The hall is checked the day after the event, and the rest follows the event.
-  if (current === 'check' && hasDay && !eventPassed) turn = 'wait'
+  // The key and checklist come back after the event, and the hall is checked the day after.
   if (current === 'after' && hasDay && !eventPassed && status !== 'after') {
     turn = 'wait'
     summaries.after = `On ${when(v.day)}`
   }
+  if (current === 'check' && hasDay && !eventPassed) turn = 'wait'
+  // Once the event is over, the hall check is due too, even while the key or the checklist is
+  // still to come, so the checker finds it open.
+  const checkDueToo = current === 'after' && eventPassed && !checked
   if (finished === 'declined') {
     summaries.reply = 'Declined or withdrawn'
   }
@@ -208,10 +215,10 @@ export function rentalProgress(v: StepValues, today: string): Progress {
             : 'later'
           : done[s.key] || finished
             ? 'done'
-            : i === at
+            : i === at || (s.key === 'check' && checkDueToo)
               ? 'now'
               : 'later',
-      ...(i === at ? { turn } : {}),
+      ...(i === at ? { turn } : s.key === 'check' && checkDueToo ? { turn: 'you' as Turn } : {}),
       summary: summaries[s.key],
     })),
   }

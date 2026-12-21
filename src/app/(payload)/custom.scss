@@ -489,7 +489,13 @@ html[data-theme='dark'] {
   font-weight: 600;
 }
 
-/* The hall check (step 6) and the renter's checklist (step 7). */
+/* The renter's checklist (step 6), and the hall check and the deposit (step 7). */
+.rs-subhead {
+  margin: 8px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 .rs-condition {
   grid-auto-flow: column;
   justify-content: start;

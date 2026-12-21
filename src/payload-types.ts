@@ -220,7 +220,7 @@ export interface User {
    */
   roleTreasurer?: boolean | null;
   /**
-   * For your months on Board → Hall checker duty (or a rental whose step 6 you’re handling), with a link to the rental.
+   * For your months on Board → Hall checker duty (or a rental whose step 7 you’re handling), with a link to the rental.
    */
   dayAfterEmail?: boolean | null;
   roles?: string | null;
@@ -455,7 +455,7 @@ export interface RentalInquiry {
   createdAt: string;
 }
 /**
- * Checklists renters filled in online after their events. Each one also shows on its rental, in step 7.
+ * Checklists renters filled in online after their events. Each one also shows on its rental, in step 6.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "renter-checklists".
@@ -1204,7 +1204,7 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
- * Choose who checks the hall each month: any board member, and more than one if you like. They check the hall the morning after each event that month, are emailed a link to the rental (unless they’ve turned that off on their account), and can record the check in the rental’s step 6. Schedulers can change this.
+ * Choose who checks the hall each month: any board member, and more than one if you like. They check the hall the morning after each event that month, are emailed a link to the rental (unless they’ve turned that off on their account), and can record the check in the rental’s step 7. Schedulers can change this.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "hall-checker-duty".

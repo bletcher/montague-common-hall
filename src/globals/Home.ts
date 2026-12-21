@@ -16,7 +16,16 @@ export const Home: GlobalConfig = {
           fields: [
             { name: 'heroHeading', type: 'text', required: true },
             { name: 'heroText', type: 'textarea', required: true },
-            { name: 'heroImage', type: 'upload', relationTo: 'media' },
+            {
+              name: 'heroImage',
+              label: 'Photo',
+              type: 'upload',
+              relationTo: 'media',
+              admin: {
+                description:
+                  'Also shown when someone pastes a link to the website into an email or a post.',
+              },
+            },
             {
               name: 'spaces',
               label: 'What the hall offers',

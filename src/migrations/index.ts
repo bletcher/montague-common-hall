@@ -60,6 +60,7 @@ import * as migration_20261221_040000_rental_thank_you from './20261221_040000_r
 import * as migration_20261221_050000_handler_default_guide from './20261221_050000_handler_default_guide';
 import * as migration_20261221_060000_capital_plan from './20261221_060000_capital_plan';
 import * as migration_20261221_070000_end_of_rental_steps from './20261221_070000_end_of_rental_steps';
+import * as migration_20261221_080000_link_preview_guide from './20261221_080000_link_preview_guide';
 
 export const migrations = [
   {
@@ -371,5 +372,10 @@ export const migrations = [
     up: migration_20261221_070000_end_of_rental_steps.up,
     down: migration_20261221_070000_end_of_rental_steps.down,
     name: '20261221_070000_end_of_rental_steps',
+  },
+  {
+    up: migration_20261221_080000_link_preview_guide.up,
+    down: migration_20261221_080000_link_preview_guide.down,
+    name: '20261221_080000_link_preview_guide',
   },
 ];

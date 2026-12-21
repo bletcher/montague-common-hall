@@ -890,6 +890,9 @@ export interface Home {
   id: number;
   heroHeading: string;
   heroText: string;
+  /**
+   * Also shown when someone pastes a link to the website into an email or a post.
+   */
   heroImage?: (number | null) | Media;
   spaces?:
     | {

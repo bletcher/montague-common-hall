@@ -29,6 +29,7 @@ import { RentalOverview as RentalOverview_3402f5f018ede029f00627ecd9e6821f } fro
 import { RentalSection as RentalSection_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { UnsavedNotes as UnsavedNotes_3402f5f018ede029f00627ecd9e6821f } from '../../../components/admin/RentalSteps'
 import { ListingField as ListingField_665a6171c0c1f851f688d33c33a3ae24 } from '../../../components/admin/ListingField'
+import { SuggestionDiscussion as SuggestionDiscussion_ea0db22114057c709533d9a519210c4a } from '../../../components/admin/Suggestions'
 import { LogOutButton as LogOutButton_f63b70984b6a90dd18bb3729f851cb6b } from '../../../components/admin/LogOutButton'
 import { EmailPasswordLink as EmailPasswordLink_c60b4b793d0486cc9b93c1619a176e2f } from '../../../components/admin/BoardMemberView'
 import { BoardMemberView as BoardMemberView_c60b4b793d0486cc9b93c1619a176e2f } from '../../../components/admin/BoardMemberView'
@@ -40,6 +41,7 @@ import { GuideRowLabel as GuideRowLabel_77d7e2e081c885e77d67fe12b549fc42 } from 
 import { GuideLink as GuideLink_4fb90ed0d5c4361867afc6db806c9cc4 } from '../../../components/admin/GuideLink'
 import { RentalsPanel as RentalsPanel_cdbeba1277d00c16f23043d9817249b9 } from '../../../components/admin/RentalsPanel'
 import { TodoDashboard as TodoDashboard_a0457c45b33277d593af0f71e2e2eb69 } from '../../../components/admin/TodoDashboard'
+import { SuggestionsDashboard as SuggestionsDashboard_ea0db22114057c709533d9a519210c4a } from '../../../components/admin/Suggestions'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { R2ClientUploadHandler as R2ClientUploadHandler_85cc02ed84006fcc91d3aff39dda669d } from '@payloadcms/storage-r2/client'
 
@@ -76,6 +78,7 @@ export const importMap = {
   "/components/admin/RentalSteps#RentalSection": RentalSection_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/RentalSteps#UnsavedNotes": UnsavedNotes_3402f5f018ede029f00627ecd9e6821f,
   "/components/admin/ListingField#ListingField": ListingField_665a6171c0c1f851f688d33c33a3ae24,
+  "/components/admin/Suggestions#SuggestionDiscussion": SuggestionDiscussion_ea0db22114057c709533d9a519210c4a,
   "/components/admin/LogOutButton#LogOutButton": LogOutButton_f63b70984b6a90dd18bb3729f851cb6b,
   "/components/admin/BoardMemberView#EmailPasswordLink": EmailPasswordLink_c60b4b793d0486cc9b93c1619a176e2f,
   "/components/admin/BoardMemberView#BoardMemberView": BoardMemberView_c60b4b793d0486cc9b93c1619a176e2f,
@@ -87,6 +90,7 @@ export const importMap = {
   "/components/admin/GuideLink#GuideLink": GuideLink_4fb90ed0d5c4361867afc6db806c9cc4,
   "/components/admin/RentalsPanel#RentalsPanel": RentalsPanel_cdbeba1277d00c16f23043d9817249b9,
   "/components/admin/TodoDashboard#TodoDashboard": TodoDashboard_a0457c45b33277d593af0f71e2e2eb69,
+  "/components/admin/Suggestions#SuggestionsDashboard": SuggestionsDashboard_ea0db22114057c709533d9a519210c4a,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-r2/client#R2ClientUploadHandler": R2ClientUploadHandler_85cc02ed84006fcc91d3aff39dda669d
 }

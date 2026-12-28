@@ -9,6 +9,8 @@ import { GetPlatformProxyOptions } from 'wrangler'
 import { r2Storage } from '@payloadcms/storage-r2'
 
 import { Tasks } from './collections/Tasks'
+import { Suggestions } from './collections/Suggestions'
+import { SuggestionComments } from './collections/SuggestionComments'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
@@ -92,6 +94,7 @@ export default buildConfig({
         '/components/admin/GuideLink#GuideLink',
         '/components/admin/RentalsPanel#RentalsPanel',
         '/components/admin/TodoDashboard#TodoDashboard',
+        '/components/admin/Suggestions#SuggestionsDashboard',
       ],
     },
   },
@@ -108,6 +111,8 @@ export default buildConfig({
     Messages,
     Subscribers,
     Tasks,
+    Suggestions,
+    SuggestionComments,
     Users,
   ],
   globals: [Home, Rentals, RentalEmails, SiteSettings, HallCheckerDuty, UserGuide],

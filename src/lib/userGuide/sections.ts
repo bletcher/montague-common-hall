@@ -98,7 +98,40 @@ The board's shared list. Type in **Add a task** and click **Add**. Tick a task t
 
 To give a task an owner, a due date or notes, or to see finished tasks, open **Board → To-do list**.
 
+### Suggestions
+
+Ideas for changing the website, from any board member, with the newest open ones listed. Type one in **Suggest a change to the website** and click **Suggest**. See **Suggestions** in this guide.
+
 Everything else (pages, photos, messages and the rest) is in the menu on the left.`,
+  },
+  {
+    key: 'suggestions',
+    title: 'Suggestions',
+    audience: ['everyone'],
+    markdown: `**Board → Suggestions** is where any board member can suggest a change to the website, and where the board talks it over. It's separate from the To-do list, which holds the jobs that have been agreed.
+
+### Making a suggestion
+
+On the dashboard, type it in a few words in **Suggest a change to the website** and click **Suggest**. (Or click **Create New** in Board → Suggestions.) On the page that opens, fill in **Where on the site** and, under **Details**, what you saw and what you'd like instead. Then click **Save**.
+
+Your name goes in **Suggested by** by itself. You can change the wording of your own suggestions, or delete them. Admins can change or delete any suggestion.
+
+Please describe what you see rather than adding screenshots: uploaded pictures go into Photos & files, which the public can open.
+
+### Discussing a suggestion
+
+Open the suggestion, write in **Discussion** at the bottom, and click **Add comment**. Your comment is saved straight away, with your name and the time; there's no need to click Save. You can delete your own comments.
+
+### What happens next
+
+Admins set each suggestion's **Status**:
+
+- **Open**: new, or still being discussed.
+- **On the to-do list**: agreed. Saving adds a to-do with the same title, linked to the suggestion.
+- **Done**: set by itself when that to-do is ticked off.
+- **Not doing**: the board decided against it.
+
+In Board → Suggestions, click a column heading to sort, or use **Filters** to show only the open ones, say.`,
   },
   {
     key: 'rentals-overview',

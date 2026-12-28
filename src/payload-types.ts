@@ -75,6 +75,8 @@ export interface Config {
     messages: Message;
     subscribers: Subscriber;
     tasks: Task;
+    suggestions: Suggestion;
+    'suggestion-comments': SuggestionComment;
     users: User;
     'payload-kv': PayloadKv;
     'payload-folders': FolderInterface;
@@ -96,6 +98,8 @@ export interface Config {
     messages: MessagesSelect<false> | MessagesSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     tasks: TasksSelect<false> | TasksSelect<true>;
+    suggestions: SuggestionsSelect<false> | SuggestionsSelect<true>;
+    'suggestion-comments': SuggestionCommentsSelect<false> | SuggestionCommentsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
@@ -525,6 +529,43 @@ export interface Task {
   due?: string | null;
   notes?: string | null;
   completedOn?: string | null;
+  suggestion?: (number | null) | Suggestion;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Ideas for changing the website, from any board member. Open one to discuss it. Admins move them to the to-do list.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suggestions".
+ */
+export interface Suggestion {
+  id: number;
+  title: string;
+  where?: string | null;
+  /**
+   * What you saw, and what you’d like instead.
+   */
+  details?: string | null;
+  /**
+   * Admins only. On the to-do list adds a to-do, once you save; ticking it off marks this Done.
+   */
+  status: 'open' | 'todo' | 'done' | 'declined';
+  suggestedBy?: (number | null) | User;
+  task?: (number | null) | Task;
+  commentCount?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suggestion-comments".
+ */
+export interface SuggestionComment {
+  id: number;
+  suggestion?: (number | null) | Suggestion;
+  author?: (number | null) | User;
+  text: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -583,6 +624,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'tasks';
         value: number | Task;
+      } | null)
+    | ({
+        relationTo: 'suggestions';
+        value: number | Suggestion;
+      } | null)
+    | ({
+        relationTo: 'suggestion-comments';
+        value: number | SuggestionComment;
       } | null)
     | ({
         relationTo: 'users';
@@ -797,6 +846,33 @@ export interface TasksSelect<T extends boolean = true> {
   due?: T;
   notes?: T;
   completedOn?: T;
+  suggestion?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suggestions_select".
+ */
+export interface SuggestionsSelect<T extends boolean = true> {
+  title?: T;
+  where?: T;
+  details?: T;
+  status?: T;
+  suggestedBy?: T;
+  task?: T;
+  commentCount?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suggestion-comments_select".
+ */
+export interface SuggestionCommentsSelect<T extends boolean = true> {
+  suggestion?: T;
+  author?: T;
+  text?: T;
   updatedAt?: T;
   createdAt?: T;
 }

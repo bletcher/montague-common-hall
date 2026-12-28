@@ -42,6 +42,7 @@ import * as migration_20261209_230000_member_invites_guide from './20261209_2300
 import * as migration_20261210_010000_links_and_photos_guide from './20261210_010000_links_and_photos_guide';
 import * as migration_20261210_150000_guide_checkers_maintainer from './20261210_150000_guide_checkers_maintainer';
 import * as migration_20261210_190000_guide_backups from './20261210_190000_guide_backups';
+import * as migration_20261216_195434_suggestions_tables from './20261216_195434_suggestions_tables';
 import * as migration_20261216_195435_board_suggestions from './20261216_195435_board_suggestions';
 import * as migration_20261216_210000_agreement_and_dimensions from './20261216_210000_agreement_and_dimensions';
 import * as migration_20261216_230000_remove_news_page from './20261216_230000_remove_news_page';
@@ -61,6 +62,8 @@ import * as migration_20261221_050000_handler_default_guide from './20261221_050
 import * as migration_20261221_060000_capital_plan from './20261221_060000_capital_plan';
 import * as migration_20261221_070000_end_of_rental_steps from './20261221_070000_end_of_rental_steps';
 import * as migration_20261221_080000_link_preview_guide from './20261221_080000_link_preview_guide';
+import * as migration_20261228_155345_suggestions from './20261228_155345_suggestions';
+import * as migration_20261228_160000_suggestions_guide from './20261228_160000_suggestions_guide';
 
 export const migrations = [
   {
@@ -284,9 +287,14 @@ export const migrations = [
     name: '20261210_190000_guide_backups',
   },
   {
+    up: migration_20261216_195434_suggestions_tables.up,
+    down: migration_20261216_195434_suggestions_tables.down,
+    name: '20261216_195434_suggestions_tables',
+  },
+  {
     up: migration_20261216_195435_board_suggestions.up,
     down: migration_20261216_195435_board_suggestions.down,
-    name: '20261216_195435_board_suggestions'
+    name: '20261216_195435_board_suggestions',
   },
   {
     up: migration_20261216_210000_agreement_and_dimensions.up,
@@ -377,5 +385,15 @@ export const migrations = [
     up: migration_20261221_080000_link_preview_guide.up,
     down: migration_20261221_080000_link_preview_guide.down,
     name: '20261221_080000_link_preview_guide',
+  },
+  {
+    up: migration_20261228_155345_suggestions.up,
+    down: migration_20261228_155345_suggestions.down,
+    name: '20261228_155345_suggestions',
+  },
+  {
+    up: migration_20261228_160000_suggestions_guide.up,
+    down: migration_20261228_160000_suggestions_guide.down,
+    name: '20261228_160000_suggestions_guide',
   },
 ];

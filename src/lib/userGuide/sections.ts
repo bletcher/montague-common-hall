@@ -60,7 +60,7 @@ Nothing changes until you click **Save**, or **Publish changes** on pages. If yo
 
 - **No role ticked**: can sign in, see everything, use the To-do list, add board notes to rentals, and change their own account.
 - **Editor**: the website's content: pages, the home page, photos and files, contact messages, the mailing list, and this guide.
-- **Scheduler**: rentals. Gets an email for each new rental request, replies to renters, holds dates, puts rentals on the calendar, records paperwork, and sends the lock box combination. Schedulers can see and change the lock box combination, the attendance limit and the alcohol policy, under **Admin → Site settings → Rentals**.
+- **Scheduler**: rentals. Gets an email for each new rental request, replies to renters, holds dates, puts rentals on the calendar, records paperwork, and sends the lock box combination. Schedulers can see and change the lock box combination, the attendance limit and the alcohol policy, under **Admin → Site settings → Rentals**. Schedulers are also in the Schedulers group in Google Workspace; changing the tick puts a reminder on the To-do list to change the group too.
 - **Treasurer**: records the rent and deposit on each rental, settles deposits, and sees the income summary on the dashboard.
 - **Admin**: everything, including Site settings, the rental rates, and adding or removing board members. At least one board member must always be an admin.
 
@@ -574,7 +574,13 @@ Newsletters are written and sent in Givebutter, to all contacts or to a tag such
 - **To remove someone**: open them and delete them.
 - At least one member must stay an admin. The site won't let you remove or untick the last one.
 
-Schedulers get an email for every rental request, so keep the scheduler ticks up to date. Every member also has **When I'm on hall checker duty, email me the morning after each event**, ticked to start with; they can untick it on their own account.`,
+Schedulers get an email for every rental request, so keep the scheduler ticks up to date.
+
+### The Schedulers group in Google Workspace
+
+Schedulers are also members of the **Schedulers** group in Google Workspace, which the website can't change. So when you tick or untick **Scheduler**, or delete a scheduler, the website adds a reminder to the **To-do list**: "Add (name) to the Schedulers group in Google Workspace", or "Remove (name) from…". Whoever looks after Google Workspace changes the group in the Google Admin console (admin.google.com, signed in as admin@montaguecommonhall.org), under **Directory → Groups**, then ticks the to-do off.
+
+Every member also has **When I'm on hall checker duty, email me the morning after each event**, ticked to start with; they can untick it on their own account.`,
   },
   {
     key: 'email-accounts',

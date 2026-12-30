@@ -28,6 +28,42 @@ const checkersNow = (req: PayloadRequest): Promise<number[]> => {
   return looked.checkersNow
 }
 
+/**
+ * Schedulers are also in the Schedulers group in Google Workspace, which the website can't change.
+ * When someone gains or loses the tick, put a reminder on the to-do list.
+ */
+const schedulerGroupTodo = async (
+  req: PayloadRequest,
+  member: { name?: string | null; email?: string | null },
+  change: 'add' | 'remove',
+) => {
+  if (!req.user) return
+  const who = member.name || member.email || 'this board member'
+  const title =
+    change === 'add'
+      ? `Add ${who} to the Schedulers group in Google Workspace`
+      : `Remove ${who} from the Schedulers group in Google Workspace`
+  const why =
+    change === 'add'
+      ? `${who} was made a scheduler in Admin → Board members by ${req.user.name || req.user.email}.`
+      : `${who} stopped being a scheduler in Admin → Board members (changed by ${req.user.name || req.user.email}).`
+  await req.payload
+    .create({
+      collection: 'tasks',
+      data: {
+        title,
+        notes: [
+          why,
+          `${change === 'add' ? 'Add' : 'Remove'} ${member.email || 'them'} in the Google Admin console (admin.google.com, signed in as admin@montaguecommonhall.org), under Directory → Groups → Schedulers → Members.`,
+          'Tick this off when it’s done.',
+        ].join('\n\n'),
+      },
+      overrideAccess: true,
+      req,
+    })
+    .catch(() => req.payload.logger.warn('Could not add the Schedulers group reminder'))
+}
+
 const LAST_ADMIN =
   'At least one board member must stay an admin, or nobody could change settings or add board members.'
 
@@ -147,6 +183,19 @@ export const Users: CollectionConfig = {
             throw new APIError(LAST_ADMIN, 400, null, true)
         }
         return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, previousDoc, operation, req }) => {
+        const was = operation === 'update' && Boolean(previousDoc?.roleScheduler)
+        const now = Boolean(doc.roleScheduler)
+        if (now !== was) await schedulerGroupTodo(req, doc, now ? 'add' : 'remove')
+        return doc
+      },
+    ],
+    afterDelete: [
+      async ({ doc, req }) => {
+        if (doc?.roleScheduler) await schedulerGroupTodo(req, doc, 'remove')
       },
     ],
     beforeDelete: [

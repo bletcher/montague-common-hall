@@ -14,7 +14,8 @@ export const boardRoles = [
   {
     name: 'roleScheduler',
     label: 'Scheduler',
-    description: 'Rental requests: gets the email alerts, and approves or declines.',
+    description:
+      'Rental requests: gets the email alerts, and approves or declines. Ticking or unticking this adds a to-do to change the Schedulers group in Google Workspace too.',
   },
   {
     name: 'roleTreasurer',

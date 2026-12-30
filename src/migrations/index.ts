@@ -64,6 +64,7 @@ import * as migration_20261221_070000_end_of_rental_steps from './20261221_07000
 import * as migration_20261221_080000_link_preview_guide from './20261221_080000_link_preview_guide';
 import * as migration_20261228_155345_suggestions from './20261228_155345_suggestions';
 import * as migration_20261228_160000_suggestions_guide from './20261228_160000_suggestions_guide';
+import * as migration_20261230_090000_scheduler_group_guide from './20261230_090000_scheduler_group_guide';
 
 export const migrations = [
   {
@@ -395,5 +396,10 @@ export const migrations = [
     up: migration_20261228_160000_suggestions_guide.up,
     down: migration_20261228_160000_suggestions_guide.down,
     name: '20261228_160000_suggestions_guide',
+  },
+  {
+    up: migration_20261230_090000_scheduler_group_guide.up,
+    down: migration_20261230_090000_scheduler_group_guide.down,
+    name: '20261230_090000_scheduler_group_guide',
   },
 ];

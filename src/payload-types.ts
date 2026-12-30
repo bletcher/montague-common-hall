@@ -216,7 +216,7 @@ export interface User {
    */
   roleEditor?: boolean | null;
   /**
-   * Rental requests: gets the email alerts, and approves or declines.
+   * Rental requests: gets the email alerts, and approves or declines. Ticking or unticking this adds a to-do to change the Schedulers group in Google Workspace too.
    */
   roleScheduler?: boolean | null;
   /**
